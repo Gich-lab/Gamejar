@@ -539,7 +539,9 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   .stats{grid-column:2;grid-row:2;margin:0}
   .sudoku-frame{grid-column:2;grid-row:3}
   #scoresBtn{grid-column:2;grid-row:4;margin:0}
-  main .help{grid-column:2;grid-row:5;margin:0}
+  /* hint: spans the full width so the keyboard line fits on one line */
+  main .help{grid-column:1 / -1;grid-row:5;margin:0;text-align:center}
+  main .help .kbd{margin:4px 0 0;white-space:nowrap}
   footer{grid-column:1 / -1;grid-row:6}
 
   /* left: four equal buttons, stretched to the board's height */
