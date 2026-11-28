@@ -658,8 +658,9 @@ let wallIdx=-1;
 const WALL_URL={}; // remembers the working file for each wallpaper number
 let wallNext=-1;  // wallpaper already downloading for the next New game
  
-function loadWall(n,done){  // done(url) when found, done(null) if no extension works
-  const set=walls(),key=(landscape()?'L':'P')+n;   // separate cache for each folder
+function loadWall(n,done){  // done(url) when found, done(null) if missing
+  const set=walls(),key=(landscape()?'L':'P')+n;   // separate cache per orientation
+  if(!set[n]){done(null);return}  // number not in this list: no request
   if(WALL_URL[key]){done(WALL_URL[key]);return}
   let e=0;
   const img=new Image();
@@ -671,9 +672,9 @@ function loadWall(n,done){  // done(url) when found, done(null) if no extension 
   };
   img.src=set[n]+'.'+WALL_EXT[0];
 }
-  
+
 function preloadNext(){  // quietly download another wallpaper for next time
-  const pool=WALLS.map((_,k)=>k).filter(k=>k!==wallIdx);
+  const pool=walls().map((_,k)=>k).filter(k=>k!==wallIdx);
   if(!pool.length)return;
   wallNext=pool[Math.random()*pool.length|0];
   loadWall(wallNext,()=>{});
@@ -681,11 +682,12 @@ function preloadNext(){  // quietly download another wallpaper for next time
 
 function setWallpaper(i,bad){
   bad=bad||[];
-  if(!WALLS.length)return;
+  const W=walls();  // list for the current orientation
+  if(!W.length)return;
   const st=document.documentElement.style;
   let n=i;
-  if(n===undefined||n<0||n>=WALLS.length||bad.includes(n)){
-    const pool=WALLS.map((_,k)=>k).filter(k=>!bad.includes(k)&&(k!==wallIdx||WALLS.length===1));
+  if(n===undefined||n<0||n>=W.length||bad.includes(n)){
+    const pool=W.map((_,k)=>k).filter(k=>!bad.includes(k)&&(k!==wallIdx||W.length===1));
     if(!pool.length){st.setProperty('--wall','none');document.body.classList.remove('wall');return}
     n=(wallNext>=0&&pool.includes(wallNext))?wallNext:pool[Math.random()*pool.length|0];
     wallNext=-1;
