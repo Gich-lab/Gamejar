@@ -512,9 +512,10 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
 }
 
 /*Ensures the game fits screens with smaller heights*/
-/* laptops: wide but short windows -> board left, controls right, no title */
-@media (orientation:landscape) and (min-width:760px) and (max-height:900px){
-  /* hide the title visually, keep it for screen readers */
+/* laptops: wide but short windows -> [tools] [board] [numbers] */
+@media (orientation:landscape) and (min-width:780px) and (max-height:900px){
+
+  /* title hidden visually, still read by screen readers */
   h1,
   body.wall h1{
     position:absolute;width:1px;height:1px;margin:-1px;padding:0;
@@ -525,23 +526,34 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   main{
     width:auto;max-width:none;margin:0 auto;
     display:grid;
-    /* title is gone, so the board can be taller: 170px instead of 215px */
-    grid-template-columns:max(340px,min(calc(100vh - 170px),620px)) 320px;
-    column-gap:24px;
+    /* tools | board (shrinks with window height) | numbers */
+    grid-template-columns:130px max(340px,min(calc(100vh - 310px),580px)) 190px;
+    column-gap:16px;row-gap:10px;
     align-items:start;
   }
-  header{grid-column:1 / -1;margin-bottom:8px}
-  .stats{grid-column:1;grid-row:2}
-  .sudoku-frame{grid-column:1;grid-row:3 / span 4}
 
-  .tools{grid-column:2;grid-row:3;margin:0 0 12px;grid-template-columns:repeat(2,1fr)}
-  .pad{grid-column:2;grid-row:4;grid-template-columns:repeat(3,1fr);gap:8px}
-  .pad button{min-height:60px;font-size:1.5rem}
-  .help{grid-column:2;grid-row:5;margin-top:12px}
-  #scoresBtn{grid-column:2;grid-row:6;align-self:start}
-  footer{grid-column:1 / -1;grid-row:7}
+  /* everything above and below the board is exactly the board's width (middle column) */
+  header{grid-column:2;grid-row:1;margin:0}
+  .stats{grid-column:2;grid-row:2;margin:0}
+  .sudoku-frame{grid-column:2;grid-row:3}
+  #scoresBtn{grid-column:2;grid-row:4;margin:0}
+  main .help{grid-column:2;grid-row:5;margin:0}
+  footer{grid-column:1 / -1;grid-row:6}
+
+  /* left: the four tools stacked, same height as the board */
+  .tools{
+    grid-column:1;grid-row:3;margin:0;align-self:stretch;
+    grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:10px;
+  }
+  .tools button{height:auto;min-height:0}
+
+  /* right: 3x3 number pad, same height as the board */
+  .pad{
+    grid-column:3;grid-row:3;align-self:stretch;
+    grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;
+  }
+  .pad button{min-height:0;font-size:1.5rem}
 }
-  
   
 </style>
 </head>
