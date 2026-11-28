@@ -203,7 +203,7 @@ body:not([data-theme=wallpapers]) .sudoku-frame::before{
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:exclude;
-  animation:ringSpin 8s linear infinite;
+  animation:ringSpin 20s linear infinite;
   z-index:3;pointer-events:none;
 }
 @keyframes ringSpin{to{--ang:360deg}}
