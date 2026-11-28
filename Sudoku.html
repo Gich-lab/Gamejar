@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sudoku</title>
+<link rel="icon" href="sudoku.ico" sizes="any">
+<style>
+:root{--bg:#bfe3c9;--panel:#fff;--ink:#17243a;--mute:#6b7a90;--line:#b8c3d1;--box:#17243a;--sel:#bcd4fb;--peer:#e6eef9;--same:#d0e0fa;--user:#2563d6;--bad:#d23b3b;--badbg:#fbe0e0;--btn:#fff;--on:#17243a;--onfg:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10291c;--panel:#18223a;--ink:#e6ecf6;--mute:#8a99b3;--line:#33425f;--box:#8fa3c7;--sel:#2c4a85;--peer:#1f2c48;--same:#28407a;--user:#7fb0ff;--bad:#ff8a8a;--badbg:#4a2230;--btn:#18223a;--on:#e6ecf6;--onfg:#0f1624}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:480px}
+
+/* header: title on its own line, three equal controls below */
+header{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-bottom:12px}
+h1{margin:0;font-size:1.95rem;font-weight:800;letter-spacing:-.03em;text-align:center}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.controls > *{width:100%;height:44px;padding:0 8px;font-size:1rem;font-weight:600;text-align:center;text-align-last:center}
+
+select,button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+/* hover only on devices that really hover (avoids sticky hover on touch screens) */
+@media (hover:hover){
+  button:hover:not(:disabled):not(:active),
+  .controls select:hover:not([aria-pressed=true]){
+    border-color:#2563d6;
+    box-shadow:
+      0 0 0 3px rgba(37,99,214,.55), /* blue ring, drawn on top */
+      0 0 14px 4px rgba(37,99,214,.45), /* soft outer glow */
+      inset 0 1px 0 rgba(255,255,255,.8),
+      inset 0 -2px 3px rgba(0,0,0,.12),
+      0 3px 0 var(--edge);
+  }
+}
+button:focus-visible,select:focus-visible,.c:focus-visible{outline:3px solid var(--user);outline-offset:1px}
+button:disabled{opacity:.3;cursor:default}
+.primary{background:var(--on);color:var(--onfg);border-color:var(--on);font-weight:600}
+
+/* dropdown: custom arrow so its background can change on mobile */
+.controls select{
+  -webkit-appearance:none;appearance:none;
+  padding:0 26px 0 8px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+}
+
+.stats{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+
+/* ======================================================
+   Animated runner around the Sudoku board
+   ====================================================== */
+
+.sudoku-frame{
+    position:relative;
+    width:100%;
+    padding:3px;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:
+        0 0 12px rgba(34,211,238,.35),
+        0 0 24px rgba(34,211,238,.20);
+}
+
+/* moving light around the outer edge */
+/*.sudoku-frame::before{
+    content:"";
+    position:absolute;
+
+    left:-150%;
+    top:-150%;
+
+    width:400%;
+    height:400%;
+
+    background:
+        conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 320deg,
+            #22d3ee 332deg,
+            #ffffff 346deg,
+            #22d3ee 360deg
+        );
+
+    animation:borderRunner 8s linear infinite;
+    z-index:0;
+}*/
+
+.sudoku-frame::before{
+    content:"";
+    position:absolute;
+
+    left:-150%;
+    top:-150%;
+
+    width:400%;
+    height:400%;
+
+    background:
+        conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 140deg,
+            #22d3ee 152deg,
+            #ffffff 166deg,
+            #22d3ee 180deg,
+            transparent 180deg,
+            transparent 320deg,
+            #22d3ee 332deg,
+            #ffffff 346deg,
+            #22d3ee 360deg
+        );
+
+    animation:borderRunner 12s linear infinite;
+    z-index:0;
+}
+  
+/* covers the center, leaving only the border visible */
+.sudoku-frame::after{
+    content:"";
+    position:absolute;
+    top:3px;right:3px;bottom:3px;left:3px;
+    /*inset:3px;*/ /*old browsers compatibility*/
+    background:#000;
+    border-radius:5px;
+    z-index:1;
+}
+
+/* board stays above the animation */
+#board{position:relative;z-index:2;}
+
+@keyframes borderRunner{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+  
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--panel);border:3px solid var(--box);border-radius:6px;overflow:hidden;user-select:none;touch-action:manipulation}
+#board{--panel:#000;--ink:#fff;--line:#22d3ee;--box:#fff;--sel:#7a7a7a;--peer:#3d3d3d;--same:#5c5c5c;--user:#7fb0ff;--bad:#ff8a8a;--badbg:#5a1f1f;color:#fff}
+#board{width:100%}
+.c{display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,6.2vw,1.9rem);border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;min-width:0;min-height:0}
+.c.r{border-right:2px solid var(--box)}
+.c.b{border-bottom:2px solid var(--box)}
+.c:nth-child(9n){border-right:0}
+.c:nth-child(n+73){border-bottom:0}
+/* thin cyan line inside each 3×3 box, along all four of its sides */
+.c{box-shadow:var(--sl,0 0 #0000),var(--sr,0 0 #0000),var(--st,0 0 #0000),var(--sb,0 0 #0000)}
+.c.el{--sl:inset 1px 0 0 var(--line)}
+.c.er{--sr:inset -1px 0 0 var(--line)}
+.c.et{--st:inset 0 1px 0 var(--line)}
+.c.eb{--sb:inset 0 -1px 0 var(--line)}
+.given{font-weight:700}
+.user{color:var(--user)}
+.peer{background:var(--peer)}
+.same{background:var(--same)}
+.sel{background:var(--sel)}
+/*.bad{color:var(--bad);background:var(--badbg)}*/
+.bad{
+  color:var(--bad);
+  background-image:repeating-linear-gradient(135deg,
+    rgba(255,138,138,.35) 0,rgba(255,138,138,.5) 3px,
+    transparent 3px,transparent 7px);
+}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.pad button{padding:8px 0;font-size:1.3rem;font-weight:600;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.pad small{font-size:.85rem;font-weight:500;color:var(--mute)}
+.pad.hide small{visibility:hidden}
+
+/* pressed look: Occurrence (toggle) and Info / dropdown (only while held) */
+.tools button[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.controls [aria-pressed=true]{background-color:var(--on);color:var(--onfg);border-color:var(--on)}
+
+@media(max-width:400px){.tools{grid-template-columns:repeat(2,1fr)}}
+.help{margin-top:14px;color:var(--mute);font-size:.82rem;line-height:1.5}
+
+/* Info/Close button stays above the blurred overlay */
+/* #rulesBtn{position:relative;z-index:21} */
+
+/* Popups (rules + scores + confirm + levels + finished): card sits near the top, background is lightly blurred */
+#rules,#scores,#confirm,#levels,#win{
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:20; /*replaced inset:0; for compatibility with older browsers*/
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:150px 16px 16px;  /* lower this number to raise the card further */
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(6px);  /* change both blur values together */
+  -webkit-backdrop-filter:blur(6px);
+}
+.rules-card{
+  width:100%;max-width:420px;max-height:calc(100vh - 170px);overflow:auto;
+  background:var(--panel);color:var(--ink);border-radius:12px;padding:18px 20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.rules-card h2{margin:0 0 10px;font-size:1.2rem}
+.rules-card ul{margin:0;padding-left:1.2em;line-height:1.5}
+.rules-card li+li{margin-top:6px}
+
+/* score history */
+.score-row{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.score-row b{font-size:1.05rem}
+.score-row small{display:block;color:var(--mute);margin-top:2px}
+.score-actions{display:flex;gap:8px;margin-top:14px}
+.score-actions button{flex:1;height:44px;font-weight:600}
+.scores-open{width:100%;height:44px;margin-top:12px;font-weight:600}
+
+@media(max-width:400px){h1{font-size:1.6rem}}
+
+/* wallpaper layer: pinned to all four screen edges, including the safe areas */
+body::before{
+  content:"";position:fixed;top:0;right:0;bottom:0;left:0; /*inset:0;*/ 
+  min-height:100lvh;  /* stays full height when the toolbar collapses */
+  z-index:-1;
+  background-color:var(--bg);
+  background-image:var(--wall,none);
+  background-size:cover;
+  background-position:var(--wallpos,center);
+  background-repeat:no-repeat;
+}
+
+/* keep content clear of the notch and the bottom bar (0 on desktop) */
+body{
+  padding-top:max(16px,env(safe-area-inset-top));
+  padding-bottom:max(16px,env(safe-area-inset-bottom));
+}
+
+/* white text over the wallpaper: landscape / desktop only */
+@media (orientation:landscape){
+  body.wall h1,
+  body.wall .stats,
+  body.wall .help,
+  body.wall main footer #footerText{
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6);
+  }
+}
+
+/* 3D through grey shading only: same shape, same colours */
+:root{--hi:.6;--lo:.10;--edge:#aab3c0}
+@media(prefers-color-scheme:dark){:root{--hi:.12;--lo:.35;--edge:#05080f}}
+
+button,
+.controls select{
+  --shade:linear-gradient(to bottom,rgba(255,255,255,var(--hi)) 0,rgba(255,255,255,0) 45%,rgba(0,0,0,var(--lo)) 100%);
+  background-image:var(--shade);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.8), /* light top rim */
+    inset 0 -2px 3px rgba(0,0,0,.12), /* grey shading along the bottom */
+    0 3px 0 var(--edge),  /* grey edge = thickness */
+    0 5px 7px rgba(0,0,0,.2);  /* soft shadow underneath */
+  transition:transform .06s,box-shadow .06s;
+}
+
+/* dropdown keeps its arrow */
+.controls select{
+  background-image:
+    linear-gradient(45deg,transparent 50%,currentColor 50%),
+    linear-gradient(135deg,currentColor 50%,transparent 50%),
+    var(--shade);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%,0 0;
+  background-size:5px 5px,5px 5px,100% 100%;
+  background-repeat:no-repeat;
+}
+
+/* ---- button text: small grey edge, like the button's own thickness ---- */
+button,
+.controls select{
+  text-shadow:0 1px 0 var(--edge); /* crisp, no blur */
+}
+.pad small{text-shadow:0 1px 0 var(--edge)}
+
+/* ---- optical centring: the 3px edge under each button makes text look low ---- */
+.controls > *{padding-bottom:3px}
+.tools button{
+  height:44px;  /* same height as the top row */
+  padding:0 8px 3px;
+  font-size:1rem;
+  font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.pad button{min-height:48px;padding-top:6px;padding-bottom:9px;justify-content:center}
+.pad button{transition:background-color .5s,color .5s,box-shadow .5s}   /* fade back to grey */
+.pad.hide small{display:none} /* hidden counts no longer push the number up */
+
+/* ---- pressed: original dark look, pushed down (also Occurrence when on) ---- */
+button:active:not(:disabled),
+.tools button:active,
+.tools button[aria-pressed=true],
+.controls [aria-pressed=true]{
+  background-color:var(--on);
+  background-image:none;
+  color:var(--onfg);
+  border-color:var(--on);
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.4),
+    0 1px 0 var(--edge);
+  text-shadow:0 1px 0 rgba(0,0,0,.55); /* light text on dark fill: edge flips to dark */
+}
+.controls select[aria-pressed=true]{
+  background-image:
+    linear-gradient(45deg,transparent 50%,currentColor 50%),
+    linear-gradient(135deg,currentColor 50%,transparent 50%);
+}
+
+/* dark theme: pressed fill is light, so the text is dark there */
+@media(prefers-color-scheme:dark){
+  button:active:not(:disabled),
+  .tools button:active,
+  .tools button[aria-pressed=true],
+  .controls [aria-pressed=true]{
+    text-shadow:0 1px 0 rgba(255,255,255,.4);
+  }
+}
+
+/* ---- disabled: flat, no text effect, still legible ---- */
+button:disabled{
+  opacity:.6;  /* was .3: higher = more legible */
+  box-shadow:none;
+  transform:none;
+  background-image:none;
+  text-shadow:none;
+}
+
+/* Occurrence: dark fill wipes in from the centre when toggled on */
+#counts{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate; /* keeps the circle behind the text, above the button face */
+  transition:transform .06s,box-shadow .06s,color .3s .1s,border-color .3s;
+}
+
+/* the circle (grows from 0 to cover the whole button, even when it is wide) */
+#counts::before{
+  content:"";
+  position:absolute;left:50%;top:50%;
+  width:140%;aspect-ratio:1;
+  border-radius:50%;
+  background:var(--on);
+  transform:translate(-50%,-50%) scale(0);
+  transition:transform 400ms cubic-bezier(.8,0,.2,1);   /* same easing as btn-121 */
+  z-index:-1;
+  pointer-events:none;
+}
+#counts[aria-pressed=true]::before{
+  transform:translate(-50%,-50%) scale(1);
+}
+
+/* the face stays light; the circle supplies the dark. Text colour follows the state. */
+#counts,
+#counts:active:not(:disabled){
+  background-color:var(--btn);
+  background-image:var(--shade);
+  color:var(--ink);
+}
+#counts[aria-pressed=true],
+#counts[aria-pressed=true]:active:not(:disabled){
+  background-color:var(--btn);
+  background-image:var(--shade);
+  color:var(--onfg);
+  border-color:var(--on);
+}
+
+/* confirm + finished popups sit above the Info/Close button */
+#confirm,#win{z-index:22}
+#confirm .rules-card{max-width:340px}
+#confirm p{margin:0 0 4px;line-height:1.5}
+#win .rules-card{max-width:340px;text-align:center}
+#win p{margin:0 0 4px;line-height:1.5}
+
+/* difficulty picker */
+#levels{transition:opacity .25s ease}
+#levels.fade{opacity:0;pointer-events:none}      /* fades away after a choice */
+#levels .rules-card{max-width:220px;padding:14px 16px}
+#levels h2{font-size:1.05rem;margin-bottom:8px;text-align:center}
+.lvl-list{display:flex;flex-direction:column;gap:8px}
+.lvl-list button{height:40px;font-size:1rem;font-weight:600}
+.lvl-list button.on{
+  background-color:var(--on);background-image:none;
+  color:var(--onfg);border-color:var(--on);
+  text-shadow:0 1px 0 rgba(0,0,0,.55);
+}
+
+/* number pad: black at once on tap (no fade in), then the .5s fade above runs when the class is removed */
+.pad button.flash:not(:disabled){
+  transition:none;
+  background-color:#000;background-image:none;
+  color:#fff;border-color:#000;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.4);
+  text-shadow:none;
+}
+.pad button.flash small{color:#ccc;text-shadow:none}
+
+/* Past scores button doubles as a progress bar */
+#scoresBtn{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate; /* keeps the fill behind the label */
+}
+#scoresBtn::before{
+  content:"";
+  position:absolute;left:0;top:0;bottom:0;
+  width:var(--p,0%);
+  background:linear-gradient(90deg,#34d399,#22d3ee);  /* green to cyan, matches the board lines */
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.12); /* slight depth */
+  transition:width .8s cubic-bezier(.22,1,.36,1); /* smooth glide to the new value */
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* finished puzzle popup: same card as Info, pops in, fades out */
+#win{transition:opacity .25s ease}
+#win.fade{opacity:0;pointer-events:none}
+#win:not([hidden]) .rules-card{animation:winPop .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes winPop{
+  from{opacity:0;transform:scale(.6)}
+  to  {opacity:1;transform:scale(1)}
+}
+#win .pug{
+  display:block;width:min(200px,60%);height:auto;aspect-ratio:260/354;
+  margin:0 auto 12px;border-radius:10px;background:#000;
+}  
+
+/* pause the spinning border while any popup is open */
+body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .sudoku-frame::before{
+  animation-play-state:paused;
+}
+
+  /* ---- fit btn-172 into the tools row and switch off the shared button look for Reset only ---- */
+#erase.btn-172,
+#erase.btn-172:hover,
+#erase.btn-172:active,
+#erase.btn-172[aria-pressed=true]{
+  position:relative; /* the two text layers are positioned inside the button */
+  width:100%;height:44px;padding:0; /* fills its grid cell, same height as the other buttons */
+  font-size:14px;font-weight:bold;color:#fff;
+  background:none;background-image:none;
+  border:none;box-shadow:none;text-shadow:none;transform:none;
+}
+
+/* touch screens: flip while the button is pressed, since :hover sticks after a tap */
+@media (hover:none){
+  #erase.btn-172:hover .front-text{transform:rotateX(0deg) translateZ(2px)}
+  #erase.btn-172:hover .back-text{transform:rotateX(180deg) translateZ(2px)}
+}
+#erase.btn-172:active .front-text{transform:rotateX(-180deg) translateZ(2px)}
+#erase.btn-172:active .back-text{transform:rotateX(0deg) translateZ(2px)}
+
+  /*flip the hint button animatedly*/
+@keyframes hint-flip {
+  0%   { transform: perspective(600px) rotateX(0deg);  animation-timing-function: ease-in; }
+  50%  { transform: perspective(600px) rotateX(90deg); animation-timing-function: ease-out; }
+  100% { transform: perspective(600px) rotateX(0deg); }
+}
+.hint-flip { animation: hint-flip .5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-flip { animation: none; }
+}
+
+/* no double-tap zoom */
+* { touch-action: manipulation; }
+  
+</style>
+</head>
+  <link rel="stylesheet" href="theme.css">
+<body>
+<main>
+  <header>
+    <h1>Sudoku</h1>
+    <div class="controls">
+      <button id="rulesBtn" aria-haspopup="dialog" aria-expanded="false">Info</button>
+      <select id="lvl" aria-label="Difficulty" hidden>
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button id="lvlBtn" type="button" aria-haspopup="dialog">Medium ▾</button>
+      <button id="new">New game</button>
+    </div>
+  </header>
+  <div class="stats"><span id="time">00:00</span><span id="info"></span></div>
+  
+  <div class="sudoku-frame">
+    <div id="board" role="grid" aria-label="Sudoku board"></div>    
+  </div>
+  
+  <div class="tools">
+    <button id="undo">Undo</button>
+    <button id="erase">Reset</button>
+    <button id="hint">Get hints</button>
+    <button id="counts" aria-pressed="true">Occurrence</button>
+  </div>
+  <style>
+    /* dark only while the button is being pressed */
+    .tools button:active{
+      background:var(--on);
+      color:var(--onfg);
+      border-color:var(--on);
+    }
+  </style>
+  <div class="pad" id="pad"></div>
+  <p class="help">Tap a cell, then a number. On a keyboard: 1–9 to fill, arrow keys to move, Backspace to clear a cell, U to undo, H for a hint.</p>
+  <button id="scoresBtn" class="scores-open" aria-haspopup="dialog">Past scores</button>
+  <footer>
+    <p id="footerText" class="footer">
+      &copy; <span id="year">2026</span> Ken Gichuki. All rights reserved.
+    </p>
+    <style>
+      main .help{
+        margin:14px 0 0;
+      }
+      main footer{
+        width:100%;
+        display:flex;
+        justify-content:center;
+        margin:0;
+      }
+      main footer #footerText{
+        margin:1.5em 0 0;   /* exactly one line of gap */
+        text-align:center;
+        font-family:inherit;
+        font-size:.82rem;
+        line-height:1.5;
+        color:var(--mute);
+      }
+    </style>
+  </footer>
+  <div id="scores" role="dialog" aria-modal="true" aria-labelledby="scoresTitle" hidden>
+    <div class="rules-card">
+      <h2 id="scoresTitle">Finished games</h2>
+      <div id="scoreList"></div>
+      <div class="score-actions">
+        <button id="scoresClear">Clear scores</button>
+        <button id="scoresClose">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+    <div class="rules-card">
+      <h2 id="rulesTitle">How to play</h2>
+      <ul>
+        <li>Sudoku is a logic puzzle: every cell has exactly one solution and you can find it by deduction alone. No guessing or math is needed.</li>
+        <li>Fill the grid so every row, column and 3×3 box has the numbers 1 to 9, once each.</li>
+        <li>The bold numbers are given and can't be changed.</li>
+        <li>Tap a cell, then tap a number. Wrong numbers turn red in a striped cell.</li>
+        <li>The grey area around a selected cell is where the number cannot be repeated.</li>
+        <li>Stuck? Use Hint. Made a slip? Use Undo. Numbers left? Use Occurrence.</li>
+        <li>Karibu kwenye huu mchezo! 😀</li>
+      </ul>
+    </div>
+  </div>
+  <div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="rules-card">
+      <h2 id="confirmTitle">Start a new game?</h2>
+      <p id="confirmMsg">Your current progress will be lost.</p>
+      <div class="score-actions">
+        <button id="confirmNo">Cancel</button>
+        <button id="confirmYes">New game</button>
+      </div>
+    </div>
+  </div>
+  <div id="levels" role="dialog" aria-modal="true" aria-labelledby="levelsTitle" hidden>
+    <div class="rules-card">
+      <h2 id="levelsTitle">Choose difficulty</h2>
+      <div class="lvl-list">
+        <button data-lvl="easy">Easy</button>
+        <button data-lvl="medium">Medium</button>
+        <button data-lvl="hard">Hard</button>
+      </div>
+    </div>
+  </div>
+  <div id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+    <div class="rules-card">
+      <img id="pug" class="pug" alt="">
+      <h2 id="winTitle">Puzzle complete! 👌🏽</h2>
+      <p id="wintxt"></p>
+      <div class="score-actions">
+        <button id="again">Play again</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script> 
+/* stop double-tap zoom (iOS Safari), without losing fast taps */
+let lastTouch = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouch < 350) {
+    e.preventDefault();  // cancels the zoom
+    if (e.target.click) e.target.click(); // still registers the second tap
+  }
+  lastTouch = now;
+}, { passive: false });
+  
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const $=s=>document.querySelector(s);
+
+/* ---- wallpapers (landscape / desktop only) ---- */
+const WALLS=Array.from({length:24},(_,i)=>'sudoku_wallpapers/img'+(i+1));
+const WALLS_P=Array.from({length:20},(_,i)=>'Sudoku_images_portrait/img'+(i+1));
+const walls=()=>landscape()?WALLS:WALLS_P;
+const WALL_EXT=['jpg'];
+const WALLPOS={1:'30% 50%',4:'70% 40%'};  // image number: 'x y'; any image not listed uses center
+const landscape=()=>matchMedia('(orientation:landscape)').matches;
+let wallIdx=-1;
+const WALL_URL={}; // remembers the working file for each wallpaper number
+let wallNext=-1;  // wallpaper already downloading for the next New game
+ 
+function loadWall(n,done){  // done(url) when found, done(null) if no extension works
+  const set=walls(),key=(landscape()?'L':'P')+n;   // separate cache for each folder
+  if(WALL_URL[key]){done(WALL_URL[key]);return}
+  let e=0;
+  const img=new Image();
+  img.onload=()=>{WALL_URL[key]=img.src;done(img.src)};
+  img.onerror=()=>{
+    e++;
+    if(e<WALL_EXT.length)img.src=set[n]+'.'+WALL_EXT[e];
+    else done(null);
+  };
+  img.src=set[n]+'.'+WALL_EXT[0];
+}
+  
+function preloadNext(){  // quietly download another wallpaper for next time
+  const pool=WALLS.map((_,k)=>k).filter(k=>k!==wallIdx);
+  if(!pool.length)return;
+  wallNext=pool[Math.random()*pool.length|0];
+  loadWall(wallNext,()=>{});
+}
+
+function setWallpaper(i,bad){
+  bad=bad||[];
+  if(!WALLS.length)return;
+  const st=document.documentElement.style;
+  let n=i;
+  if(n===undefined||n<0||n>=WALLS.length||bad.includes(n)){
+    const pool=WALLS.map((_,k)=>k).filter(k=>!bad.includes(k)&&(k!==wallIdx||WALLS.length===1));
+    if(!pool.length){st.setProperty('--wall','none');document.body.classList.remove('wall');return}
+    n=(wallNext>=0&&pool.includes(wallNext))?wallNext:pool[Math.random()*pool.length|0];
+    wallNext=-1;
+  }
+  wallIdx=n;
+  loadWall(n,url=>{
+    if(wallIdx!==n)return;
+    if(!url){console.warn('Wallpaper not found: '+walls()[n]);setWallpaper(undefined,bad.concat(n));return}
+    st.setProperty('--wall','url("'+url+'")');
+    st.setProperty('--wallpos',landscape()?(WALLPOS[n+1]||'center'):'center');
+    document.body.classList.add('wall');
+    preloadNext();
+  });
+}
+  
+const pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- solver and generator ---- */
+function cands(g,i){
+  let m=0x3FE;const r=i/9|0,c=i%9;
+  for(let k=0;k<9;k++){m&=~(1<<g[r*9+k]);m&=~(1<<g[k*9+c])}
+  const br=r-r%3,bc=c-c%3;
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++)m&=~(1<<g[(br+a)*9+bc+b]);
+  return m;
+}
+  
+function pick(g){
+  let best=-1,bm=0,bn=10;
+  for(let i=0;i<81;i++)if(!g[i]){const m=cands(g,i),n=pop(m);if(n<bn){bn=n;best=i;bm=m;if(n<2)break}}
+  return[best,bm,bn];
+}
+  
+const vals=m=>{const a=[];for(let v=1;v<=9;v++)if(m&(1<<v))a.push(v);return a};
+function fill(g){
+  const[b,m,n]=pick(g);if(b<0)return true;if(!n)return false;
+  for(const v of shuf(vals(m))){g[b]=v;if(fill(g))return true}
+  g[b]=0;return false;
+}
+  
+function count(g,lim){
+  const[b,m,n]=pick(g);if(b<0)return 1;if(!n)return 0;
+  let t=0;
+  for(const v of vals(m)){g[b]=v;t+=count(g,lim-t);if(t>=lim)break}
+  g[b]=0;return t;
+}
+  
+const CLUES={easy:40,medium:32,hard:26};  // how many numbers are pre-filled at the start, per level
+const HINT_MAX={easy:5,medium:3,hard:2};  // hints allowed per game, per level
+// The game logic: build a finished Sudoku, then erase numbers one at a time
+// (keeping exactly one solution) until the level's clue target is reached.
+function generate(level){
+  const s=Array(81).fill(0);fill(s);
+  const p=s.slice();let left=81;
+  for(const i of shuf([...Array(81).keys()])){
+    if(left<=CLUES[level])break;
+    const v=p[i];p[i]=0;
+    if(count(p.slice(),2)!==1)p[i]=v;else left--;
+  }
+  return[s,p];
+}
+
+/* ---- game state ---- */
+let showCounts=false,sol,giv,cur,sel=-1,hist=[],secs=0,tm,miss=0,hints=0,over=false;
+let lastLvl;  // level of the game being played, used to undo a cancelled level change
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
+
+function newGame(){
+  setWallpaper();
+  const[s,p]=generate($('#lvl').value);
+  sol=s;giv=p.slice();cur=p.slice();
+  hist=[];sel=-1;miss=0;hints=0;over=false;secs=0;
+  // $('#win').hidden=true;
+  clearTimeout(winTimer);$('#win').hidden=true;
+  clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000);
+  render();
+}
+  
+function top_(){
+  $('#time').textContent=fmt(secs);
+  // $('#info').textContent='Mistakes: '+miss+'   Hints: '+hints; Paused hints update
+  $('#info').textContent='Mistakes: '+miss;
+}
+
+function place(n){
+  if(over||sel<0||giv[sel])return;
+  if(cur[sel]===n)return;
+  snap();cur[sel]=n;
+  if(n!==sol[sel])miss++;
+  render();check();
+}
+
+function erase(){
+  if(over)return;
+  if(cur.every((v,i)=>v===giv[i])){
+    // nothing entered, but still clear the highlight
+    if(sel>=0){sel=-1;render()}
+    return;
+  }
+  snap();
+  cur=giv.slice(); // back to the given numbers only
+  sel=-1; // same reset New game does: removes the grey highlight
+  render();
+}
+
+function eraseCell(){
+  if(over||sel<0||giv[sel]||!cur[sel])return;  // nothing selected, a given, or already empty
+  snap();
+  cur[sel]=0;
+  render();
+}
+
+function undo(){
+  if(over||!hist.length)return;
+  cur=hist.pop()[0];  // restore the board only: mistakes and hints keep their counts
+  render();
+}
+
+function flipHint(oldText){
+  const b = $('#hint');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;  // no animation, keep the new label
+  b.textContent = oldText;  // keep showing the old count at first
+  b.classList.remove('hint-flip');
+  void b.offsetWidth;
+  b.classList.add('hint-flip');
+  setTimeout(() => {   // button is edge-on: swap in the new count
+    b.textContent = 'Get hints (' + Math.max(HINT_MAX[$('#lvl').value] - hints, 0) + ')';
+  }, 250);
+}
+$('#hint').addEventListener('animationend', e => e.currentTarget.classList.remove('hint-flip'));
+  
+function hint(){
+  if(over||hints>=HINT_MAX[$('#lvl').value])return;
+  const oldText=$('#hint').textContent;
+  let t=-1;
+  if(sel>=0&&!giv[sel]&&cur[sel]!==sol[sel])t=sel;
+  else{
+    const w=[];for(let i=0;i<81;i++)if(cur[i]!==sol[i])w.push(i);
+    if(!w.length)return;t=w[Math.random()*w.length|0];
+  }
+  snap();cur[t]=sol[t];hints++;sel=t;
+  render();check();
+  flipHint(oldText);
+}
+  
+function check(){
+  if(cur.every((v,i)=>v===sol[i])){
+    over=true;clearInterval(tm);
+    // saveScore(); // record this finished game (device + Google Sheet)
+    try{saveScore()}catch(e){console.error(e)}   // a save problem must never stop the pug
+    $('#wintxt').textContent='Solved in '+fmt(secs)+' with '+miss+(miss===1?' mistake':' mistakes')+' and '+hints+(hints===1?' hint.':' hints.');
+    showWin(true);
+    //$('#win').hidden=false; // finished popup: Play again starts a new game, otherwise the board stays finished
+    //$('#again').focus();
+  }
+}
+
+/* ---- progress text on the Past scores button ---- */
+/* shows "Past scores" until the player enters a number, then a progress message and a left-to-right fill */
+function updateProgress(){
+  const b=$('#scoresBtn');
+  const entered=cur.some((v,i)=>v!==giv[i]);   // has the player put anything on the board?
+  if(!entered){
+    b.style.setProperty('--p','0%');
+    b.textContent='Past scores';
+    return;
+  }
+  let total=0,ok=0;
+  for(let i=0;i<81;i++){
+    if(!giv[i]){total++;if(cur[i]===sol[i])ok++}
+  }
+  const pct=total?Math.round(ok/total*100):0;
+  b.style.setProperty('--p',pct+'%');
+
+  let msg;
+  if(pct<10)msg='Let’s begin..';
+  else if(pct<20)msg='Good start..';
+  else if(pct<30)msg='Making progress..';
+  else if(pct<40)msg='Thinking ahead..';
+  else if(pct<50)msg='Halfway there..';
+  else if(pct<60)msg='Momentum building..';
+  else if(pct<70)msg='Looking sharp..';
+  else if(pct<80)msg='Almost there..';
+  else if(pct<90)msg='Final moves..';
+  else if(pct<100)msg='Solution in sight..';
+  else msg='Puzzle Complete!';
+  b.textContent=msg+' '+pct+'%';
+}
+
+/* ---- rendering ---- */
+function render(){
+  const sv=sel>=0?cur[sel]:0,sr=sel/9|0,sc=sel%9;
+  let h='';
+  for(let i=0;i<81;i++){
+    const r=i/9|0,c=i%9;let k='c';
+    if(c===2||c===5)k+=' r';
+    if(r===2||r===5)k+=' b';
+    if(c%3===0)k+=' el';
+    if(c%3===2)k+=' er';
+    if(r%3===0)k+=' et';
+    if(r%3===2)k+=' eb';
+    if(giv[i])k+=' given';else if(cur[i])k+=' user';
+    if(sel>=0){
+      if(i===sel)k+=' sel';
+      else if(r===sr||c===sc||((r/3|0)===(sr/3|0)&&(c/3|0)===(sc/3|0)))k+=' peer';
+      if(sv&&cur[i]===sv&&i!==sel)k+=' same';
+    }
+    if(cur[i]&&cur[i]!==sol[i])k+=' bad';
+    const inner=cur[i]||'';
+    h+='<div class="'+k+'" data-i="'+i+'" role="gridcell" tabindex="'+(i===sel||(sel<0&&i===0)?0:-1)+'" aria-label="Row '+(r+1)+', column '+(c+1)+(cur[i]?', '+cur[i]:', empty')+'">'+inner+'</div>';
+  }
+  $('#board').innerHTML=h;
+  let ph='';
+  for(let v=1;v<=9;v++){
+    let used=0;for(let i=0;i<81;i++)if(cur[i]===v&&sol[i]===v)used++;
+    ph+='<button data-n="'+v+'"'+(used>=9?' disabled':'')+'>'+v+'<small>'+(9-used)+'</small></button>';
+  }
+  $('#pad').innerHTML=ph;
+  $('#pad').classList.toggle('hide',!showCounts);
+  $('#counts').setAttribute('aria-pressed',showCounts);
+  const left=HINT_MAX[$('#lvl').value]-hints;
+  $('#hint').textContent='Get hints ('+Math.max(left,0)+')';
+  $('#hint').disabled=left<=0;
+  lastLvl=$('#lvl').value;
+  updateLvlBtn();
+  top_();
+  updateProgress();
+  save();
+}
+
+/* ---- in-page confirm popup (replaces the browser's confirm box) ---- */
+let confirmDone=null;
+function askConfirm(title,msg,yesText,cb){
+  $('#confirmTitle').textContent=title;
+  $('#confirmMsg').textContent=msg;
+  $('#confirmYes').textContent=yesText;
+  confirmDone=cb;
+  $('#confirm').hidden=false;
+  $('#confirmNo').focus();
+}
+function closeConfirm(ok){
+  $('#confirm').hidden=true;
+  const f=confirmDone;confirmDone=null;
+  if(f)f(ok);
+}
+$('#confirmYes').onclick=()=>closeConfirm(true);
+$('#confirmNo').onclick=()=>closeConfirm(false);
+$('#confirm').addEventListener('click',e=>{if(e.target.id==='confirm')closeConfirm(false)});
+
+/* ---- events ---- */
+const started=()=>!over&&cur.some((v,i)=>v!==giv[i]);   // has the player entered anything yet?
+
+$('#board').addEventListener('click',e=>{
+  const c=e.target.closest('.c');if(!c)return;
+  sel=+c.dataset.i;render();
+});
+const FLASH_MS=350;   // how long a tapped number stays black (milliseconds)
+$('#pad').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const n=+b.dataset.n;
+  place(n);
+  // the pad is redrawn on every tap, so mark the new button
+  const nb=document.querySelector('#pad button[data-n="'+n+'"]');
+  if(nb&&!nb.disabled){nb.classList.add('flash');setTimeout(()=>nb.classList.remove('flash'),FLASH_MS)}
+});
+$('#undo').onclick=undo;
+$('#erase').onclick=erase;
+$('#hint').onclick=hint;
+$('#counts').onclick=()=>{showCounts=!showCounts;render()};
+$('#again').onclick=()=>{newGame();flushQueue()}; // Play again: start a new game, then send game results to g-sheet
+$('#win').addEventListener('click',e=>{if(e.target.id==='win')showWin(false)}); // tap outside: close, the game stays finished
+
+$('#new').onclick=()=>{
+  if(!started()){newGame();return}
+  askConfirm('Start a new game?','Your current progress will be lost.','New game',ok=>{if(ok)newGame()});
+};
+$('#lvl').onchange=()=>{
+  if(!started()){newGame();return}
+  askConfirm('Change difficulty?','Your current progress will be lost.','New game',ok=>{
+    if(ok)newGame();else{$('#lvl').value=lastLvl;updateLvlBtn()}   // cancelled: keep the old level
+  });
+};
+
+/* ---- difficulty picker popup ---- */
+const LVL_NAMES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const updateLvlBtn=()=>{$('#lvlBtn').textContent=LVL_NAMES[$('#lvl').value]+' ▾'};
+let levelsTimer;
+function showLevels(open){
+  const box=$('#levels');
+  clearTimeout(levelsTimer);
+  if(!open){
+    if(box.hidden)return;
+    box.classList.add('fade'); // fade out, then hide
+    levelsTimer=setTimeout(()=>{box.hidden=true},250);
+    return;
+  }
+  box.classList.remove('fade');
+  box.hidden=false;
+  const now=$('#lvl').value;
+  document.querySelectorAll('#levels [data-lvl]').forEach(b=>{
+    const on=b.dataset.lvl===now;
+    b.classList.toggle('on',on);
+    b.textContent=LVL_NAMES[b.dataset.lvl]+(on?'  ✓':'');
+  });
+  const c=document.querySelector('#levels .on');if(c)c.focus();
+}
+$('#lvlBtn').onclick=()=>{toggleRules(false);showScores(false);showLevels(true)};
+$('#levels').addEventListener('click',e=>{
+  if(e.target.id==='levels'){showLevels(false);return}
+  const b=e.target.closest('[data-lvl]');if(!b)return;
+  showLevels(false);
+  if(b.dataset.lvl===$('#lvl').value)return; // same level: nothing to do
+  $('#lvl').value=b.dataset.lvl;
+  $('#lvl').onchange();  // starts a game, or asks first if one is in progress
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(/^[1-9]$/.test(k)){place(+k);e.preventDefault()}
+  else if(k==='Backspace'||k==='Delete'){eraseCell();e.preventDefault()}
+  else if(k==='u'||k==='U'){undo()}
+  else if(k==='h'||k==='H'){hint()}
+  else if(k.startsWith('Arrow')){
+    e.preventDefault();
+    if(sel<0)sel=0;
+    else{
+      let r=sel/9|0,c=sel%9;
+      if(k==='ArrowUp')r=(r+8)%9;
+      if(k==='ArrowDown')r=(r+1)%9;
+      if(k==='ArrowLeft')c=(c+8)%9;
+      if(k==='ArrowRight')c=(c+1)%9;
+      sel=r*9+c;
+    }
+    render();
+    const el=document.querySelector('.c[data-i="'+sel+'"]');if(el)el.focus();
+  }
+});
+
+/* press feedback: same attribute as Occurrence, reverts on release */
+document.querySelectorAll('#rulesBtn, #lvlBtn, #new, #undo, #erase, #hint').forEach(el=>{
+  const on=()=>el.setAttribute('aria-pressed','true');
+  const off=()=>el.setAttribute('aria-pressed','false');
+  el.addEventListener('pointerdown',on);
+  ['pointerup','pointercancel','pointerleave','change','blur'].forEach(t=>el.addEventListener(t,off));
+});
+
+/* ---- rules popup ---- */
+function toggleRules(open){
+  const box=$('#rules');
+  const show=open===undefined?box.hidden:open;
+  if(show){showScores(false);showLevels(false)}  // never show two popups at once
+  box.hidden=!show;
+  // $('#rulesBtn').textContent=show?'Close':'Info';
+  $('#rulesBtn').setAttribute('aria-expanded',show);
+}
+$('#rulesBtn').onclick=()=>toggleRules();
+$('#rules').addEventListener('click',e=>{if(e.target.id==='rules')toggleRules(false)});
+
+/* ---- score history (kept on this device) + Google Sheet ---- */
+const SKEY='sudoku-scores-v1';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw5de0Er6QRgCsN2q30NeMwhEGOuzAEwAyYShUrYFD9SSzg3VLerJ5-EOLr8IsPugjEzA/exec';
+const SHEET_KEY='chezeshaubongo';
+
+const getScores=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){return[]}};
+const fmtDate=ts=>{
+  const d=new Date(ts);
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' • '+
+         d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+};
+const deviceId=(()=>{
+  try{
+    let id=localStorage.getItem('sudoku-device');
+    if(!id){id=Math.random().toString(36).slice(2,8);localStorage.setItem('sudoku-device',id)}
+    return id;
+  }catch(e){return'unknown'}
+})();
+
+/* ---- Google Sheet queue: results wait here until they are really sent ---- */
+const QKEY='sudoku-sheet-queue-v1';
+const getQueue=()=>{try{return JSON.parse(localStorage.getItem(QKEY))||[]}catch(e){return[]}};
+const setQueue=q=>{try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(e){}};
+
+let flushing=false;
+async function flushQueue(){
+  if(!SHEET_URL||flushing||navigator.onLine===false||!$('#win').hidden)return;
+  flushing=true;
+  try{
+    while(true){
+      const q=getQueue();
+      if(!q.length)break;
+      const r=q[0];
+      try{
+        await fetch(SHEET_URL,{
+          method:'POST',mode:'no-cors',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({key:SHEET_KEY,id:r.id,device:deviceId,level:r.lvl,time:fmt(r.t),
+            seconds:r.t,mistakes:r.m,hints:r.h,when:fmtDate(r.at)})
+        });
+      }catch(e){break}   // still offline: keep it queued and try again later
+      setQueue(getQueue().filter(x=>x.id!==r.id));   // sent: remove only this one
+    }
+  }finally{flushing=false}
+}
+
+function saveScore(){
+  const rec={id:Date.now().toString(36)+'-'+deviceId+'-'+Math.random().toString(36).slice(2,6),
+             t:secs,m:miss,h:hints,lvl:$('#lvl').value,at:Date.now()};
+  try{
+    const list=getScores();
+    list.unshift(rec);
+    localStorage.setItem(SKEY,JSON.stringify(list.slice(0,100)));   // keep the latest 100
+  }catch(e){}
+  setQueue(getQueue().concat(rec));   // stored now; sent when the pug popup is closed
+}
+
+// retry when the connection returns and when the page opens or comes back into view
+addEventListener('online',flushQueue);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushQueue()});
+flushQueue();
+
+function showScores(open){
+  $('#scores').hidden=!open;
+  if(!open)return;
+  const names={easy:'Easy',medium:'Medium',hard:'Hard'};
+  const list=getScores();
+  $('#scoreList').innerHTML=list.length
+    ? list.map(s=>'<div class="score-row"><b>'+fmt(+s.t)+'</b> · '+(names[s.lvl]||'')+
+        '<small>Mistakes: '+(+s.m)+' · Hints: '+(+s.h)+'</small>'+
+        '<small>'+fmtDate(+s.at)+'</small></div>').join('')
+    : '<p>No finished games yet.</p>';
+}
+$('#scoresBtn').onclick=()=>{toggleRules(false);showScores(true)};
+$('#scoresClose').onclick=()=>showScores(false);
+$('#scores').addEventListener('click',e=>{if(e.target.id==='scores')showScores(false)});
+$('#scoresClear').onclick=()=>{
+  askConfirm('Clear scores?','All saved scores on this device will be deleted.','Clear',ok=>{
+    if(ok){localStorage.removeItem(SKEY);showScores(true)}
+  });
+};
+
+// while a popup is open: Esc closes it and keys don't reach the game behind it
+document.addEventListener('keydown',e=>{
+  if($('#rules').hidden&&$('#scores').hidden&&$('#confirm').hidden&&$('#levels').hidden&&$('#win').hidden)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape'){
+    if(!$('#confirm').hidden)closeConfirm(false);
+    // else if(!$('#win').hidden)$('#win').hidden=true; // the game stays finished
+    else if(!$('#win').hidden)showWin(false);
+    else{toggleRules(false);showScores(false);showLevels(false)}
+  }
+},true);
+
+/* ---- finished popup: the pug plays on loop ---- */
+let winTimer,winToken=0;
+function showWin(open){
+  const box=$('#win');
+  clearTimeout(winTimer);
+  const tok=++winToken; // lets a stale load callback be ignored
+  if(!open){
+    if(box.hidden)return;
+    box.classList.add('fade');
+    winTimer=setTimeout(()=>{box.hidden=true;$('#pug').removeAttribute('src');flushQueue()},250);
+    return;
+  }
+  box.classList.remove('fade');
+  const img=$('#pug');
+  const reveal=()=>{
+    if(tok!==winToken||!box.hidden)return;
+    box.hidden=false;  // popup appears only once the pug is ready, so it starts from frame 1
+    $('#again').focus();
+    // winTimer=setTimeout(()=>showWin(false),WIN_MS);
+  };
+  img.onload=reveal;img.onerror=reveal;
+  img.src='dancing_pug.webp?'+Date.now(); // fresh URL so it always restarts
+  setTimeout(reveal,1500); // fallback if the image is slow
+}
+  
+/* ---- save and resume ---- */
+const KEY='sudoku-save-v1';
+
+function save(){
+  try{
+    if(over){localStorage.removeItem(KEY);return}
+    localStorage.setItem(KEY,JSON.stringify({
+      sol,giv,cur,hist,secs,miss,hints,sel,showCounts,wallIdx,lvl:$('#lvl').value
+    }));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(!d||d.sol.length!==81||d.giv.length!==81||d.cur.length!==81)return false;
+    if(d.cur.every((v,i)=>v===d.sol[i]))return false;   // finished game: don't resume
+    ({sol,giv,cur,hist,secs,miss,hints,sel,showCounts}=d);
+    over=false;
+    setWallpaper(d.wallIdx);
+    $('#lvl').value=d.lvl;
+    return true;
+  }catch(e){return false}
+}
+
+// also save the timer when the player leaves the page
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+// rotating the device switches between wallpaper and plain green
+matchMedia('(orientation:landscape)').addEventListener('change',()=>setWallpaper(wallIdx));
+
+if(load()){
+  clearInterval(tm);
+  tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000);
+  render();
+}else{
+  newGame();  // newGame() already picks the wallpaper
+}
+/* old browsers without aspect-ratio: make the board square with JS */
+function sizeBoard(){
+  const b=$('#board');
+  if(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1')){b.style.height='';return}
+  b.style.height=b.getBoundingClientRect().width+'px';
+}
+
+/* offline support: stores the page, pug and wallpapers on the first visit */
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}  
+  
+addEventListener('resize',sizeBoard);
+addEventListener('orientationchange',sizeBoard);
+addEventListener('load',sizeBoard);
+sizeBoard(); 
+</script>
+<script src="theme.js"></script>
+</body>
+</html>

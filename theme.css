@@ -1,0 +1,280 @@
+/* =====================================================================
+   theme.css: ONE file for everything.
+   - Theme button, popup, keyboard hint: apply in every theme.
+   - Glass look: every rule starts with body:not([data-theme=wallpapers]),
+     so Default (data-theme="wallpapers") keeps the page's original look.
+   ===================================================================== */
+
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* =====================================================================
+   A. ALWAYS ON: theme button, popup, keyboard hint
+   ===================================================================== */
+/*Theme color selection button */
+.stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.stats #info{text-align:right;white-space:nowrap}
+#themeBtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:auto;height:auto;margin:0;padding:4px 14px;
+  font:inherit;line-height:1;color:inherit;text-shadow:none;
+  background:transparent;background-image:none;
+  border:1px solid currentColor;border-radius:999px;
+  box-shadow:none;transform:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+@media (hover:hover){#themeBtn:hover{background:rgba(128,128,128,.25)}}
+#themeBtn:active{background:rgba(128,128,128,.4)}
+
+#themes{
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;
+  display:flex;align-items:flex-start;justify-content:center;padding:150px 16px 16px;
+  background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:opacity .25s ease;
+}
+#themes.fade{opacity:0;pointer-events:none}
+#themes .rules-card{max-width:260px;padding:14px 16px}
+#themes h2{font-size:1.05rem;margin-bottom:8px;text-align:center}
+#themes .lvl-list button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 2px;justify-content:flex-start}
+#themes .lvl-list button.on::after{content:"✓";margin-left:auto}
+/*.sw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.5);flex:none}*/
+.sw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.35);box-shadow:0 0 0 1px rgba(255,255,255,.6);flex:none}
+
+/* keyboard hint: only on devices with a mouse / physical keyboard, always centered */
+.help .tap{display:block;text-align:center}
+.help .kbd{display:none;margin-top:6px;text-align:center}
+@media (hover:hover) and (pointer:fine){.help .kbd{display:block;text-align:center}}
+.help kbd{
+  font:inherit;font-size:.78rem;font-weight:600;padding:1px 6px;border-radius:6px;
+  border:1px solid var(--line);border-bottom-width:2px;background:var(--btn);color:var(--ink);
+}
+
+/* Default theme: solid black cells */
+body[data-theme=wallpapers] #board{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* =====================================================================
+   B. THEME COLORS (only used by the six glass themes)
+   ===================================================================== */
+body{
+  --accent:#22d3ee;--onacc:#04222a;--ringhi:#fff;
+  --b-glass:rgba(8,16,28,.5);--b-line:rgba(255,255,255,.2);--b-box:rgba(255,255,255,.75);
+  --b-ink:#fff;--b-sel:rgba(34,211,238,.45);--b-peer:rgba(255,255,255,.12);
+  --b-same:rgba(34,211,238,.25);--b-user:#7fe9ff;--b-bad:#ff8a8a;--b-badbg:rgba(255,70,70,.3);
+}
+
+/* ----------(Ocean) Blue Sapphire (#126180) ---------- */
+body[data-theme=ocean]{
+  --bg:#126180;--ink:#f0f9fd;--mute:#b7dbe9;--panel:#0d4a63;--line:rgba(255,255,255,.2);
+  --on:#f0f9fd;--onfg:#0a3447;--btn:rgba(255,255,255,.14);--bline:rgba(200,235,250,.34);--edge:transparent;
+  --accent:#6fd3f2;--onacc:#06232f;
+  --b-glass:rgba(5,30,42,.58);--b-line:rgba(180,230,250,.4);--b-box:#fff;--b-user:#a5e4fa;
+  --b-sel:rgba(111,211,242,.42);--b-same:rgba(111,211,242,.24);
+  --wallbg:radial-gradient(circle at 50% 0,#2a86a8 0,transparent 60%),linear-gradient(180deg,#0b4259,#126180 55%,#0e5069);
+}
+
+/* ----------Bluegreen---------- */
+body[data-theme=bluegreen]{
+  --bg:#0d98ba;--ink:#04222b;--mute:#0b4a5c;--panel:#e6f7fb;--line:rgba(4,34,43,.2);
+  --on:#04222b;--onfg:#fff;--btn:rgba(255,255,255,.88);--bline:rgba(4,34,43,.2);--edge:transparent;
+  --accent:#065a70;--onacc:#fff;--ringhi:#7fd6e8;
+  --b-glass:rgba(255,255,255,.6);--b-line:rgba(4,34,43,.2);--b-box:rgba(4,34,43,.65);--b-ink:#04222b;
+  --b-user:#065a70;--b-sel:rgba(6,90,112,.3);--b-peer:rgba(6,90,112,.1);--b-same:rgba(6,90,112,.2);
+  --b-bad:#c62d2d;--b-badbg:rgba(198,45,45,.15);
+  --wallbg:linear-gradient(160deg,#4fc3dc,#0d98ba 55%,#0a7a94);
+}
+
+/* ---------- Khaki (#c3b091) ---------- */
+body[data-theme=khaki]{
+  --bg:#c3b091;--ink:#2e2516;--mute:#5f5239;--panel:#f3ecdd;--line:rgba(46,37,22,.18);
+  --on:#2e2516;--onfg:#fff;--btn:rgba(255,255,255,.7);--bline:rgba(46,37,22,.2);--edge:transparent;
+  --accent:#8a6d2f;--onacc:#fff;--ringhi:#fff;
+  --b-glass:rgba(255,255,255,.5);--b-line:rgba(46,37,22,.2);--b-box:rgba(46,37,22,.65);--b-ink:#2e2516;
+  --b-user:#6b4f12;--b-sel:rgba(138,109,47,.32);--b-peer:rgba(138,109,47,.1);--b-same:rgba(138,109,47,.2);
+  --b-bad:#b3261e;--b-badbg:rgba(179,38,30,.15);
+  --wallbg:radial-gradient(circle at 50% 0,#dccfb4 0,transparent 60%),linear-gradient(160deg,#d3c4a5,#c3b091 55%,#ac9a78);
+}
+
+/* ---------- Light Pink (#ffb6c1) ---------- */
+body[data-theme=pink]{
+  --bg:#ffb6c1;--ink:#4a1426;--mute:#8a4a5e;--panel:#fff0f3;--line:rgba(74,20,38,.16);
+  --on:#4a1426;--onfg:#fff;--btn:rgba(255,255,255,.78);--bline:rgba(74,20,38,.18);--edge:transparent;
+  --accent:#d6336c;--onacc:#fff;--ringhi:#fff;
+  --b-glass:rgba(255,255,255,.55);--b-line:rgba(74,20,38,.18);--b-box:rgba(74,20,38,.6);--b-ink:#4a1426;
+  --b-user:#b0124f;--b-sel:rgba(214,51,108,.3);--b-peer:rgba(214,51,108,.08);--b-same:rgba(214,51,108,.18);
+  --b-bad:#c62828;--b-badbg:rgba(198,40,40,.15);
+  --wallbg:radial-gradient(circle at 50% 0,#ffdce2 0,transparent 60%),linear-gradient(160deg,#ffd0d8,#ffb6c1 55%,#ff9fb0);
+}
+
+/* ---------- Night ---------- */
+body[data-theme=night]{
+  --bg:#070b1f;--ink:#e8ecff;--mute:#a3acd6;--panel:#141a38;--line:rgba(255,255,255,.15);
+  --on:#e8ecff;--onfg:#101533;--btn:rgba(255,255,255,.08);--bline:rgba(255,255,255,.18);--edge:transparent;
+  --accent:#a78bfa;--onacc:#120a33;
+  --b-glass:rgba(10,14,36,.62);--b-user:#c4b5fd;--b-sel:rgba(167,139,250,.45);--b-same:rgba(167,139,250,.25);
+  --wallbg:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 78% 12%,#fff,transparent 60%),
+    radial-gradient(1.5px 1.5px at 40% 62%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 88% 70%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 22% 86%,#fff,transparent 60%),
+    radial-gradient(1.5px 1.5px at 62% 38%,#fff,transparent 60%),
+    linear-gradient(180deg,#050816,#131a40);
+}
+
+/* ---------- Light (Azure Mist #f0ffff) ---------- */
+body[data-theme=light]{
+  --bg:#f0ffff;--ink:#12303a;--mute:#5a7a85;--panel:#fff;--line:rgba(18,48,58,.14);
+  --on:#12303a;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(18,48,58,.14);--edge:transparent;
+  --accent:#0ea5b7;--onacc:#fff;--ringhi:#a5f3fc;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(18,48,58,.14);--b-box:rgba(18,48,58,.6);--b-ink:#12303a;
+  --b-user:#0e7490;--b-sel:rgba(14,165,183,.3);--b-peer:rgba(14,165,183,.08);--b-same:rgba(14,165,183,.18);
+  --b-bad:#d23b3b;--b-badbg:rgba(210,59,59,.15);
+  --wallbg:linear-gradient(160deg,#ffffff,#f0ffff 55%,#d9f4f4);
+}
+
+body[data-theme=peach]{
+  --bg:#fbceb1;--ink:#3d2314;--mute:#7a5540;--panel:#fff8f3;--line:rgba(61,35,20,.14);
+  --on:#3d2314;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(61,35,20,.14);--edge:transparent;
+  --accent:#d9733a;--onacc:#fff;--ringhi:#fde3d0;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(61,35,20,.14);--b-box:rgba(61,35,20,.6);--b-ink:#3d2314;
+  --b-user:#b4501f;--b-sel:rgba(217,115,58,.3);--b-peer:rgba(217,115,58,.08);--b-same:rgba(217,115,58,.18);
+  --b-bad:#d23b3b;--b-badbg:rgba(210,59,59,.15);
+  --wallbg:linear-gradient(160deg,#fff5ee,#fbceb1 55%,#f3b48d);
+}
+
+@media (orientation:landscape){
+  body[data-theme=light].wall h1,
+  body[data-theme=light].wall .stats,
+  body[data-theme=light].wall .help,
+  body[data-theme=light].wall main footer #footerText,
+  body[data-theme=pink].wall h1,
+  body[data-theme=pink].wall .stats,
+  body[data-theme=pink].wall .help,
+  body[data-theme=pink].wall main footer #footerText,
+  body[data-theme=khaki].wall h1,
+  body[data-theme=khaki].wall .stats,
+  body[data-theme=khaki].wall .help,
+  body[data-theme=khaki].wall main footer #footerText,
+  body[data-theme=peach].wall h1,
+  body[data-theme=peach].wall .stats,
+  body[data-theme=peach].wall .help,
+  body[data-theme=peach].wall main footer #footerText,
+  body[data-theme=bluegreen].wall h1,
+  body[data-theme=bluegreen].wall .stats,
+  body[data-theme=bluegreen].wall .help,
+  body[data-theme=bluegreen].wall main footer #footerText{color:var(--ink);text-shadow:none}
+}
+
+/* ---------- Green (Lincoln Green #195905) ---------- */
+body[data-theme=cyan]{
+  --bg:#195905;--ink:#f0faea;--mute:#b5d9a6;--panel:#1f6a0a;--line:rgba(255,255,255,.18);
+  --on:#f0faea;--onfg:#0c3002;--btn:rgba(150,230,110,.14);--bline:rgba(150,230,110,.4);--edge:transparent;
+  --accent:#7bd957;--onacc:#0c2a02;
+  --b-glass:rgba(6,26,2,.6);--b-line:rgba(150,230,110,.45);--b-box:#fff;--b-user:#a6f08a;
+  --b-sel:rgba(123,217,87,.4);--b-same:rgba(123,217,87,.22);
+  --wallbg:radial-gradient(circle at 50% 0,#2f8a12 0,transparent 60%),linear-gradient(180deg,#0c3002,#195905);
+}
+
+/* =====================================================================
+   C. GLASS LOOK (not Default)
+   ===================================================================== */
+
+/* the theme's own background replaces the wallpaper photo */
+body:not([data-theme=wallpapers])::before{background-image:var(--wallbg);background-color:var(--bg)}
+
+/* frosted-glass board */
+body:not([data-theme=wallpapers]) #board{
+  background:var(--b-glass);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
+  border:0;border-radius:14px;color:var(--b-ink);
+  --ink:var(--b-ink);--line:var(--b-line);--box:var(--b-box);--sel:var(--b-sel);--peer:var(--b-peer);
+  --same:var(--b-same);--user:var(--b-user);--bad:var(--b-bad);--badbg:var(--b-badbg);
+}
+body:not([data-theme=wallpapers]) .sudoku-frame{overflow:visible;padding:3px;border-radius:17px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+body:not([data-theme=wallpapers]) .sudoku-frame::after{display:none}
+body:not([data-theme=wallpapers]) .sudoku-frame::before{
+  left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding:3px;border-radius:17px;
+
+  background:conic-gradient(from var(--ang),
+  transparent 0deg,transparent 120deg,var(--accent) 150deg,var(--ringhi) 168deg,var(--accent) 180deg,
+  transparent 180deg,transparent 300deg,var(--accent) 330deg,var(--ringhi) 348deg,var(--accent) 360deg);
+   
+  /* background:conic-gradient(from var(--ang),transparent 0deg,transparent 300deg,var(--accent) 330deg,var(--ringhi) 348deg,var(--accent) 360deg); */
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  animation:ringSpin 8s linear infinite;
+  z-index:3;pointer-events:none;
+}
+@keyframes ringSpin{to{--ang:360deg}}
+@media(prefers-reduced-motion:reduce){body:not([data-theme=wallpapers]) .sudoku-frame::before{animation:none}}
+
+/* soft glass buttons */
+body:not([data-theme=wallpapers]) button,
+body:not([data-theme=wallpapers]) .controls select{
+  --shade:linear-gradient(to bottom,rgba(255,255,255,.30) 0%,rgba(255,255,255,.06) 50%,rgba(0,0,0,.10) 100%);
+  background-color:var(--btn);background-image:var(--shade);color:var(--ink);
+  border:1px solid var(--bline);border-radius:12px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -3px 8px rgba(0,0,0,.12),
+    0 2px 4px rgba(0,0,0,.18),
+    0 8px 20px rgba(0,0,0,.30);
+  text-shadow:none;
+  transition:transform .12s,box-shadow .12s,background-color .2s,border-color .2s,color .2s;
+}
+body:not([data-theme=wallpapers]) button:disabled{box-shadow:none;background-image:none}
+@media (hover:hover){
+  body:not([data-theme=wallpapers]) button:hover:not(:disabled):not(:active),
+  body:not([data-theme=wallpapers]) .controls select:hover:not([aria-pressed=true]){
+    transform:translateY(-1px);border-color:var(--accent);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 -3px 8px rgba(0,0,0,.12),
+      0 0 0 1px var(--accent),
+      0 12px 26px rgba(0,0,0,.34);
+  }
+}
+body:not([data-theme=wallpapers]) button:active:not(:disabled),
+body:not([data-theme=wallpapers]) .tools button:active,
+body:not([data-theme=wallpapers]) .tools button[aria-pressed=true],
+body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
+  transform:translateY(1px);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);
+  text-shadow:none;
+}
+
+/* tool icon */
+body:not([data-theme=wallpapers]) .tools button{gap:6px}
+body:not([data-theme=wallpapers]) #undo::before{content:"↺"}
+
+/* number pad */
+body:not([data-theme=wallpapers]) .pad button{transition:background-color .5s,color .5s,box-shadow .5s}
+body:not([data-theme=wallpapers]) .pad small{text-shadow:none}
+body:not([data-theme=wallpapers]) .pad button.flash:not(:disabled){
+  transition:none;background-color:var(--accent);color:var(--onacc);border-color:var(--accent);box-shadow:none;
+}
+body:not([data-theme=wallpapers]) .pad button.flash small{color:var(--onacc)}
+
+body:not([data-theme=wallpapers]) .rules-card{border-radius:16px}
+
+/* Wallpapers mode, touch devices: black text outside the board */
+@media (hover:none) and (pointer:coarse){
+  body[data-theme=wallpapers] h1,
+  body[data-theme=wallpapers] .stats,
+  body[data-theme=wallpapers] .stats *,
+  body[data-theme=wallpapers] .help,
+  body[data-theme=wallpapers] .help *,
+  body[data-theme=wallpapers] main footer #footerText{
+    color:#000;
+    text-shadow:none;
+  }
+}
+
+body:has(#themes:not([hidden])) .sudoku-frame::before{animation-play-state:paused}
+
+/* centers the Select color text inside the button */
+@media (hover:hover) and (pointer:fine){
+  #themeBtn{padding:3px 14px 5px}
+}
