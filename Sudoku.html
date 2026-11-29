@@ -586,7 +586,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
     background-clip:text;
     -webkit-text-fill-color:transparent;
     text-shadow:none;   /* the old text-shadow would show through the transparent fill */
-    filter:drop-shadow(0 0 2px rgba(10,30,70,.85));
+    /*filter:drop-shadow(0 0 2px rgba(10,30,70,.85));*/
+    filter:none;
     animation:timerShine 2.4s linear infinite;
   }
 }
