@@ -538,7 +538,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   .pad button{width:100%;height:100%;min-height:0;font-size:1.5rem}
 }
 
-/* ===== timer: white light passing along the digits ===== */
+/* timer: white light passing along the digits */
 .timer{
   font-weight:700;
   letter-spacing:.05em;
@@ -556,19 +556,24 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   .timer,
   body.wall .timer{
     background-image:linear-gradient(100deg,
-      var(--base) 0%, var(--base) 30%,
-      color-mix(in srgb,var(--base) 55%,#fff) 40%,
+      var(--base) 0%, var(--base) 37%,
+      color-mix(in srgb,var(--base) 55%,#fff) 43%,
       #fff 50%,
-      color-mix(in srgb,var(--base) 55%,#fff) 60%,
-      var(--base) 70%, var(--base) 100%);
-    background-size:250% 100%;
+      color-mix(in srgb,var(--base) 55%,#fff) 57%,
+      var(--base) 63%, var(--base) 100%);
+    background-size:400% 100%;               /* lets the band rest fully off the digits */
     background-position:100% center;
     -webkit-background-clip:text;
     background-clip:text;
     -webkit-text-fill-color:transparent;
     text-shadow:none;
-    animation:timerShine 2.6s ease-in-out infinite;
+    /* no animation here: theme.js adds .shine for each pass */
   }
+}
+
+/* one pass, started by theme.js */
+.timer.shine{
+  animation:timerShine 2.6s ease-in-out 1;   /* pass speed: change the 2.6s */
 }
 
 @keyframes timerShine{
@@ -576,12 +581,13 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   to{background-position:0% center}
 }
 
+/* pause while any popup is open, like your title and border */
 body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   animation-play-state:paused;
 }
 
 @media (prefers-reduced-motion:reduce){
-  .timer,body.wall .timer{animation:none}
+  .timer.shine,body.wall .timer.shine{animation:none}
 }
     
 </style>
