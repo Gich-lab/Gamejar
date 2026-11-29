@@ -567,7 +567,10 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
 .timer::before {
   content: "";
   position: absolute;
-  inset: -1px -2px;
+  top: -1px;
+  right: -2px;
+  bottom: -1px;
+  left: -2px;
   z-index: -1;
   background: linear-gradient(90deg,
     transparent 0%, #7b2ff7 25%, #f107a3 50%, #ff8a00 75%, transparent 100%);
@@ -592,7 +595,22 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
 @media (prefers-reduced-motion: reduce) {
   .timer::before { animation: none; }
 }
-  
+
+.timer{
+  position:relative;   /* anchors the glow to the digits */
+  isolation:isolate;   /* keeps the z-index:-1 glow above the wallpaper layer */
+  align-self:center;   /* stops the flex row from stretching the box, which would make the glow taller than the digits */
+  line-height:1;       /* keeps the glow hugging the numbers */
+  font-weight:700;
+  letter-spacing:.05em;
+}
+
+/* dark navy halo behind the white digits, only where the wallpaper is showing */
+@media (orientation:landscape){
+  body.wall .timer{
+    text-shadow:0 0 3px rgba(10,30,70,.95),0 0 7px rgba(10,30,70,.7),0 0 13px rgba(10,30,70,.45);
+  }
+}
   
 </style>
 </head>
@@ -612,7 +630,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
       <button id="new">New game</button>
     </div>
   </header>
-  <div class="stats"><span id="time">00:00</span><span id="info"></span></div>
+  <div class="stats"><span id="time" class="timer">00:00</span><span id="info"></span></div>
   
   <div class="sudoku-frame">
     <div id="board" role="grid" aria-label="Sudoku board"></div>    
