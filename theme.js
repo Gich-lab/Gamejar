@@ -81,3 +81,23 @@
     if (e.key === 'Escape') show(false);
   }, true);
 })();
+
+/* timer shimmer: one pass, then rest for GAP seconds */
+(function(){
+  const GAP = 5;   // <- seconds of rest between passes (change this)
+  const el = document.getElementById('time');
+  if(!el) return;
+
+  function shine(){
+    el.classList.remove('shine');
+    void el.offsetWidth;            // restarts the animation
+    el.classList.add('shine');
+  }
+
+  el.addEventListener('animationend', () => {
+    el.classList.remove('shine');
+    setTimeout(shine, GAP * 1000);
+  });
+
+  shine();   // first pass right away
+})();
