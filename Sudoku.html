@@ -586,8 +586,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
     background-clip:text;
     -webkit-text-fill-color:transparent;
     text-shadow:none;   /* the old text-shadow would show through the transparent fill */
-    filter:drop-shadow(0 0 2px rgba(10,30,70,.85))
-           drop-shadow(0 1px 2px rgba(0,0,0,.35));   /* keeps the digits legible on the sky */
+    filter:drop-shadow(0 0 2px rgba(10,30,70,.85));
     animation:timerShine 2.4s linear infinite;
   }
 }
