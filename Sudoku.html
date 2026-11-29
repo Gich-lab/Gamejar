@@ -611,6 +611,19 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
     text-shadow:0 0 3px rgba(10,30,70,.95),0 0 7px rgba(10,30,70,.7),0 0 13px rgba(10,30,70,.45);
   }
 }
+
+.timer{
+  position:relative;
+  isolation:isolate;
+  align-self:center;
+  line-height:1;
+  font-weight:700;
+  letter-spacing:.05em;
+
+  flex:0 0 auto;        /* never grow or shrink in the flex row */
+  width:fit-content;    /* box is exactly as wide as the text */
+  max-width:max-content;
+}
   
 </style>
 </head>
