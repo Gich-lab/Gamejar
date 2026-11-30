@@ -442,107 +442,16 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .sudoku-frame:
 * { touch-action: manipulation; }
 
 /* ===== metallic heading shine (only on browsers that support it) ===== */
-@supports (background-image:linear-gradient(red,color-mix(in srgb,red,blue))) and
-          ((-webkit-background-clip:text) or (background-clip:text)){
-
-  h1,
-  body.wall h1{
-    align-self:center;
-    width:fit-content;
-
-    background-image:linear-gradient(115deg,
-      color-mix(in srgb,currentColor 75%,black) 0%,
-      currentColor 16.7%,
-      color-mix(in srgb,currentColor 75%,black) 33.3%,
-      currentColor 41%,
-      color-mix(in srgb,currentColor 40%,white) 50%,
-      currentColor 59%,
-      color-mix(in srgb,currentColor 75%,black) 66.7%,
-      currentColor 83.3%,
-      color-mix(in srgb,currentColor 75%,black) 100%);
-    background-size:300% auto;
-    background-position:100% center;
-    -webkit-background-clip:text;
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
-    text-shadow:none;
-    filter:drop-shadow(0 1px 0 rgba(255,255,255,.45))
-           drop-shadow(0 2px 3px rgba(0,0,0,.35));
-    animation:metalShine 10s ease-in-out infinite;
-  }
-}
-
-@keyframes metalShine{
-  0%   {background-position:100% center}
-  35%  {background-position:0% center}
-  100% {background-position:0% center}
-}
-
-@media (prefers-reduced-motion:reduce){
-  h1,body.wall h1{animation:none}
-}
-
-body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
-  animation-play-state:paused;
-}
-
-/*Ensures the game fits screens with smaller heights*/
-/* laptops: wide but short windows -> [tools] [board] [numbers] */
-@media (orientation:landscape) and (min-width:780px) and (max-height:900px){
-
-  /* title hidden visually, still read by screen readers */
-  h1,
-  body.wall h1{
-    position:absolute;width:1px;height:1px;margin:-1px;padding:0;
-    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
-    animation:none;
-  }
-
-  main{
-    width:auto;max-width:none;margin:0 auto;
-    display:grid;
-    /* equal side columns, so the board sits dead centre; board shrinks with window height */
-    grid-template-columns:200px max(340px,min(calc(100vh - 310px),580px)) 200px;
-    column-gap:16px;row-gap:10px;
-    align-items:start;
-  }
-
-  /* top row: Info, difficulty, New game stretch across all three columns */
-  header{grid-column:1 / -1;grid-row:1;margin:0}
-
-  /* timer row, board, Past scores, hint: board width, centre column */
-  .stats{grid-column:2;grid-row:2;margin:0}
-  .sudoku-frame{grid-column:2;grid-row:3}
-  #scoresBtn{grid-column:2;grid-row:4;margin:0}
-  /* hint: spans the full width so the keyboard line fits on one line */
-  main .help{grid-column:1 / -1;grid-row:5;margin:0;text-align:center}
-  main .help .kbd{margin:4px 0 0;white-space:nowrap}
-  footer{grid-column:1 / -1;grid-row:6}
-
-  /* left: four equal buttons, stretched to the board's height */
-  .tools{
-    grid-column:1;grid-row:3;margin:0;align-self:stretch;
-    grid-template-columns:1fr;
-    grid-template-rows:repeat(4,minmax(0,1fr));
-    gap:10px;
-  }
-  .tools button{height:100%;min-height:0}
-
-  /* right: nine equal keys, stretched to the board's height */
-  .pad{
-    grid-column:3;grid-row:3;align-self:stretch;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-template-rows:repeat(3,minmax(0,1fr));
-    gap:10px;
-  }
-  .pad button{width:100%;height:100%;min-height:0;font-size:1.5rem}
-}
-
-/* timer: white light passing along the digits */
+/* timer: light passing along the digits (white on dark/dull text, dark on white text) */
 .timer{
   font-weight:700;
   letter-spacing:.05em;
   --base:color-mix(in srgb,#fff 45%,#1a2a4a);   /* wide screens: soft grey-blue */
+
+  /* shimmer tuning */
+  --glint-switch:.72;   /* base lightness above this gets a dark band (0 to 1) */
+  --glint-dark:.15;     /* how dark the shadow band gets: 0 = black, .3 = soft grey */
+  --glint:#fff;         /* default / fallback: white light */
 }
 
 @media (orientation:portrait){
@@ -552,14 +461,28 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   .timer{--base:var(--mute)}                    /* phone, dark mode */
 }
 
+/* auto: light base -> soft dark glint, dark/dull base -> white glint */
+@supports (color:oklch(from red l c h)){
+  .timer{
+    --glint:oklch(from var(--base)
+      clamp(var(--glint-dark), calc((var(--glint-switch) - l) * 100), 1) 0 0);
+  }
+}
+
+/* manual override: white digits over the wallpaper */
+body.wall .timer.white{
+  --base:#fff;
+  --glint:#1a2a4a;      /* navy shadow instead of pure black */
+}
+
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .timer,
   body.wall .timer{
     background-image:linear-gradient(100deg,
       var(--base) 0%, var(--base) 37%,
-      color-mix(in srgb,var(--base) 55%,#fff) 43%,
-      #fff 50%,
-      color-mix(in srgb,var(--base) 55%,#fff) 57%,
+      color-mix(in srgb,var(--base) 55%,var(--glint)) 43%,
+      var(--glint) 50%,
+      color-mix(in srgb,var(--base) 55%,var(--glint)) 57%,
       var(--base) 63%, var(--base) 100%);
     background-size:400% 100%;               /* lets the band rest fully off the digits */
     background-position:100% center;
@@ -573,7 +496,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
 
 /* one pass, started by theme.js */
 .timer.shine{
-  animation:timerShine 4.5s ease-in-out 1;   /* pass speed: change the 2.6s */
+  animation:timerShine 4.5s ease-in-out 1;
 }
 
 @keyframes timerShine{
@@ -581,7 +504,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) h1{
   to{background-position:0% center}
 }
 
-/* pause while any popup is open, like your title and border */
+/* pause while any popup is open */
 body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   animation-play-state:paused;
 }
