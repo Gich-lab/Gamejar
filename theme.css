@@ -278,3 +278,39 @@ body:has(#themes:not([hidden])) .sudoku-frame::before{animation-play-state:pause
 @media (hover:hover) and (pointer:fine){
   #themeBtn{padding:3px 14px 5px}
 }
+
+/* rainbow ring on the theme button: one 3s shine every 15s */
+#themeBtn{
+  position:relative;
+  isolation:isolate;
+}
+#themeBtn::after{
+  content:"";
+  position:absolute;
+  top:-4px;right:-4px;bottom:-4px;left:-4px;  /* 1px border + 3px ring */
+  padding:3px;                                /* ring thickness */
+  border-radius:999px;
+  background:linear-gradient(90deg,#ff3b3b,#ff9d00,#ffe600,#2ee66b,#22d3ee,#3b6bff,#b43bff,#ff3b3b);
+  background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;
+  pointer-events:none;
+  animation:themeHint 15s linear infinite;
+}
+@keyframes themeHint{
+  0%   {opacity:0;background-position:0 0}
+  4%   {opacity:1}
+  16%  {opacity:1}
+  20%  {opacity:0;background-position:300% 0}
+  100% {opacity:0;background-position:300% 0}
+}
+
+/* pause while any popup is open (includes your new #themes popup) */
+body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #themeBtn::after{
+  animation-play-state:paused;
+}
+@media (prefers-reduced-motion:reduce){
+  #themeBtn::after{animation:none}
+}
