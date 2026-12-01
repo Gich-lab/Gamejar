@@ -1,7 +1,7 @@
 /* Sudoku service worker: this file is run by the browser in the background, separately from the game's page.
    It stores the page, pug and wallpapers on the first visit.
    Change VERSION whenever you add or rename files, or replace the pug or a wallpaper, so phones refresh the stored copy. */
-const VERSION = 'sudoku-v3.4';
+const VERSION = 'sudoku-v3.5';
 
 // true  = when the game is opened online, quietly fetch a newer copy of the page for next time
 // false = never touch the network once files are stored (page updates then arrive only when VERSION changes)
@@ -56,14 +56,15 @@ self.addEventListener('fetch', event => {
     const key = keyFor(req.url);
     const stored = await cache.match(key);
 
-    /*if (stored) {
+    if (stored) {
       // only the page itself may refresh in the background; the pug and wallpapers never touch the network
       if (REFRESH_PAGE && req.mode === 'navigate') {
         fetch(req).then(res => { if (res && res.ok) cache.put(key, res.clone()); }).catch(() => {});
       }
       return stored;   // instant, no network
-    }*/
+    }
 
+     /*
     if (stored) {
        // the page and the theme files may refresh in the background; the pug and wallpapers never touch the network
        const isTheme = /\/theme\.(css|js)$/.test(new URL(req.url).pathname);
@@ -73,7 +74,7 @@ self.addEventListener('fetch', event => {
              .catch(() => {});
        }
        return stored;   // instant, no network
-    }
+    }*/
      
     try {
       const res = await fetch(req);
