@@ -314,3 +314,6 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
 @media (prefers-reduced-motion:reduce){
   #themeBtn::after{animation:none}
 }
+
+/*this is the "switch off" for the hint.*/
+#themeBtn.no-hint::after{animation:none}
