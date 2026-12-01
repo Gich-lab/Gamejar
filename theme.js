@@ -106,9 +106,12 @@
 (() => {
   const tb = document.querySelector('#themeBtn');
   if (!tb) return;
-  try { if (localStorage.getItem('themeHintSeen')) tb.classList.add('no-hint'); } catch(e){}
+  // remove the old permanent flag, so players who already clicked see the shimmer again
+  try { localStorage.removeItem('themeHintSeen'); } catch(e){}
+  // stay quiet for the rest of this visit once the button has been used
+  try { if (sessionStorage.getItem('themeHintSeen')) tb.classList.add('no-hint'); } catch(e){}
   tb.addEventListener('click', () => {
     tb.classList.add('no-hint');
-    try { localStorage.setItem('themeHintSeen','1'); } catch(e){}
+    try { sessionStorage.setItem('themeHintSeen','1'); } catch(e){}
   });
 })();
