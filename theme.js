@@ -101,3 +101,14 @@
 
   shine();   // first pass right away
 })();
+
+/*control the shimmer around theme button*/
+(() => {
+  const tb = document.querySelector('#themeBtn');
+  if (!tb) return;
+  try { if (localStorage.getItem('themeHintSeen')) tb.classList.add('no-hint'); } catch(e){}
+  tb.addEventListener('click', () => {
+    tb.classList.add('no-hint');
+    try { localStorage.setItem('themeHintSeen','1'); } catch(e){}
+  });
+})();
