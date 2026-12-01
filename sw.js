@@ -56,14 +56,25 @@ self.addEventListener('fetch', event => {
     const key = keyFor(req.url);
     const stored = await cache.match(key);
 
-    if (stored) {
+    /*if (stored) {
       // only the page itself may refresh in the background; the pug and wallpapers never touch the network
       if (REFRESH_PAGE && req.mode === 'navigate') {
         fetch(req).then(res => { if (res && res.ok) cache.put(key, res.clone()); }).catch(() => {});
       }
       return stored;   // instant, no network
-    }
+    }*/
 
+    if (stored) {
+       // the page and the theme files may refresh in the background; the pug and wallpapers never touch the network
+       const isTheme = /\/theme\.(css|js)$/.test(new URL(req.url).pathname);
+       if (REFRESH_PAGE && (req.mode === 'navigate' || isTheme)) {
+          fetch(req, { cache: 'no-cache' })
+             .then(res => { if (res && res.ok) cache.put(key, res.clone()); })
+             .catch(() => {});
+       }
+       return stored;   // instant, no network
+    }
+     
     try {
       const res = await fetch(req);
       if (res && res.ok) cache.put(key, res.clone());
