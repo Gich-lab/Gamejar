@@ -338,18 +338,18 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
   main{
     /* board size = smaller of what the height and the width allow */
     --bd:min(
-      calc(100vh - 100px),
-      calc(100vw - 236px - max(10px,env(safe-area-inset-left)) - max(10px,env(safe-area-inset-right)))
+      calc(100vh - 108px),
+      calc(100vw - 344px - max(10px,env(safe-area-inset-left)) - max(10px,env(safe-area-inset-right)))
     );
     --bd:min(
-      calc(100dvh - 100px),
-      calc(100vw - 236px - max(10px,env(safe-area-inset-left)) - max(10px,env(safe-area-inset-right)))
+      calc(100dvh - 108px),
+      calc(100vw - 344px - max(10px,env(safe-area-inset-left)) - max(10px,env(safe-area-inset-right)))
     );
     width:auto;max-width:none;height:100%;margin:0 auto;min-width:0;
     display:grid;
-    grid-template-columns:96px var(--bd) 120px;
+    grid-template-columns:144px var(--bd) 180px;
     /* row 1 stats | rows 2-6 five equal button rows (= board height) | scores | help | footer */
-    grid-template-rows:22px repeat(5,calc((var(--bd) - 20px) / 5)) 24px auto 1fr;
+    grid-template-rows:22px repeat(5,calc((var(--bd) - 20px) / 5)) 32px auto 1fr;
     column-gap:10px;row-gap:5px;align-items:stretch;
   }
 
@@ -357,7 +357,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
   header,.controls,.tools{display:contents}
   .controls > *,.tools button{
     width:100%;height:100%;min-height:0;margin:0;
-    font-size:.8rem;padding:0 4px 2px;
+    font-size:.85rem;padding:0 4px 2px;
   }
   main #erase{height:100%!important}
 
@@ -372,10 +372,16 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
   #hint{grid-column:1;grid-row:5}
   #counts{grid-column:1;grid-row:6}
 
-  /* CENTRE: board + past scores */
+  /* CENTRE: board */
   .sudoku-frame{grid-column:2;grid-row:2 / 7}
   .c{font-size:clamp(.9rem,calc(var(--bd) / 9 * .62),2.1rem)}
-  #scoresBtn{grid-column:2;grid-row:7;margin:0;height:24px;font-size:.78rem;padding:0}
+
+  /* BOTTOM BAR: Past scores, reaching the middle of the side buttons */
+  #scoresBtn{
+    grid-column:1 / -1;grid-row:7;
+    margin:0 90px 0 72px;      /* 72px = half of 144px, 90px = half of 180px */
+    height:32px;font-size:.9rem;padding:0;
+  }
 
   /* RIGHT column: level + new game, then the pad */
   #lvlBtn{grid-column:3;grid-row:2}
@@ -388,7 +394,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
   .pad button{width:100%;height:100%;min-height:0;font-size:1.2rem;padding:0}
   .pad small{display:none}
 
-  /* BOTTOM: help line, then footer line */
+  /* BOTTOM TEXT: help line, then footer line */
   main .help{
     grid-column:1 / -1;grid-row:8;display:block;
     margin:0;font-size:.7rem;line-height:1.1;text-align:center;
