@@ -135,13 +135,41 @@ button:disabled{opacity:.3;cursor:default}
 .peer{background:var(--peer)}
 .same{background:var(--same)}
 .sel{background:var(--sel)}
-/*.bad{color:var(--bad);background:var(--badbg)}*/
+/*.bad{color:var(--bad);background:var(--badbg)}*/ /*
 .bad{
   color:var(--bad);
   background-image:repeating-linear-gradient(135deg,
     rgba(255,138,138,.35) 0,rgba(255,138,138,.5) 3px,
     transparent 3px,transparent 7px);
 }
+*/
+
+.bad{color:var(--bad);position:relative}
+.bad::before,
+.bad::after{
+  content:"";
+  position:absolute;top:0;right:0;bottom:0;left:0;
+  pointer-events:none;
+}
+.bad::before{
+  background:linear-gradient(to top right,
+    transparent calc(50% - 1px),currentColor calc(50% - 1px),
+    currentColor calc(50% + 1px),transparent calc(50% + 1px));
+}
+.bad::after{
+  background:linear-gradient(to top left,
+    transparent calc(50% - 1px),currentColor calc(50% - 1px),
+    currentColor calc(50% + 1px),transparent calc(50% + 1px));
+}
+/* only the cell just entered draws itself, one line after the other */
+.bad.fresh::before{animation:xDraw1 .3s ease-out both}
+.bad.fresh::after{animation:xDraw2 .3s .3s ease-out both}
+@keyframes xDraw1{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0)}}
+@keyframes xDraw2{from{clip-path:inset(0 0 100% 100%)}to{clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){
+  .bad.fresh::before,.bad.fresh::after{animation:none}
+}
+/*------------------------------------------------*/
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
 .pad button{padding:8px 0;font-size:1.3rem;font-weight:600;display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -604,7 +632,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
         <li>Sudoku is a logic puzzle: every cell has exactly one solution and you can find it by deduction alone. No guessing or math is needed.</li>
         <li>Fill the grid so every row, column and 3×3 box has the numbers 1 to 9, once each.</li>
         <li>The bold numbers are given and can't be changed.</li>
-        <li>Tap a cell, then tap a number. Wrong numbers turn red in a striped cell.</li>
+        <li>Tap a cell, then tap a number. Wrong numbers turn red with an X drawn over the cell.</li>
         <li>The grey area around a selected cell is where the number cannot be repeated.</li>
         <li>Stuck? Use Hint. Made a slip? Use Undo. Numbers left? Use Numbers left.</li>
         <li><strong>Fun fact: </strong>Sudoku has over 5 billion trillions unique games! You'll never play the same game twice!</li>
