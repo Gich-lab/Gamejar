@@ -793,6 +793,7 @@ function generate(level){
 /* ---- game state ---- */
 let showCounts=false,sol,giv,cur,sel=-1,hist=[],secs=0,tm,miss=0,hints=0,over=false;
 let lastLvl;  // level of the game being played, used to undo a cancelled level change
+let fresh=-1; // cell just filled with a wrong number (its X draws itself once)
 const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
 
@@ -817,7 +818,8 @@ function place(n){
   if(over||sel<0||giv[sel])return;
   if(cur[sel]===n)return;
   snap();cur[sel]=n;
-  if(n!==sol[sel])miss++;
+  // if(n!==sol[sel])miss++;
+  if(n!==sol[sel]){miss++;fresh=sel}else fresh=-1;
   render();check();
 }
 
@@ -936,9 +938,11 @@ function render(){
       else if(r===sr||c===sc||((r/3|0)===(sr/3|0)&&(c/3|0)===(sc/3|0)))k+=' peer';
       if(sv&&cur[i]===sv&&i!==sel)k+=' same';
     }
-    if(cur[i]&&cur[i]!==sol[i])k+=' bad';
+    // if(cur[i]&&cur[i]!==sol[i])k+=' bad';
+    if(cur[i]&&cur[i]!==sol[i]){k+=' bad';if(i===fresh)k+=' fresh'}
     const inner=cur[i]||'';
-    h+='<div class="'+k+'" data-i="'+i+'" role="gridcell" tabindex="'+(i===sel||(sel<0&&i===0)?0:-1)+'" aria-label="Row '+(r+1)+', column '+(c+1)+(cur[i]?', '+cur[i]:', empty')+'">'+inner+'</div>';
+    // h+='<div class="'+k+'" data-i="'+i+'" role="gridcell" tabindex="'+(i===sel||(sel<0&&i===0)?0:-1)+'" aria-label="Row '+(r+1)+', column '+(c+1)+(cur[i]?', '+cur[i]:', empty')+'">'+inner+'</div>';
+    h+='<div class="'+k+'" data-i="'+i+'" role="gridcell" tabindex="'+(i===sel||(sel<0&&i===0)?0:-1)+'" aria-label="Row '+(r+1)+', column '+(c+1)+(cur[i]?', '+cur[i]+(cur[i]!==sol[i]?', incorrect':''):', empty')+'">'+inner+'</div>';
   }
   $('#board').innerHTML=h;
   let ph='';
@@ -956,6 +960,7 @@ function render(){
   updateLvlBtn();
   top_();
   updateProgress();
+  fresh=-1;
   save();
 }
 
