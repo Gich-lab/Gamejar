@@ -176,6 +176,15 @@ button:disabled{opacity:.3;cursor:default}
 .rules-card ul{margin:0;padding-left:1.2em;line-height:1.5}
 .rules-card li+li{margin-top:6px}
 
+/*-------raise the info popup----------------------------*/
+#rules{padding-top:90px}
+#rules .rules-card{max-height:calc(100vh - 110px)}
+
+@media(max-width:600px){
+  #rules{padding-top:60px}
+  #rules .rules-card{max-height:calc(100dvh - 80px)}
+}
+
 /* score history */
 .score-row{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .score-row b{font-size:1.05rem}
