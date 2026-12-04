@@ -148,23 +148,40 @@ button:disabled{opacity:.3;cursor:default}
 }
 */
 
-.bad{color:var(--bad);position:relative}
+/*.bad{color:var(--bad);position:relative}*/
+.bad{position:relative}
 .bad::before,
 .bad::after{
   content:"";
   position:absolute;top:0;right:0;bottom:0;left:0;
   pointer-events:none;
 }
+/*
 .bad::before{
   background:linear-gradient(to top right,
     transparent calc(50% - 1px),currentColor calc(50% - 1px),
     currentColor calc(50% + 1px),transparent calc(50% + 1px));
 }
+
 .bad::after{
   background:linear-gradient(to top left,
     transparent calc(50% - 1px),currentColor calc(50% - 1px),
     currentColor calc(50% + 1px),transparent calc(50% + 1px));
 }
+*/
+
+.bad::before{
+  background:linear-gradient(to top right,
+    transparent calc(50% - 1px),var(--bad) calc(50% - 1px),
+    var(--bad) calc(50% + 1px),transparent calc(50% + 1px));
+}
+
+.bad::after{
+  background:linear-gradient(to top left,
+    transparent calc(50% - 1px),var(--bad) calc(50% - 1px),
+    var(--bad) calc(50% + 1px),transparent calc(50% + 1px));
+}
+  
 /* only the cell just entered draws itself, one line after the other */
 .bad.fresh::before{animation:xDraw1 .3s ease-out both}
 .bad.fresh::after{animation:xDraw2 .3s .3s ease-out both}
