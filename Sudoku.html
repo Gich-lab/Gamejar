@@ -1337,6 +1337,25 @@ function sizeBoard(){
   b.style.height=b.getBoundingClientRect().width+'px';
 }
 
+/* TV fix: release pressed state, drop focus after a pointer click, un-stick the hint flip */
+(function(){
+  const PRESS='#rulesBtn,#lvlBtn,#new,#undo,#erase,#hint';
+  const release=()=>document.querySelectorAll(PRESS).forEach(el=>el.setAttribute('aria-pressed','false'));
+  ['pointerup','pointercancel','mouseup','touchend','touchcancel'].forEach(t=>document.addEventListener(t,release,true));
+
+  // e.detail is 0 for keyboard / D-pad Enter, so keyboard navigation keeps its focus
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b&&e.detail>0)setTimeout(()=>b.blur(),0);
+  });
+
+  // safety net: remove the flip class even if animationend never fires
+  const h=document.getElementById('hint');
+  if(h)new MutationObserver(()=>{
+    if(h.classList.contains('hint-flip'))setTimeout(()=>h.classList.remove('hint-flip'),600);
+  }).observe(h,{attributes:true,attributeFilter:['class']});
+})();
+  
 /* offline support: stores the page, pug and wallpapers on the first visit */
 if('serviceWorker' in navigator){
   addEventListener('load',()=>{
