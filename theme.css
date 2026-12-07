@@ -420,5 +420,5 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
 body .controls > *,
 body .tools button,
 body #scoresBtn{
-  border-radius:999px;
+  border-radius:999px !important;
 }
