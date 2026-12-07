@@ -831,7 +831,7 @@ function count(g,lim){
 }
   
 const CLUES={easy:40,medium:32,hard:26};  // how many numbers are pre-filled at the start, per level
-const HINT_MAX={easy:5,medium:3,hard:2};  // hints allowed per game, per level
+const HINT_MAX={easy:7,medium:5,hard:3};  // hints allowed per game, per level
 // The game logic: build a finished Sudoku, then erase numbers one at a time
 // (keeping exactly one solution) until the level's clue target is reached.
 function generate(level){
