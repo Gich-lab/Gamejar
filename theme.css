@@ -208,6 +208,7 @@ body:not([data-theme=wallpapers]) .sudoku-frame::before{
 }
 @keyframes ringSpin{to{--ang:360deg}}
 @media(prefers-reduced-motion:reduce){body:not([data-theme=wallpapers]) .sudoku-frame::before{animation:none}}
+html.no-prop body:not([data-theme=wallpapers]) .sudoku-frame::before{animation:none} /*for old browser compatibility*/
 
 /* soft glass buttons */
 body:not([data-theme=wallpapers]) button,
