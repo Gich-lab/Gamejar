@@ -420,7 +420,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
 body .controls > *,
 body .tools button,
 body #scoresBtn,
-body .score-actions button{
+body .score-actions button,
+body .lvl-list button{
   border-radius:999px !important;
 }
 
