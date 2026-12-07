@@ -419,7 +419,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
 /* long buttons: capsule ends */
 body .controls > *,
 body .tools button,
-body #scoresBtn{
+body #scoresBtn,
+body .score-actions button{
   border-radius:999px !important;
 }
 
