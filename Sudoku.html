@@ -1035,7 +1035,8 @@ function render(){
   $('#pad').classList.toggle('hide',!showCounts);
   $('#counts').setAttribute('aria-pressed',showCounts);
   const left=HINT_MAX[$('#lvl').value]-hints;
-  $('#hint').textContent='Get hints ('+Math.max(left,0)+')';
+  // $('#hint').textContent='Get hints ('+Math.max(left,0)+')';
+  $('#hint').textContent = left > 0 ? 'Get hints (' + left + ')' : 'No hints';
   $('#hint').disabled=left<=0;
   lastLvl=$('#lvl').value;
   updateLvlBtn();
