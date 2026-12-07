@@ -502,36 +502,17 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .sudoku-frame:
 /* ===== metallic heading shine (only on browsers that support it) ===== */
 /* timer: light passing along the digits (white on dark/dull text, dark on white text) */
 .timer{
-    background:linear-gradient(
-        180deg,
-        color-mix(in srgb, white 90%, var(--ink)),
-        color-mix(in srgb, #c0c0c0 80%, var(--ink)),
-        color-mix(in srgb, white 60%, var(--ink)),
-        color-mix(in srgb, #a8a8a8 80%, var(--ink)),
-        color-mix(in srgb, white 90%, var(--ink))
-    );
-
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    -webkit-text-fill-color:transparent;
-}
-
-  
-/*.timer{
     font-weight:700;
     letter-spacing:.05em;
 
-    /* Use the active theme's text color 
-    --base:var(--ink); */
+    /* Use the active theme's text color */
+    --base:var(--ink); 
 
-    /* shimmer tuning 
+    /* shimmer tuning */
     --glint-switch:.72;
     --glint-dark:.15;
     --glint:#fff;
-} */
-
-  
+}  
   
 @media (orientation:portrait){
   .timer{--base:var(--ink)}                     /* phone: dark navy */
