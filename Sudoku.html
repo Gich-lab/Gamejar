@@ -139,14 +139,6 @@ button:disabled{opacity:.3;cursor:default}
 .peer{background:var(--peer)}
 .same{background:var(--same)}
 .sel{background:var(--sel)}
-/*.bad{color:var(--bad);background:var(--badbg)}*/ /*
-.bad{
-  color:var(--bad);
-  background-image:repeating-linear-gradient(135deg,
-    rgba(255,138,138,.35) 0,rgba(255,138,138,.5) 3px,
-    transparent 3px,transparent 7px);
-}
-*/
 
 /*.bad{color:var(--bad);position:relative}*/
 .bad{position:relative}
@@ -156,19 +148,6 @@ button:disabled{opacity:.3;cursor:default}
   position:absolute;top:0;right:0;bottom:0;left:0;
   pointer-events:none;
 }
-/*
-.bad::before{
-  background:linear-gradient(to top right,
-    transparent calc(50% - 1px),currentColor calc(50% - 1px),
-    currentColor calc(50% + 1px),transparent calc(50% + 1px));
-}
-
-.bad::after{
-  background:linear-gradient(to top left,
-    transparent calc(50% - 1px),currentColor calc(50% - 1px),
-    currentColor calc(50% + 1px),transparent calc(50% + 1px));
-}
-*/
 
 .bad::before{
   background:linear-gradient(to top right,
@@ -190,7 +169,8 @@ button:disabled{opacity:.3;cursor:default}
 @media (prefers-reduced-motion:reduce){
   .bad.fresh::before,.bad.fresh::after{animation:none}
 }
-/*------------------------------------------------*/
+  
+/*-----------------------------------------------------------------------------------------------------------------------*/
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
 .pad button{padding:8px 0;font-size:1.3rem;font-weight:600;display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -206,7 +186,6 @@ button:disabled{opacity:.3;cursor:default}
 
 /* Info/Close button stays above the blurred overlay */
 /* #rulesBtn{position:relative;z-index:21} */
-
 /* Popups (rules + scores + confirm + levels + finished): card sits near the top, background is lightly blurred */
 #rules,#scores,#confirm,#levels,#win{
   position:fixed;top:0;right:0;bottom:0;left:0;z-index:20; /*replaced inset:0; for compatibility with older browsers*/
@@ -225,7 +204,7 @@ button:disabled{opacity:.3;cursor:default}
 .rules-card ul{margin:0;padding-left:1.2em;line-height:1.5}
 .rules-card li+li{margin-top:6px}
 
-/*-------raise the info popup----------------------------*/
+/*-------raise the info popup-------------------------------------------------------------------------*/
 #rules{padding-top:90px}
 #rules .rules-card{max-height:calc(100vh - 110px)}
 
