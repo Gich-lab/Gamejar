@@ -115,3 +115,23 @@
     try { sessionStorage.setItem('themeHintSeen','1'); } catch(e){}
   });
 })();
+
+/* fallback: spin the glass-theme ring with JS on browsers without @property */
+(function () {
+  if (window.CSS && CSS.registerProperty) return;   // modern browsers use the CSS animation
+  const f = document.querySelector('.sudoku-frame');
+  if (!f) return;
+  document.documentElement.classList.add('no-prop');
+  let a = 0, last = performance.now();
+  function tick(t) {
+    const paused = document.hidden ||
+      document.querySelector('#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])');
+    if (!paused && document.body.dataset.theme !== 'wallpapers') {
+      a = (a + (t - last) * 360 / 20000) % 360;   // one turn every 20s, same as the CSS
+      f.style.setProperty('--ang', a + 'deg');
+    }
+    last = t;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
