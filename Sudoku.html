@@ -514,6 +514,12 @@ body.wall .timer.white{
   --glint:#1a2a4a;      /* navy shadow instead of pure black */
 }
 
+/* dark digits for bright wallpapers (white already exists above) */
+body.wall .timer.dark{
+  --base:#17243a;
+  --glint:#fff;
+}
+  
   /*
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .timer,
@@ -775,6 +781,72 @@ function preloadNext(){  // quietly download another wallpaper for next time
   loadWall(wallNext,()=>{});
 }
 
+/* ---- adaptive timer colour: desktop + landscape + Wallpapers theme only ---- */
+const isDesktop=()=>{
+  try{
+    if(/webOS|Tizen|SmartTV|NetCast|HbbTV/i.test(navigator.userAgent))return false; // TVs
+    return matchMedia('(hover:hover) and (pointer:fine)').matches;
+  }catch(e){return false}
+};
+
+const TINT_IMG={};   // the one decoded wallpaper kept for resizes
+
+function tintTimer(url){
+  if(!isDesktop())return;
+  const go=img=>{
+    try{
+      const rg=document.createRange();
+      rg.selectNodeContents($('#time'));
+      const t=rg.getBoundingClientRect();          // just the digits
+      const vw=innerWidth, vh=innerHeight;
+      // reproduce background-size:cover and the background position
+      const s=Math.max(vw/img.naturalWidth, vh/img.naturalHeight);
+      const dw=img.naturalWidth*s, dh=img.naturalHeight*s;
+      const pos=(getComputedStyle(document.documentElement)
+        .getPropertyValue('--wallpos').trim()||'center').replace(/center/g,'50%');
+      const [px,py]=(pos.split(/\s+/).concat('50%')).slice(0,2).map(v=>parseFloat(v)/100);
+      const ox=(vw-dw)*px, oy=(vh-dh)*py;
+      // timer box (padded a little) in image pixels
+      const pad=6;
+      const sx=Math.max(0,(t.left-pad-ox)/s), sy=Math.max(0,(t.top-pad-oy)/s);
+      const sw=(t.width+pad*2)/s, sh=(t.height+pad*2)/s;
+      const c=document.createElement('canvas');c.width=24;c.height=8;
+      const x=c.getContext('2d');
+      x.drawImage(img,sx,sy,sw,sh,0,0,24,8);
+      const d=x.getImageData(0,0,24,8).data;
+      let sum=0;
+      for(let i=0;i<d.length;i+=4)sum+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+      const lum=sum/(d.length/4)/255;              // 0 = black, 1 = white
+      const el=$('#time');
+      el.classList.toggle('dark',lum>0.5);         // bright wallpaper -> dark digits
+      el.classList.toggle('white',lum<=0.5);       // dull wallpaper   -> white digits
+    }catch(e){/* canvas blocked (file://) or unsupported: keep default colour */}
+  };
+  if(TINT_IMG[url]){go(TINT_IMG[url]);return}      // resize / theme change: reuse
+  const img=new Image();
+  img.onload=()=>{
+    for(const k in TINT_IMG)delete TINT_IMG[k];    // drop the old wallpaper
+    TINT_IMG[url]=img;
+    go(img);
+  };
+  img.src=url;
+}
+
+function updateTimerTint(){
+  const el=$('#time');
+  const th=document.body.dataset.theme;
+  if((th&&th!=='wallpapers')||!landscape()||!isDesktop()){
+    el.classList.remove('dark','white');           // mobile, tablet, TV, flat themes: untouched
+    return;
+  }
+  const u=WALL_URL['L'+wallIdx];
+  if(u)tintTimer(u);
+}
+
+let tintT;
+addEventListener('resize',()=>{clearTimeout(tintT);tintT=setTimeout(updateTimerTint,200)});
+
+  
 function setWallpaper(i,bad){
   bad=bad||[];
   const W=walls();  // list for the current orientation
@@ -794,6 +866,7 @@ function setWallpaper(i,bad){
     st.setProperty('--wall','url("'+url+'")');
     st.setProperty('--wallpos',landscape()?(WALLPOS[n+1]||'center'):'center');
     document.body.classList.add('wall');
+    updateTimerTint();
     preloadNext();
   });
 }
