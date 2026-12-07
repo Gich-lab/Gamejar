@@ -422,3 +422,9 @@ body .tools button,
 body #scoresBtn{
   border-radius:999px !important;
 }
+
+/* Pink theme: raspberry text outside the board --trial */
+body[data-theme=pink]{
+  --ink:#8f1d4a;      /* title, button labels, timer, Mistakes */
+  --mute:#a0425f;     /* help line and footer */
+}
