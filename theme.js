@@ -14,11 +14,17 @@
   
   let current = 'wallpapers';   // always start on Wallpapers
 
-  function apply(id) {
+  /*function apply(id) {
     current = id;
     document.body.dataset.theme = id;
   }
-  apply(current);
+  apply(current);*/
+
+  function apply(id) {
+    current = id;
+    document.body.dataset.theme = id;
+    if (typeof updateTimerTint === 'function') updateTimerTint();
+  }
 
   /* keyboard hint: keep "Tap a cell, then a number." and show the keyboard part only on keyboard devices */
   const help = document.querySelector('.help');
