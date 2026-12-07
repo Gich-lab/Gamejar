@@ -937,10 +937,11 @@ function flipHint(oldText){
   b.classList.remove('hint-flip');
   void b.offsetWidth;
   b.classList.add('hint-flip');
-  setTimeout(() => {   // button is edge-on: swap in the new count
-    b.textContent = 'Get hints (' + Math.max(HINT_MAX[$('#lvl').value] - hints, 0) + ')';
-  }, 250);
+  setTimeout(() => { // button is edge-on: swap in the new count
+    const left = HINT_MAX[$('#lvl').value] - hints;
+    b.textContent = left > 0 ? 'Get hints (' + left + ')' : 'No hints';}, 250);
 }
+  
 $('#hint').addEventListener('animationend', e => e.currentTarget.classList.remove('hint-flip'));
   
 function hint(){
