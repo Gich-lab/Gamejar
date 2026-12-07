@@ -799,6 +799,7 @@ const TINT_IMG={};   // the one decoded wallpaper kept for resizes
 function tintTimer(url){
   if(!isDesktop())return;
   const go=img=>{
+    if(document.body.dataset.theme!=='wallpapers'||!landscape()||!isDesktop())return;  // theme changed while loading
     try{
       const rg=document.createRange();
       rg.selectNodeContents($('#time'));
