@@ -533,7 +533,33 @@ body.wall .timer.white{
   --glint:#1a2a4a;      /* navy shadow instead of pure black */
 }
 
+  /*
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .timer,
+  body.wall .timer{
+    background-image:linear-gradient(100deg,
+      var(--base) 0%, var(--base) 37%,
+      color-mix(in srgb,var(--base) 55%,var(--glint)) 43%,
+      var(--glint) 50%,
+      color-mix(in srgb,var(--base) 55%,var(--glint)) 57%,
+      var(--base) 63%, var(--base) 100%);
+    background-size:400% 100%;               /* lets the band rest fully off the digits *//*
+    background-position:100% center;
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:none;
+    /* no animation here: theme.js adds .shine for each pass */
+  }
+}
+*/
+
+/* plain colour first: this is what old browsers (LG TVs) show */
+.timer{color:var(--ink)}
+body.wall .timer{color:var(--base)}
+
+/* shimmer only where color-mix() AND background-clip:text both work */
+@supports (color:color-mix(in srgb,red,blue)) and ((-webkit-background-clip:text) or (background-clip:text)){
   .timer,
   body.wall .timer{
     background-image:linear-gradient(100deg,
@@ -551,7 +577,7 @@ body.wall .timer.white{
     /* no animation here: theme.js adds .shine for each pass */
   }
 }
-
+  
 /* one pass, started by theme.js */
 .timer.shine{
   animation:timerShine 4.5s ease-in-out 1;
