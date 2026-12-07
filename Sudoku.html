@@ -596,7 +596,18 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
 @media (prefers-reduced-motion:reduce){
   .timer.shine,body.wall .timer.shine{animation:none}
 }
-    
+
+/* dropdown arrow drawn with CSS, so it never depends on the TV's fonts */
+#lvlBtn::after{
+  content:"";
+  display:inline-block;
+  margin-left:8px;
+  vertical-align:middle;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:6px solid currentColor;
+}
+  
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -611,7 +622,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
         <option value="medium" selected>Medium</option>
         <option value="hard">Hard</option>
       </select>
-      <button id="lvlBtn" type="button" aria-haspopup="dialog">Medium ▾</button>
+      <button id="lvlBtn" type="button" aria-haspopup="dialog">Medium</button>
       <button id="new">New game</button>
     </div>
   </header>
@@ -1087,7 +1098,8 @@ $('#lvl').onchange=()=>{
 
 /* ---- difficulty picker popup ---- */
 const LVL_NAMES={easy:'Easy',medium:'Medium',hard:'Hard'};
-const updateLvlBtn=()=>{$('#lvlBtn').textContent=LVL_NAMES[$('#lvl').value]+' ▾'};
+//const updateLvlBtn=()=>{$('#lvlBtn').textContent=LVL_NAMES[$('#lvl').value]+' ▾'};
+const updateLvlBtn=()=>{$('#lvlBtn').textContent=LVL_NAMES[$('#lvl').value]}; //backward compatibility with old TV browsers
 let levelsTimer;
 function showLevels(open){
   const box=$('#levels');
