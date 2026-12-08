@@ -454,6 +454,3 @@ body .lvl-list button{
 #scores .rules-card{min-width:260px}
 #win .pug{width:180px}
 
-/* keep the default grid black with green background */
-body[data-theme=wallpapers] #board{background:#000}
-body[data-theme=wallpapers] .sudoku-frame::after{background:#000}
