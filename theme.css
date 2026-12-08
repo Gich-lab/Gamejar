@@ -453,3 +453,10 @@ body .lvl-list button{
 }
 #scores .rules-card{min-width:260px}
 #win .pug{width:180px}
+
+/* Wallpapers theme: very dark green board instead of black */
+body[data-theme=wallpapers] #board{
+  --panel:#05160d;
+  background:#05160d;
+}
+body[data-theme=wallpapers] .sudoku-frame::after{background:#05160d}  /* keeps the rounded corners the same colour */
