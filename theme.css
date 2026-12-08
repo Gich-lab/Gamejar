@@ -463,38 +463,26 @@ body .pad button{
 #themes.dial-ok .lvl-list{display:none}
 
 #themes .dial{
-  position:relative;height:124px;min-width:200px;   /* one full button and a sliver of each neighbour */
+  position:relative;height:124px;min-width:200px;
   perspective:600px;overflow:hidden;
   touch-action:none;cursor:grab;
   -webkit-user-select:none;user-select:none;
+  /* buttons dissolve toward the top and bottom edges, like a horizon */
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);
 }
 #themes .dial-wheel{
   position:absolute;left:50%;top:40px;width:200px;height:44px;margin-left:-100px;
   transform-style:preserve-3d;
-  transition:transform .3s cubic-bezier(.2,.8,.2,1);
 }
 #themes .dial-item{
   position:absolute;top:0;left:0;width:100%;height:44px;
   display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px 2px;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;
   border-radius:999px !important;
-  transition:opacity .3s;
+  transition:none !important;     /* the script moves and fades the buttons every frame */
+  will-change:transform,opacity;
 }
 #themes .dial-item.cur{background-color:var(--on);background-image:none;color:var(--onfg);border-color:var(--on)}
 #themes .dial-item.cur::after{content:"✓"}
 #themes .dial-hint{margin:6px 0 0;text-align:center;font-size:.8rem;color:var(--mute)}
-
-/* popup open: the page behind can't scroll----------------------------------------------------------------------- */
-html.popup-open,
-html.popup-open body{overflow:hidden}
-
-#rules,#scores,#confirm,#levels,#win,#themes{
-  overscroll-behavior:contain;   /* scrolling doesn't chain to the page */
-  touch-action:none;             /* swipes on the grey area do nothing */
-}
-/* the card itself can still scroll when its content is taller than the screen */
-#rules .rules-card,#scores .rules-card,#confirm .rules-card,
-#levels .rules-card,#win .rules-card,#themes .rules-card{
-  touch-action:pan-y;
-  overscroll-behavior:contain;
-}
