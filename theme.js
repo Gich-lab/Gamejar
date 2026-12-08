@@ -145,7 +145,6 @@
 /*------------------------------------------------------------------------------------------------------------------------------------------*/
 /* theme.js: theme picker (list + 3D dial), keyboard-only hint, clearer label. Load after the page's main script. */
 (function () {
-  if (document.getElementById('themeBtn')) return;   // already built: don't build it twice
   const THEMES = [
     { id: 'wallpapers', name: 'Wallpapers',  sw: 'linear-gradient(135deg,#34d399,#38bdf8,#f59e0b)' },
     { id: 'ocean',      name: 'Ocean',       sw: 'linear-gradient(135deg,#0b4259,#126180)' },
