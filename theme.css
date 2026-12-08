@@ -454,4 +454,7 @@ body .lvl-list button{
 #scores .rules-card{min-width:260px}
 #win .pug{width:180px}
 
-
+/* number pad: rounder corners, shading unchanged */
+body .pad button{
+  border-radius:16px !important;
+}
