@@ -506,3 +506,8 @@ html.popup-open body{overflow:hidden}
   touch-action:pan-y;
   overscroll-behavior:contain;
 }
+
+/* popup cards: large rounded corners to echo the capsule buttons */
+body .rules-card{
+  border-radius:32px !important;
+}
