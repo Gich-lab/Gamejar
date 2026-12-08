@@ -1305,7 +1305,9 @@ function showScores(open){
   $('#scoreList').innerHTML=list.length
     ? list.map(s=>{
         const unit=+s.t>=3600?'hrs':'min';   // 1:05:30 reads as hours, 8:21 as minutes
-        return '<div class="score-row">Time taken: <b>'+fmt(+s.t)+' '+unit+'</b>. Level: <b>'+(names[s.lvl]||'')+'</b>'+
+        return '<div class="score-row">'+
+          '<div>Time taken: <b>'+fmt(+s.t)+' '+unit+'</b></div>'+
+          '<div>Level: <b>'+(names[s.lvl]||'')+'</b></div>'+
           '<small>Mistakes: '+(+s.m)+' · Hints: '+(+s.h)+'</small>'+
           '<small>'+fmtDate(+s.at)+'</small></div>';
       }).join('')
