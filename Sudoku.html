@@ -1303,9 +1303,12 @@ function showScores(open){
   const names={easy:'Easy',medium:'Medium',hard:'Hard'};
   const list=getScores();
   $('#scoreList').innerHTML=list.length
-    ? list.map(s=>'<div class="score-row"><b>'+fmt(+s.t)+'</b> · '+(names[s.lvl]||'')+
-        '<small>Mistakes: '+(+s.m)+' · Hints: '+(+s.h)+'</small>'+
-        '<small>'+fmtDate(+s.at)+'</small></div>').join('')
+    ? list.map(s=>{
+        const unit=+s.t>=3600?'hrs':'min';   // 1:05:30 reads as hours, 8:21 as minutes
+        return '<div class="score-row">Time taken: <b>'+fmt(+s.t)+' '+unit+'</b>. Level: <b>'+(names[s.lvl]||'')+'</b>'+
+          '<small>Mistakes: '+(+s.m)+' · Hints: '+(+s.h)+'</small>'+
+          '<small>'+fmtDate(+s.at)+'</small></div>';
+      }).join('')
     : '<p>No finished games yet.</p>';
 }
 $('#scoresBtn').onclick=()=>{toggleRules(false);showScores(true)};
