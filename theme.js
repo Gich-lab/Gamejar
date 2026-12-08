@@ -1,9 +1,5 @@
-
-/*------------------------------------------------------------------------------------------------------------------------------------------*/
 /* theme.js: theme picker (list + 3D dial), keyboard-only hint, clearer label. Load after the page's main script. */
 (function () {
-  if (window.__themePicker) return;   // script loaded twice: build only once
-  window.__themePicker = true;
   const THEMES = [
     { id: 'wallpapers', name: 'Wallpapers',  sw: 'linear-gradient(135deg,#34d399,#38bdf8,#f59e0b)' },
     { id: 'ocean',      name: 'Ocean',       sw: 'linear-gradient(135deg,#0b4259,#126180)' },
@@ -53,6 +49,7 @@
 
   /* theme popup: the list is always built; the dial markup only when 3D is supported */
   const N = THEMES.length, STEP = 360 / N, R = 90;
+  const FADE = STEP * 1.7;   // angle at which a button has faded out completely
 
   const box = document.createElement('div');
   box.id = 'themes'; box.hidden = true;
@@ -74,54 +71,80 @@
   document.querySelector('main').appendChild(box);
 
   /* dial state (all stay empty when 3D is not supported) */
-  const wheel = can3d ? box.querySelector('.dial-wheel') : null;
-  const dial  = can3d ? box.querySelector('.dial') : null;
-  const els   = can3d ? Array.prototype.slice.call(box.querySelectorAll('.dial-item')) : [];
-  let pos = 0;
-  const idx = () => ((pos % N) + N) % N;
+  const dial = can3d ? box.querySelector('.dial') : null;
+  const els  = can3d ? Array.prototype.slice.call(box.querySelectorAll('.dial-item')) : [];
+  const mod  = n => ((n % N) + N) % N;
+  const reduce = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } })();
+  let pos = 0;      // where the dial is heading (a whole number once it settles)
+  let cur = 0;      // where the dial is now (fractions while it turns)
+  let raf = 0, last = 0;
 
-  function drawDial() {
-    if (!can3d) return;
-    wheel.style.transform = 'translateZ(' + (-R) + 'px) rotateX(' + (pos * STEP) + 'deg)';
-    const c = idx();
+  /* every button gets its own angle: it turns toward the viewer and fades toward the horizon */
+  function draw() {
+    const c = mod(Math.round(cur));
     els.forEach((e, i) => {
-      let d = Math.abs(i - c); d = Math.min(d, N - d);
-      e.style.opacity = d === 0 ? 1 : d === 1 ? 0.35 : 0;   // only the two neighbours show, faintly
-      e.style.pointerEvents = d <= 1 ? 'auto' : 'none';
-      e.tabIndex = d === 0 ? 0 : -1;
-      e.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+      let d = i - cur;
+      d = d - N * Math.round(d / N);                 // shortest way round, in steps
+      const a = d * STEP;                            // angle in degrees
+      const o = Math.max(0, 1 - Math.abs(a) / FADE); // 1 in the middle, 0 at the horizon
+      e.style.transform = 'translateZ(' + (-R) + 'px) rotateX(' + (-a) + 'deg) translateZ(' + R + 'px)';
+      e.style.opacity = o;
+      e.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      e.style.pointerEvents = o > 0.2 ? 'auto' : 'none';
+      e.tabIndex = i === c ? 0 : -1;
+      e.setAttribute('aria-hidden', i === c ? 'false' : 'true');
     });
   }
+
+  function tick(t) {
+    const dt = last ? Math.min(t - last, 50) : 16;
+    last = t;
+    const diff = pos - cur;
+    if (reduce || Math.abs(diff) < 0.003) { cur = pos; draw(); raf = 0; last = 0; return; }
+    cur += diff * (1 - Math.exp(-dt / 70));          // smooth ease-out, same speed on any refresh rate
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+  function settle() { if (!raf) raf = requestAnimationFrame(tick); }
+
   function go(s) {
     if (!can3d) return;
-    pos += s; drawDial();
-    try { els[idx()].focus({ preventScroll: true }); } catch (e) {}
+    pos = Math.round(pos) + s;
+    settle();
+    try { els[mod(pos)].focus({ preventScroll: true }); } catch (e) {}
   }
 
   if (can3d) {
-    els.forEach((e, i) => { e.style.transform = 'rotateX(' + (-i * STEP) + 'deg) translateZ(' + R + 'px)'; });
+    draw();
 
-    /* dial input: scroll wheel, drag / swipe */
+    /* scroll wheel */
     let lastW = 0;
     dial.addEventListener('wheel', e => {
       e.preventDefault();
-      const n = Date.now(); if (n - lastW < 120) return; lastW = n;
+      const n = Date.now(); if (n - lastW < 90) return; lastW = n;
       go(e.deltaY > 0 ? 1 : -1);
     }, { passive: false });
 
-    let sy = null, applied = 0, moved = false;
-    dial.addEventListener('pointerdown', e => { sy = e.clientY; applied = 0; moved = false; });
+    /* drag / swipe: the dial follows the finger, then settles on the nearest button */
+    let sy = null, startCur = 0, moved = false;
+    dial.addEventListener('pointerdown', e => { sy = e.clientY; startCur = cur; moved = false; });
     dial.addEventListener('pointermove', e => {
       if (sy === null) return;
       const dy = e.clientY - sy;
       if (!moved && Math.abs(dy) < 8) return;
       if (!moved) { moved = true; try { dial.setPointerCapture(e.pointerId); } catch (x) {} }
-      const steps = Math.trunc(-dy / 30);   // drag up = next theme
-      if (steps !== applied) { go(steps - applied); applied = steps; }
+      cur = startCur - dy / 30;                      // drag up = next theme
+      pos = cur;
+      draw();
     });
     const endDrag = () => {
       sy = null;
-      if (moved) { dial.dataset.dragged = '1'; setTimeout(() => { delete dial.dataset.dragged; }, 60); }
+      if (moved) {
+        pos = Math.round(cur);
+        settle();
+        dial.dataset.dragged = '1';
+        setTimeout(() => { delete dial.dataset.dragged; }, 60);
+      }
       moved = false;
     };
     dial.addEventListener('pointerup', endDrag);
@@ -147,9 +170,10 @@
     box.hidden = false;
     mark();
     if (can3d) {
-      pos = THEMES.findIndex(t => t.id === current);   // dial opens on the current theme
-      drawDial();
-      try { els[idx()].focus({ preventScroll: true }); } catch (e) {}
+      cancelAnimationFrame(raf); raf = 0; last = 0;
+      pos = cur = THEMES.findIndex(t => t.id === current);   // dial opens on the current theme
+      draw();
+      try { els[mod(pos)].focus({ preventScroll: true }); } catch (e) {}
     } else {
       const on = box.querySelector('.on'); if (on) on.focus();
     }
@@ -164,8 +188,9 @@
     if (d) {
       if (dial && dial.dataset.dragged) return;   // a drag is not a tap
       const i = +d.dataset.dialI;
-      if (i === idx()) { choose(THEMES[i].id); return; }   // middle button: choose it
-      let diff = i - idx();                                // neighbour: turn the dial to it
+      const c = mod(Math.round(pos));
+      if (i === c) { choose(THEMES[i].id); return; }   // middle button: choose it
+      let diff = i - c;                                // neighbour: turn the dial to it
       if (diff > N / 2) diff -= N;
       if (diff < -N / 2) diff += N;
       go(diff);
@@ -242,7 +267,7 @@
   requestAnimationFrame(tick);
 })();
 
-/* lock the page behind any open popup----------------------------------------------------------------------------------------------- */
+/* lock the page behind any open popup */
 (function () {
   const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
   function update() {
