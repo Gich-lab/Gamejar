@@ -241,3 +241,15 @@
   }
   requestAnimationFrame(tick);
 })();
+
+/* lock the page behind any open popup----------------------------------------------------------------------------------------------- */
+(function () {
+  const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
+  function update() {
+    document.documentElement.classList.toggle('popup-open', !!document.querySelector(OPEN));
+  }
+  try {
+    new MutationObserver(update).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  } catch (e) {}
+  update();
+})();
