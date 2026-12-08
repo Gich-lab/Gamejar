@@ -464,12 +464,11 @@ body:not([data-theme=wallpapers]) .scores-open{
     0 6px 14px rgba(0,0,0,.2);
 }
 @media (hover:hover){
-  body:not([data-theme=wallpapers]) .controls > button:hover:not(:disabled):not(:active),
-  body:not([data-theme=wallpapers]) .tools button:hover:not(:disabled):not(:active),
-  body:not([data-theme=wallpapers]) .scores-open:hover:not(:disabled):not(:active){
-    box-shadow:
-      inset 0 0 6px rgba(255,255,255,.35),
-      0 0 0 1px var(--accent),
-      0 10px 22px rgba(0,0,0,.3);
-  }
-}
+   body[data-theme=wallpapers] .controls > button:not(:active):not([aria-pressed=true]),
+   body[data-theme=wallpapers] .tools button:not(:active):not([aria-pressed=true]),
+   body[data-theme=wallpapers] .scores-open:not(:active){
+      box-shadow:
+      inset 0 0 2px rgba(255,255,255,.3),
+      0 3px 4px var(--edge),
+      0 5px 7px rgba(0,0,0,.2);
+   }
