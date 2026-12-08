@@ -480,9 +480,14 @@ body .pad button{
   display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px 2px;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;
   border-radius:999px !important;
-  transition:none !important;     /* the script moves and fades the buttons every frame */
+  transition:none !important;  /* the script moves and fades the buttons every frame */
   will-change:transform,opacity;
 }
 #themes .dial-item.cur{background-color:var(--on);background-image:none;color:var(--onfg);border-color:var(--on)}
 #themes .dial-item.cur::after{content:"✓"}
-#themes .dial-hint{margin:6px 0 0;text-align:center;font-size:.8rem;color:var(--mute)}
+#themes .dial-hint{
+  margin:6px 0 0;text-align:center;
+  font-size:.8rem;font-weight:400;
+  color:var(--ink);  /* fallback for old browsers */
+  color:color-mix(in srgb,var(--mute) 25%,var(--ink)); /* mostly the main text colour, a touch of the grey */
+}
