@@ -483,3 +483,18 @@ body .pad button{
 #themes .dial-item.cur{background-color:var(--on);background-image:none;color:var(--onfg);border-color:var(--on)}
 #themes .dial-item.cur::after{content:"✓"}
 #themes .dial-hint{margin:6px 0 0;text-align:center;font-size:.8rem;color:var(--mute)}
+
+/* popup open: the page behind can't scroll----------------------------------------------------------------------- */
+html.popup-open,
+html.popup-open body{overflow:hidden}
+
+#rules,#scores,#confirm,#levels,#win,#themes{
+  overscroll-behavior:contain;   /* scrolling doesn't chain to the page */
+  touch-action:none;             /* swipes on the grey area do nothing */
+}
+/* the card itself can still scroll when its content is taller than the screen */
+#rules .rules-card,#scores .rules-card,#confirm .rules-card,
+#levels .rules-card,#win .rules-card,#themes .rules-card{
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+}
