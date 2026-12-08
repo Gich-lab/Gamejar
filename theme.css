@@ -425,22 +425,20 @@ body .lvl-list button{
   border-radius:999px !important;
 }
 
-/* popup buttons: equal within each popup; each card wraps around its buttons */
+/* popup buttons: fill the width set by the card's heading or message; equal within each popup */
 /* side-by-side rows (Cancel / New game, Clear scores / Close, Play again) */
 .score-actions{
   display:grid;
   grid-auto-flow:column;
-  grid-auto-columns:1fr; /* every button as wide as the widest label in the row */
-  width:max-content;
-  margin-left:auto;margin-right:auto;
+  grid-auto-columns:1fr;  /* equal columns across the card width */
+  width:100%;
 }
-.score-actions button{width:auto;height:44px;padding:0 24px 3px}
+.score-actions button{width:auto;height:44px;padding:0 20px 3px}
 
 /* stacked lists (difficulty, theme) */
 .lvl-list{
-  display:flex;flex-direction:column;align-items:stretch; /* equal width = widest label */
-  width:max-content;
-  margin-left:auto;margin-right:auto;
+  display:flex;flex-direction:column;align-items:stretch;
+  width:100%;  /* as wide as the heading above */
 }
 .lvl-list button{width:auto;height:44px;padding-left:22px;padding-right:22px}
 
@@ -453,5 +451,5 @@ body .lvl-list button{
   width:fit-content;
   max-width:calc(100vw - 32px);
 }
-#scores .rules-card{min-width:260px}   /* room for the score rows */
-#win .pug{width:180px}  /* a % width can't work inside a shrink-to-fit card */
+#scores .rules-card{min-width:260px}
+#win .pug{width:180px}
