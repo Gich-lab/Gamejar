@@ -552,5 +552,7 @@ body .rules-card{
     grid-row:9;
     justify-content:center;
     margin:0;
+    position:relative;
+    top:-10px;
   }
 }
