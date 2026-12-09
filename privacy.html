@@ -15,11 +15,13 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #16191d;
+        color-scheme: dark;
+        --bg: #000000;
         --text: #e6e8ea;
         --muted: #9aa4ad;
         --link: #8ab4ff;
         --rule: #2d3339;
+        --subheading: #00ffff;
       }
     }
     * { box-sizing: border-box; }
@@ -44,6 +46,7 @@
       border-top: 1px solid var(--rule);
     }
     h3 { font-size: 1.05rem; margin: 1.6rem 0 0.3rem; }
+    h2, h3 { color: var(--subheading); }
     p { margin: 0.6rem 0; }
     .updated { color: var(--muted); font-size: 0.9rem; font-family: system-ui, sans-serif; }
     footer {
