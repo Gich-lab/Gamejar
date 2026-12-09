@@ -63,7 +63,7 @@
     html += '<div class="dial"><div class="dial-wheel">' +
       THEMES.map((t, i) => '<button type="button" class="dial-item" data-dial-i="' + i + '"><span class="sw" style="background:' + t.sw + '"></span><span>' + t.name + '</span></button>').join('') +
       '</div></div>' +
-      '<p class="dial-hint">Swipe to explore. Tap to choose.</p>';
+      '<p class="dial-hint">Browse the options and pick one.</p>';
     box.classList.add('dial-ok');   // hides the list
   }
   html += '</div>';
