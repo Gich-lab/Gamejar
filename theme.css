@@ -556,3 +556,18 @@ body .rules-card{
     top:-10px;
   }
 }
+
+/* keep the rainbow ring showing while the mouse is on Select color */
+@media (hover:hover){
+  #themeBtn:hover::after{
+    opacity:1;
+    animation:themeHover 3s linear infinite;
+  }
+}
+@keyframes themeHover{
+  from{background-position:0 0}
+  to{background-position:300% 0}
+}
+@media (prefers-reduced-motion:reduce){
+  #themeBtn:hover::after{animation:none}
+}
