@@ -320,7 +320,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) #theme
 #themeBtn.no-hint::after{animation:none}
 
 /*------ LANDSCAPE PHONES: tools left | board centre | numbers right ----------------------------------------- */
-@media (orientation:landscape) and (max-height:520px){
+/*@media (orientation:landscape) and (max-height:520px){*/
+@media (orientation:landscape) and (max-height:750px){
 
   html{overflow:hidden}
   body{
@@ -510,4 +511,19 @@ html.popup-open body{overflow:hidden}
 /* popup cards: large rounded corners to echo the capsule buttons */
 body .rules-card{
   border-radius:32px !important;
+}
+
+/* short laptop screens: keep the footer in the side-by-side layout */
+@media (orientation:landscape) and (min-height:521px) and (max-height:750px){
+  body main footer{
+    display:flex!important;
+    grid-column:1 / -1;
+    grid-row:9;
+    justify-content:center;
+    margin:0;
+  }
+  main{
+    --bd:min(calc(100vh - 122px), calc(100vw - 300px));
+    --bd:min(calc(100dvh - 122px), calc(100vw - 300px));
+  }
 }
