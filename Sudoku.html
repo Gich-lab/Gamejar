@@ -642,44 +642,53 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   <p class="help">Tap a cell, then a number. On a keyboard: 1–9 to fill, arrow keys to move, Backspace to clear a cell, U to undo, H for a hint.</p>
   <button id="scoresBtn" class="scores-open" aria-haspopup="dialog">Past scores</button>
   <footer>
-  <p id="footerText" class="footer">
-    &copy; <span id="year">2026</span> Ken Gichuki. All rights reserved.
-    <a class="mail" href="mailto:kenngich@proton.me" title="kenngich@proton.me"><img src="sudoku_email_icon.png"></a>
-  </p>
-  <style>
-    main .help{
-      margin:14px 0 0;
-    }
-    main footer{
-      width:100%;
-      display:flex;
-      justify-content:center;
-      margin:0;
-    }
-    main footer #footerText{
-      margin:1.5em 0 0;   /* exactly one line of gap */
-      text-align:center;
-      font-family:inherit;
-      font-size:.82rem;
-      line-height:1.5;
-      color:var(--mute);
-    }
-    /* email icon: its bottom edge sits on the text baseline */
-    main footer #footerText a.mail{
-      display:inline;
-      margin-left:6px;
-    }
-    main footer #footerText a.mail img{
-      height:1.2em;              /* follows the footer font size */
-      width:auto;
-      display:inline-block;
-      vertical-align:-0.15em;  /*baseline;*/   /* bottom of the icon = bottom of the letters */
-    }
-    @media (hover:hover){
-      main footer #footerText a.mail:hover img{opacity:.75}
-    }
-  </style>
-  </footer>
+    <p id="footerText" class="footer">
+      &copy; <span id="year">2026</span> Ken Gichuki. All rights reserved.
+      <a class="mail" href="mailto:kenngich@proton.me" title="kenngich@proton.me"><img src="sudoku_email_icon.png" alt="Email"></a>
+      <a class="privacy" href="privacy.html">Privacy</a>
+    </p>
+    <style>
+      main .help {
+        margin: 14px 0 0;
+      }
+      main footer {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin: 0;
+      }
+      main footer #footerText {
+        margin: 1.5em 0 0; /* exactly one line of gap */
+        text-align: center;
+        font-family: inherit;
+        font-size: .82rem;
+        line-height: 1.5;
+        color: var(--mute);
+      }
+      /* email icon: its bottom edge sits on the text baseline */
+      main footer #footerText a.mail {
+        display: inline;
+        margin-left: 6px;
+      }
+      main footer #footerText a.mail img {
+        height: 1.2em; /* follows the footer font size */
+        width: auto;
+        display: inline-block;
+        vertical-align: -0.15em; /* bottom of the icon = bottom of the letters */
+      }
+      /* privacy link: sits beside the icon, matches footer text */
+      main footer #footerText a.privacy {
+        margin-left: 8px;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      @media (hover: hover) {
+        main footer #footerText a.mail:hover img { opacity: .75; }
+        main footer #footerText a.privacy:hover { opacity: .75; }
+      }
+    </style>
+  </footer>  
 
   <div id="scores" role="dialog" aria-modal="true" aria-labelledby="scoresTitle" hidden>
     <div class="rules-card">
