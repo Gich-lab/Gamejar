@@ -301,9 +301,12 @@ button,
 
 /*-----New version ready------------------------------- */
 #new.update-ready{
- background:#22d3ee;
- color:#000;
- border-color:#22d3ee;
+ background-color:#22d3ee !important;
+ color:#000 !important;
+ border-color:#22d3ee !important;
+
+ background-image:none !important;
+ text-shadow:none !important;
 }
   
 /* ---- pressed: original dark look, pushed down (also Numbers left when on) ---- */
@@ -1470,7 +1473,6 @@ function sizeBoard(){
   setInterval(check, 60 * 60 * 1000);   // for pages left open
 }*/
 
-/* check for updates without interrupting the current game */
 /* check for updates without interrupting the current game */
 let waitingWorker = null;
 let updating = false;
