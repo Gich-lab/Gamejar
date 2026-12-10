@@ -10,24 +10,28 @@
     { id: 'khaki',      name: 'Khaki',       sw: 'linear-gradient(135deg,#d3c4a5,#c3b091)' },
     { id: 'bluegreen',  name: 'Blue',        sw: 'linear-gradient(135deg,#0d98ba,#34b3d1)' },
     { id: 'peach',      name: 'Cream',       sw: 'linear-gradient(135deg,#fbceb1,#f3b48d)' },
-    { id: 'brown',      name: 'Chocolate',   sw: 'linear-gradient(135deg,#654321,#432c15)' },
+    { id: 'brown',      name: 'Brown',       sw: 'linear-gradient(135deg,#654321,#432c15)' },
     { id: 'eggplant',   name: 'Eggplant',    sw: 'linear-gradient(135deg,#614051,#432a37)' },
     { id: 'sunflower',  name: 'Sunflower',   sw: 'linear-gradient(135deg,#f5c71a,#e0a800)' },
     { id: 'silver',     name: 'Silver',      sw: 'linear-gradient(135deg,#838996,#656b78)' }
   ];
 
   let current;
-
+  
   try {
-    current = localStorage.getItem('sudoku-theme') || 'wallpapers';
-  } catch(e) {
-    current = 'wallpapers';
+   current = localStorage.getItem('sudoku-theme') || 'wallpapers';
+  } catch (e) {
+   current = 'wallpapers';
   }
-
+  
   function apply(id) {
-    current = id;
-    document.body.dataset.theme = id;
-    if (typeof updateTimerTint === 'function') updateTimerTint();
+   current = id;
+   document.body.dataset.theme = id;  
+   try {
+    localStorage.setItem('sudoku-theme', id);
+   } catch (e) {}
+   if (typeof updateTimerTint === 'function')
+    updateTimerTint();
   }
   apply(current);
 
