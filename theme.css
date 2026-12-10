@@ -141,6 +141,16 @@ body[data-theme=peach]{
   --wallbg:linear-gradient(160deg,#fff5ee,#fbceb1 55%,#f3b48d);
 }
 
+body[data-theme=silver]{
+  --bg:#838996;--ink:#0f1218;--mute:#1f242f;--panel:#f4f5f7;--line:rgba(15,18,24,.14);
+  --on:#1c2029;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(15,18,24,.14);--edge:transparent;
+  --accent:#44506b;--onacc:#fff;--ringhi:#dde0e7;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(15,18,24,.14);--b-box:rgba(15,18,24,.6);--b-ink:#1c2029;
+  --b-user:#2f4c93;--b-sel:rgba(68,80,107,.3);--b-peer:rgba(68,80,107,.08);--b-same:rgba(68,80,107,.18);
+  --b-bad:#c93232;--b-badbg:rgba(201,50,50,.15);
+  --wallbg:linear-gradient(160deg,#c3c7cf,#838996 55%,#656b78);
+}
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
@@ -158,6 +168,10 @@ body[data-theme=peach]{
   body[data-theme=peach].wall .stats,
   body[data-theme=peach].wall .help,
   body[data-theme=peach].wall main footer #footerText,
+  body[data-theme=silver].wall h1,
+  body[data-theme=silver].wall .stats,
+  body[data-theme=silver].wall .help,
+  body[data-theme=silver].wall main footer #footerText
   body[data-theme=bluegreen].wall h1,
   body[data-theme=bluegreen].wall .stats,
   body[data-theme=bluegreen].wall .help,
