@@ -171,7 +171,7 @@ body[data-theme=eggplant]{
   --wallbg:linear-gradient(160deg,#7d566a,#614051 55%,#3a2430);
 }
 
-body[data-theme=chocolate]{
+body[data-theme=brown]{
   --bg:#654321;--ink:#fbf1e6;--mute:#dcc4ab;--panel:#4b3219;--line:rgba(251,241,230,.16);
   --on:#fbf1e6;--onfg:#3b2612;--btn:rgba(255,255,255,.12);--bline:rgba(251,241,230,.18);--edge:transparent;
   --accent:#e0ac75;--onacc:#3b2612;--ringhi:#926b42;
