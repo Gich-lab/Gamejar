@@ -947,12 +947,13 @@ const fmt=s=>{
 const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
 function newGame(){
   if (updateReady && waitingWorker) {
-    try {
-      sessionStorage.setItem('sudoku-new', $('#lvl').value);
-    } catch (e) {}
-    waitingWorker.postMessage({
-      type: 'SKIP_WAITING'
-    });
+    try { sessionStorage.setItem('sudoku-new', $('#lvl').value); } catch (e) {}
+    if (waitingWorker.state === 'installed') {
+      updating = true;
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      location.reload();   // another tab already applied the update
+    }
     return;
   }
   setWallpaper();
@@ -1463,10 +1464,11 @@ function sizeBoard(){
 
 /* check for updates without interrupting the current game */
 let waitingWorker = null;
+let updating = false;
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    location.reload();
+    if (updating) location.reload();   // only the tab that asked
   });
   navigator.serviceWorker.ready.then(reg => {
     if (reg.waiting) {
