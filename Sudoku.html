@@ -957,7 +957,10 @@ const fmt=s=>{
 const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
 function newGame(){
   if (updateReady && waitingWorker) {
-    try { sessionStorage.setItem('sudoku-new', $('#lvl').value); } catch (e) {}
+    try { 
+      sessionStorage.setItem('sudoku-new', $('#lvl').value); 
+      sessionStorage.setItem('sudoku-wall', wallIdx);
+    } catch (e) {}
     $('#new').classList.remove('update-ready'); // removes the cyan highlight immediately after the player chooses New game
     if (waitingWorker.state === 'installed') {
       updating = true;
@@ -967,7 +970,8 @@ function newGame(){
     }
     return;
   }
-  setWallpaper();
+  //setWallpaper();
+  if (wallIdx < 0) setWallpaper();
   const[s,p]=generate($('#lvl').value);
   sol=s;giv=p.slice();cur=p.slice();
   hist=[];sel=-1;miss=0;hints=0;over=false;secs=0;
@@ -1429,13 +1433,22 @@ if(load()){
 
 // after an update reload, start the new game the player asked for
 try {
-  const lvl = sessionStorage.getItem('sudoku-new');
-  if (lvl) {
-    sessionStorage.removeItem('sudoku-new');
-    $('#lvl').value = lvl;
-    newGame();
-  }
-} catch (e) { console.error(e); }
+ const lvl = sessionStorage.getItem('sudoku-new');
+ const wall = sessionStorage.getItem('sudoku-wall');
+ if (lvl) {
+   sessionStorage.removeItem('sudoku-new');
+   sessionStorage.removeItem('sudoku-wall');
+   $('#lvl').value = lvl;
+   if (wall !== null) {
+     wallIdx = +wall;
+     setWallpaper(wallIdx);
+   }
+   newGame();
+ }
+} catch (e) {
+ console.error(e);
+}
+
   
 /* old browsers without aspect-ratio: make the board square with JS */
 function sizeBoard(){
