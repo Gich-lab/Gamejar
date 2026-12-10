@@ -171,6 +171,16 @@ body[data-theme=eggplant]{
   --wallbg:linear-gradient(160deg,#7d566a,#614051 55%,#3a2430);
 }
 
+body[data-theme=chocolate]{
+  --bg:#654321;--ink:#fbf1e6;--mute:#dcc4ab;--panel:#4b3219;--line:rgba(251,241,230,.16);
+  --on:#fbf1e6;--onfg:#3b2612;--btn:rgba(255,255,255,.12);--bline:rgba(251,241,230,.18);--edge:transparent;
+  --accent:#e0ac75;--onacc:#3b2612;--ringhi:#926b42;
+  --b-glass:rgba(40,25,10,.6);--b-line:rgba(251,241,230,.16);--b-box:rgba(251,241,230,.6);--b-ink:#fbf1e6;
+  --b-user:#ffc98a;--b-sel:rgba(224,172,117,.35);--b-peer:rgba(224,172,117,.1);--b-same:rgba(224,172,117,.22);
+  --b-bad:#ff7b7b;--b-badbg:rgba(255,123,123,.18);
+  --wallbg:linear-gradient(160deg,#82592f,#654321 55%,#3b2612);
+}
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
