@@ -16,7 +16,13 @@
     { id: 'silver',     name: 'Silver',      sw: 'linear-gradient(135deg,#838996,#656b78)' }
   ];
 
-  let current = 'wallpapers';   // always start on Wallpapers
+  let current;
+
+  try {
+    current = localStorage.getItem('sudoku-theme') || 'wallpapers';
+  } catch(e) {
+    current = 'wallpapers';
+  }
 
   function apply(id) {
     current = id;
