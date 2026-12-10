@@ -1138,7 +1138,7 @@ $('#confirmYes').onclick=()=>closeConfirm(true);
 $('#confirmNo').onclick=()=>closeConfirm(false);
 $('#confirm').addEventListener('click',e=>{if(e.target.id==='confirm')closeConfirm(false)});
 
-/* ---- events ---- */
+/* ---- events --------------------------------------------------------------------------------*/
 const started=()=>!over&&cur.some((v,i)=>v!==giv[i]);   // has the player entered anything yet?
 
 $('#board').addEventListener('click',e=>{
@@ -1447,6 +1447,16 @@ function sizeBoard(){
     if(h.classList.contains('hint-flip'))setTimeout(()=>h.classList.remove('hint-flip'),600);
   }).observe(h,{attributes:true,attributeFilter:['class']});
 })();
+
+/* check for new versions without interrupting the game */
+if (navigator.serviceWorker) {
+  if (navigator.serviceWorker.controller) {   // skip the very first visit
+    navigator.serviceWorker.addEventListener('controllerchange', () => updateReady = true);
+  }
+  const check = () => navigator.serviceWorker.ready.then(r => r.update()).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(check, 60 * 60 * 1000);   // for pages left open
+}
   
 /* offline support: stores the page, pug and wallpapers on the first visit */
 if('serviceWorker' in navigator){
