@@ -948,7 +948,7 @@ const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
 
 function newGame(){
   if (updateReady && navigator.onLine) {
-    try { localStorage.setItem('sudoku-lvl', $('#lvl').value); } catch (e) {}
+    try { sessionStorage.setItem('sudoku-new', $('#lvl').value); } catch (e) {}
     location.reload();
     return;
   }
@@ -1171,15 +1171,7 @@ $('#lvl').onchange=()=>{
     if(ok)newGame();else{$('#lvl').value=lastLvl;updateLvlBtn()}   // cancelled: keep the old level
   });
 };
-try {
-  const lvl = localStorage.getItem('sudoku-lvl');
-  if (lvl) {
-    $('#lvl').value = lvl;
-    lastLvl = lvl;      // so Cancel returns to the right level
-    updateLvlBtn();     // so the button shows the right level
-  }
-} catch (e) {}
-  
+
 /* ---- difficulty picker popup ---- */
 const LVL_NAMES={easy:'Easy',medium:'Medium',hard:'Hard'};
 //const updateLvlBtn=()=>{$('#lvlBtn').textContent=LVL_NAMES[$('#lvl').value]+' ▾'};
@@ -1419,6 +1411,17 @@ if(load()){
 }else{
   newGame();  // newGame() already picks the wallpaper
 }
+
+// after an update reload, start the new game the player asked for
+try {
+  const lvl = sessionStorage.getItem('sudoku-new');
+  if (lvl) {
+    sessionStorage.removeItem('sudoku-new');
+    $('#lvl').value = lvl;
+    newGame();
+  }
+} catch (e) { console.error(e); }
+  
 /* old browsers without aspect-ratio: make the board square with JS */
 function sizeBoard(){
   const b=$('#board');
