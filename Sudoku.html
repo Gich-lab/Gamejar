@@ -299,7 +299,14 @@ button,
 .pad button{transition:background-color .5s,color .5s,box-shadow .5s}   /* fade back to grey */
 .pad.hide small{display:none} /* hidden counts no longer push the number up */
 
-/* ---- pressed: original dark look, pushed down (also Occurrence when on) ---- */
+/*-----New version ready------------------------------- */
+#new.update-ready{
+ background:#22d3ee;
+ color:#000;
+ border-color:#22d3ee;
+}
+  
+/* ---- pressed: original dark look, pushed down (also Numbers left when on) ---- */
 button:active:not(:disabled),
 .tools button:active,
 .tools button[aria-pressed=true],
@@ -948,6 +955,7 @@ const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
 function newGame(){
   if (updateReady && waitingWorker) {
     try { sessionStorage.setItem('sudoku-new', $('#lvl').value); } catch (e) {}
+    $('#new').classList.remove('update-ready'); // removes the cyan highlight immediately after the player chooses New game
     if (waitingWorker.state === 'installed') {
       updating = true;
       waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -1463,42 +1471,53 @@ function sizeBoard(){
 }*/
 
 /* check for updates without interrupting the current game */
+/* check for updates without interrupting the current game */
 let waitingWorker = null;
 let updating = false;
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (updating) location.reload();   // only the tab that asked
+    if (updating) location.reload(); // only the tab that asked
   });
-
   navigator.serviceWorker.ready.then(reg => {
     const offer = w => {
       waitingWorker = w;
       updateReady = true;
-      $('#new').textContent = 'New game ●';
-      $('#new').setAttribute('aria-label', 'New game, update available');
+      $('#new').classList.add('update-ready');
+      $('#new').setAttribute(
+        'aria-label',
+        'New game, update available'
+      );
     };
     const watch = w => {
       if (!w) return;
       const done = () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w);
+        if (
+          w.state === 'installed' &&
+          navigator.serviceWorker.controller
+        ) {
+          offer(w);
+        }
       };
       done();
       w.addEventListener('statechange', done);
     };
     if (reg.waiting) offer(reg.waiting);
-    watch(reg.installing);   // already downloading
-    reg.addEventListener('updatefound', () => watch(reg.installing));
+    watch(reg.installing); // already downloading
+    reg.addEventListener('updatefound', () => {
+      watch(reg.installing);
+    });
   });
 
   const check = () =>
     navigator.serviceWorker.ready
       .then(r => r.update())
       .catch(() => {});
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) check();
   });
-  setInterval(check, 60 * 60 * 1000);   // for pages left open
+  setInterval(check, 60 * 60 * 1000); // pages left open
 }
   
 /* offline support: stores the page, pug and wallpapers on the first visit */
