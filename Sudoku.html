@@ -945,11 +945,14 @@ const fmt=s=>{
   return h ? h+':'+p2(m)+':'+p2(sec) : p2(m)+':'+p2(sec);
 };
 const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
-
 function newGame(){
-  if (updateReady && navigator.onLine) {
-    try { sessionStorage.setItem('sudoku-new', $('#lvl').value); } catch (e) {}
-    location.reload();
+  if (updateReady && waitingWorker) {
+    try {
+      sessionStorage.setItem('sudoku-new', $('#lvl').value);
+    } catch (e) {}
+    waitingWorker.postMessage({
+      type: 'SKIP_WAITING'
+    });
     return;
   }
   setWallpaper();
@@ -1449,13 +1452,51 @@ function sizeBoard(){
 })();
 
 /* check for new versions without interrupting the game */
-if (navigator.serviceWorker) {
+/*if (navigator.serviceWorker) {
   if (navigator.serviceWorker.controller) {   // skip the very first visit
     navigator.serviceWorker.addEventListener('controllerchange', () => updateReady = true);
   }
   const check = () => navigator.serviceWorker.ready.then(r => r.update()).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   setInterval(check, 60 * 60 * 1000);   // for pages left open
+}*/
+
+/* check for updates without interrupting the current game */
+let waitingWorker = null;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    location.reload();
+  });
+  navigator.serviceWorker.ready.then(reg => {
+    if (reg.waiting) {
+      waitingWorker = reg.waiting;
+      updateReady = true;
+      $('#new').textContent = 'Update & New Game';
+    }
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw.addEventListener('statechange', () => {
+        if (
+          nw.state === 'installed' &&
+          navigator.serviceWorker.controller
+        ) {
+          waitingWorker = nw;
+          updateReady = true;
+          $('#new').textContent = 'Update & New Game';
+        }
+      });
+    });
+
+  });
+  const check = () =>
+    navigator.serviceWorker.ready
+      .then(r => r.update())
+      .catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
+  });
+  setInterval(check, 60 * 60 * 1000);
 }
   
 /* offline support: stores the page, pug and wallpapers on the first visit */
