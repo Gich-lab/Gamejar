@@ -1470,27 +1470,27 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (updating) location.reload();   // only the tab that asked
   });
-  navigator.serviceWorker.ready.then(reg => {
-    if (reg.waiting) {
-      waitingWorker = reg.waiting;
-      updateReady = true;
-      $('#new').textContent = 'Update & New Game';
-    }
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing;
-      nw.addEventListener('statechange', () => {
-        if (
-          nw.state === 'installed' &&
-          navigator.serviceWorker.controller
-        ) {
-          waitingWorker = nw;
-          updateReady = true;
-          $('#new').textContent = 'Update & New Game';
-        }
-      });
-    });
 
+  navigator.serviceWorker.ready.then(reg => {
+    const offer = w => {
+      waitingWorker = w;
+      updateReady = true;
+      $('#new').textContent = 'New game ●';
+      $('#new').setAttribute('aria-label', 'New game, update available');
+    };
+    const watch = w => {
+      if (!w) return;
+      const done = () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w);
+      };
+      done();
+      w.addEventListener('statechange', done);
+    };
+    if (reg.waiting) offer(reg.waiting);
+    watch(reg.installing);   // already downloading
+    reg.addEventListener('updatefound', () => watch(reg.installing));
   });
+
   const check = () =>
     navigator.serviceWorker.ready
       .then(r => r.update())
@@ -1498,7 +1498,7 @@ if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) check();
   });
-  setInterval(check, 60 * 60 * 1000);
+  setInterval(check, 60 * 60 * 1000);   // for pages left open
 }
   
 /* offline support: stores the page, pug and wallpapers on the first visit */
