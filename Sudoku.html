@@ -971,7 +971,13 @@ function newGame(){
     return;
   }
   //setWallpaper();
-  if (wallIdx < 0) setWallpaper();
+  //if (wallIdx < 0) setWallpaper();
+  if (document.body.dataset.theme === 'wallpapers') {
+    if (wallIdx < 0) setWallpaper();
+  } else {
+    document.documentElement.style.setProperty('--wall', 'none');
+    document.body.classList.remove('wall');
+  }
   const[s,p]=generate($('#lvl').value);
   sol=s;giv=p.slice();cur=p.slice();
   hist=[];sel=-1;miss=0;hints=0;over=false;secs=0;
