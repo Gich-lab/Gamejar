@@ -1,7 +1,7 @@
 /* Sudoku service worker: this file is run by the browser in the background, separately from the game's page.
    It stores the page, pug and wallpapers on the first visit.
    Change VERSION whenever you add or rename files, or replace the pug or a wallpaper, so phones refresh the stored copy. */
-const VERSION = 'sudoku-v7.6';
+const VERSION = 'sudoku-v7.7';
 
 // true  = when the game is opened online, quietly fetch a newer copy of the page for next time
 // false = never touch the network once files are stored (page updates then arrive only when VERSION changes)
@@ -26,13 +26,13 @@ const keyFor = url => {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    // one by one, so a missing file never blocks the rest
-    await Promise.all(CORE.concat(WALLPAPERS).map(async path => {
-      try {
-        const res = await fetch(path, { cache: 'reload' });
-        if (res.ok) await cache.put(keyFor(path), res);
-      } catch (e) {}
-    }));
+    const save = async path => {
+      const res = await fetch(path, { cache: 'reload' });
+      if (!res.ok) throw new Error(path);
+      await cache.put(keyFor(path), res);
+    };
+    await Promise.all(CORE.map(save));   // all must succeed
+    await Promise.all(WALLPAPERS.map(p => save(p).catch(() => {})));   // optional
     self.skipWaiting();
   })());
 });
