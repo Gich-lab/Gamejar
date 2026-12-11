@@ -14,6 +14,7 @@
     { id: 'eggplant',   name: 'Eggplant',    sw: 'linear-gradient(135deg,#614051,#432a37)' },
     { id: 'sunflower',  name: 'Sunflower',   sw: 'linear-gradient(135deg,#f5c71a,#e0a800)' },
     { id: 'fuchsia',    name: 'Cerise',      sw: 'linear-gradient(135deg,#f400a1,#c80084)' },
+    { id: 'lavender',   name: 'Lavender',    sw: 'linear-gradient(135deg,#b19cd9,#9479c9)' },
     { id: 'silver',     name: 'Silver',      sw: 'linear-gradient(135deg,#838996,#656b78)' }
   ];
 
