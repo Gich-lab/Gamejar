@@ -1538,8 +1538,10 @@ if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) check();
   });
-  setInterval(check, 60 * 60 * 1000); // pages left open
-}
+  setInterval(() => {
+    if (!document.hidden && navigator.onLine) check();
+  }, 2 * 60 * 1000); // every 2 minutes while the game is on screen
+}   
   
 /* offline support: stores the page, pug and wallpapers on the first visit */
 if('serviceWorker' in navigator){
