@@ -181,6 +181,16 @@ body[data-theme=brown]{
   --wallbg:linear-gradient(160deg,#82592f,#654321 55%,#3b2612);
 }
 
+body[data-theme=bubblegum]{
+  --bg:#ffc1cc;--ink:#451822;--mute:#80454f;--panel:#fff5f7;--line:rgba(69,24,34,.14);
+  --on:#451822;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(69,24,34,.14);--edge:transparent;
+  --accent:#c23a5b;--onacc:#fff;--ringhi:#ffdde3;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(69,24,34,.14);--b-box:rgba(69,24,34,.6);--b-ink:#451822;
+  --b-user:#a8264a;--b-sel:rgba(222,84,115,.3);--b-peer:rgba(222,84,115,.08);--b-same:rgba(222,84,115,.18);
+  --b-bad:#c62828;--b-badbg:rgba(198,40,40,.15);
+  --wallbg:linear-gradient(160deg,#fff0f3,#ffc1cc 55%,#f79bad);
+}
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
@@ -206,6 +216,10 @@ body[data-theme=brown]{
   body[data-theme=sunflower].wall .stats,
   body[data-theme=sunflower].wall .help,
   body[data-theme=sunflower].wall main footer #footerText,
+  body[data-theme=bubblegum].wall h1,
+  body[data-theme=bubblegum].wall .stats,
+  body[data-theme=bubblegum].wall .help,
+  body[data-theme=bubblegum].wall main footer #footerText,
   body[data-theme=bluegreen].wall h1,
   body[data-theme=bluegreen].wall .stats,
   body[data-theme=bluegreen].wall .help,
