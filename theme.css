@@ -191,6 +191,16 @@ body[data-theme=fuchsia]{
   --wallbg:linear-gradient(160deg,#ff8fd3,#f400a1 55%,#d6008d);
 }
 
+body[data-theme=lavender]{
+  --bg:#b19cd9;--ink:#1f1433;--mute:#3b2d5c;--panel:#f8f5fd;--line:rgba(31,20,51,.14);
+  --on:#2b1d47;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(31,20,51,.14);--edge:transparent;
+  --accent:#5e429c;--onacc:#fff;--ringhi:#e4dbf5;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(31,20,51,.14);--b-box:rgba(31,20,51,.6);--b-ink:#2b1d47;
+  --b-user:#53309c;--b-sel:rgba(120,90,185,.3);--b-peer:rgba(120,90,185,.08);--b-same:rgba(120,90,185,.18);
+  --b-bad:#c62828;--b-badbg:rgba(198,40,40,.15);
+  --wallbg:linear-gradient(160deg,#e9e1f8,#b19cd9 55%,#9479c9);
+}
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
@@ -220,6 +230,10 @@ body[data-theme=fuchsia]{
   body[data-theme=fuchsia].wall .stats,
   body[data-theme=fuchsia].wall .help,
   body[data-theme=fuchsia].wall main footer #footerText,
+  body[data-theme=lavender].wall h1,
+  body[data-theme=lavender].wall .stats,
+  body[data-theme=lavender].wall .help,
+  body[data-theme=lavender].wall main footer #footerText,
   body[data-theme=bluegreen].wall h1,
   body[data-theme=bluegreen].wall .stats,
   body[data-theme=bluegreen].wall .help,
