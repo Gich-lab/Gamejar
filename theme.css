@@ -365,7 +365,7 @@ body:has(#themes:not([hidden])) .sudoku-frame::before{animation-play-state:pause
   content:"";
   position:absolute;
   top:-4px;right:-4px;bottom:-4px;left:-4px;  /* 1px border + 3px ring */
-  padding:3px;                                /* ring thickness */
+  padding:3px;  /* ring thickness */
   border-radius:999px;
   background:linear-gradient(90deg,#ff3b3b,#ff9d00,#ffe600,#2ee66b,#22d3ee,#3b6bff,#b43bff,#ff3b3b);
   background-size:300% 100%;
