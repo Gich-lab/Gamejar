@@ -647,3 +647,8 @@ body .rules-card{
 @media (prefers-reduced-motion:reduce){
   #themeBtn:hover::after{animation:none}
 }
+
+/* theme dial: more room between pills */
+#themes .dial{height:150px}
+#themes .dial-wheel{top:53px}
+#themes .dial-item{box-shadow:0 2px 4px rgba(0,0,0,.18)} /* lighter shadow */
