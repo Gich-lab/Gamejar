@@ -66,7 +66,7 @@
 
   /* theme popup: the list is always built; the dial markup only when 3D is supported */
   /*const N = THEMES.length, STEP = 360 / N, R = 90;*/
-  const N = THEMES.length, STEP = 360 / N, R = 118;
+  const N = THEMES.length, STEP = 360 / N, R = 126; /*increased the button radius to accommodate more themes*/
   const FADE = STEP * 1.7;   // angle at which a button has faded out completely
 
   const box = document.createElement('div');
@@ -152,7 +152,7 @@
       if (!moved && Math.abs(dy) < 8) return;
       if (!moved) { moved = true; try { dial.setPointerCapture(e.pointerId); } catch (x) {} }
       // cur = startCur - dy / 30;  // drag up = next theme
-      cur = startCur - dy / 47;                      // drag up = next theme
+      cur = startCur - dy / 50;  // drag up = next theme
       pos = cur;
       draw();
     });
