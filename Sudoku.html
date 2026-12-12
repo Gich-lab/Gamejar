@@ -975,7 +975,7 @@ function newGame(){
   //setWallpaper();
   //if (wallIdx < 0) setWallpaper();
   if (document.body.dataset.theme === 'wallpapers') {
-    if (wallIdx < 0) setWallpaper();
+    setWallpaper(); // select a new wallpaper for each new game
   } else {
     document.documentElement.style.setProperty('--wall', 'none');
     document.body.classList.remove('wall');
