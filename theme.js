@@ -12,6 +12,7 @@
     { id: 'peach',      name: 'Cream',       sw: 'linear-gradient(135deg,#fbceb1,#f3b48d)' },
     { id: 'brown',      name: 'Brown',       sw: 'linear-gradient(135deg,#654321,#432c15)' },
     { id: 'eggplant',   name: 'Eggplant',    sw: 'linear-gradient(135deg,#614051,#432a37)' },
+    { id: 'mint',       name: 'Mint',        sw: 'linear-gradient(135deg,#c9ffe5,#9ff0cc)' },
     { id: 'sunflower',  name: 'Sunflower',   sw: 'linear-gradient(135deg,#f5c71a,#e0a800)' },
     { id: 'fuchsia',    name: 'Cerise',      sw: 'linear-gradient(135deg,#f400a1,#c80084)' },
     { id: 'lavender',   name: 'Lavender',    sw: 'linear-gradient(135deg,#b19cd9,#9479c9)' },
@@ -197,7 +198,13 @@
     }
   }
 
-  function choose(id) { apply(id); mark(); show(false); }
+  //function choose(id) { apply(id); mark(); show(false); }
+  function choose(id) {
+    apply(id);
+    try { localStorage.setItem('sudoku-theme-v2', id); } catch (e) {}
+    mark();
+    show(false);
+  }
 
   btn.addEventListener('click', () => show(true));
   box.addEventListener('click', e => {
