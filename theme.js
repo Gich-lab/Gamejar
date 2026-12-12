@@ -19,21 +19,21 @@
   ];
 
   let current;
-  
+
   try {
-   current = localStorage.getItem('sudoku-theme') || 'wallpapers';
+    current = localStorage.getItem('sudoku-theme-v2') || 'pink';
   } catch (e) {
-   current = 'wallpapers';
+    current = 'pink';
   }
-  
+
   function apply(id) {
-   current = id;
-   document.body.dataset.theme = id;  
-   try {
-    localStorage.setItem('sudoku-theme', id);
-   } catch (e) {}
-   if (typeof updateTimerTint === 'function')
-    updateTimerTint();
+    current = id;
+    document.body.dataset.theme = id;
+    // load a photo if Wallpapers is selected and none is showing
+    if (id === 'wallpapers' && !document.body.classList.contains('wall'))
+      setWallpaper(wallIdx);
+    if (typeof updateTimerTint === 'function')
+      updateTimerTint();
   }
   apply(current);
 
