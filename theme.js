@@ -56,6 +56,7 @@
 
   /* does this device support the 3D dial? TVs and old browsers keep the plain list */
   const TV = /webOS|Tizen|SmartTV|NetCast|HbbTV|Android.*TV|BRAVIA|AFT/i.test(navigator.userAgent);
+  if (TV) document.documentElement.classList.add('tv');
   let can3d = false;
   try {
     can3d = !TV && window.CSS && CSS.supports &&
