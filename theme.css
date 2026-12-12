@@ -201,6 +201,20 @@ body[data-theme=lavender]{
   --wallbg:linear-gradient(160deg,#e9e1f8,#b19cd9 55%,#9479c9);
 }
 
+/* ---------- Mint (#c9ffe5) ---------- */
+body[data-theme=mint]{
+  --bg:#c9ffe5;--ink:#0d3324;--mute:#3f6b58;--panel:#f3fff9;--line:rgba(13,51,36,.14);
+  --on:#0d3324;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(13,51,36,.14);--edge:transparent;
+  --accent:#0b7a55;--onacc:#fff;--ringhi:#a7f3d0;
+  --b-glass:rgba(255,255,255,.65);--b-line:rgba(13,51,36,.14);--b-box:rgba(13,51,36,.6);--b-ink:#0d3324;
+  --b-user:#0b6b4a;--b-sel:rgba(11,122,85,.3);--b-peer:rgba(11,122,85,.08);--b-same:rgba(11,122,85,.18);
+  --b-bad:#c62828;--b-badbg:rgba(198,40,40,.15);
+  --wallbg:linear-gradient(160deg,#effff7,#c9ffe5 55%,#a6efcd);
+}
+@media (orientation:landscape){
+  body[data-theme=mint].wall :is(h1,.stats,.help,#footerText){color:var(--ink);text-shadow:none}
+}
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
