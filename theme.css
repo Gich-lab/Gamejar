@@ -666,3 +666,10 @@ body .rules-card{
 #themes .dial{height:150px}
 #themes .dial-wheel{top:53px}
 #themes .dial-item{box-shadow:0 2px 4px rgba(0,0,0,.18)} /* lighter shadow */
+
+/* TVs only: rounded focus ring instead of the square box */
+html.tv button{-webkit-tap-highlight-color:transparent}
+html.tv button:focus{
+  outline:none;
+  box-shadow:0 0 0 3px var(--accent)!important;
+}
