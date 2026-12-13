@@ -1275,6 +1275,7 @@ function toggleRules(open){
   $('#rulesBtn').setAttribute('aria-expanded',show);
 }
 $('#rulesBtn').onclick=()=>toggleRules();
+$('#rulesClose').onclick=()=>toggleRules(false);
 $('#rules').addEventListener('click',e=>{if(e.target.id==='rules')toggleRules(false)});
 
 /* ---- score history (kept on this device) + Google Sheet ---- */
