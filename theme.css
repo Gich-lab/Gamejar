@@ -674,15 +674,17 @@ html.tv button:focus{
   box-shadow:0 0 0 3px var(--accent)!important;
 }
 
-/* Help popup: small Close button at the top; only the list scrolls */
-#rules .rules-card{display:flex;flex-direction:column;overflow:hidden;padding-top:0}
-#rules .rules-card h2{margin-top:10px}
+/* Help popup: Close beside the title, touching the top edge */
+#rules .rules-card{position:relative;display:flex;flex-direction:column;overflow:hidden;padding-top:0}
+#rules .rules-card h2{margin:14px 0 10px}
 #rules .rules-card ul{
   min-height:0;overflow-y:auto;overscroll-behavior:contain;
   padding-right:6px;
 }
 body #rulesClose{
-  flex:none;align-self:center;height:32px;margin:0;padding:0 16px 2px;
+  position:absolute;top:0;left:148px;  /* raise 148 to move it right */
+  height:32px;margin:0;padding:0 16px 2px;
   font-size:.85rem;font-weight:600;line-height:1;
   border-radius:999px !important;
+  transform:none !important;  /* stays flush when hovered or pressed */
 }
