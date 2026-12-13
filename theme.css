@@ -674,15 +674,15 @@ html.tv button:focus{
   box-shadow:0 0 0 3px var(--accent)!important;
 }
 
-/* Help popup: title + Close stay at the top while the text scrolls */
-.rules-top{
-  position:sticky;top:-18px;z-index:1;
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin:-18px -20px 10px;padding:18px 20px 10px;
-  background:inherit;
+/* Help popup: small Close button at the top; only the list scrolls */
+#rules .rules-card{display:flex;flex-direction:column;overflow:hidden;padding-top:0}
+#rules .rules-card h2{margin-top:10px}
+#rules .rules-card ul{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding-right:6px;
 }
-.rules-top h2{margin:0}
 body #rulesClose{
-  flex:none;height:44px;padding:0 20px 3px;font-weight:600;
-  border-radius:999px !important;  /* same capsule as your other buttons */
+  flex:none;align-self:center;height:32px;margin:0;padding:0 16px 2px;
+  font-size:.85rem;font-weight:600;line-height:1;
+  border-radius:999px !important;
 }
