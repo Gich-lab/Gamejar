@@ -682,7 +682,7 @@ html.tv button:focus{
   padding-right:6px;
 }
 body #rulesClose{
-  position:absolute;top:0;left:148px;  /* raise 148 to move it right */
+  position:absolute;top:6px;left:0;right:0;margin-left:auto !important;margin-right:auto !important;width:max-content;
   height:32px;margin:0;padding:0 16px 2px;
   font-size:.85rem;font-weight:600;line-height:1;
   border-radius:999px !important;
