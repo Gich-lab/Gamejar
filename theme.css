@@ -338,7 +338,7 @@ body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
 
 /* tool icon */
 body:not([data-theme=wallpapers]) .tools button{gap:6px}
-body:not([data-theme=wallpapers]) #undo::before{content:"↶"}
+body:not([data-theme=wallpapers]) #undo::before{content:"↺"}
 
 /* number pad */
 body:not([data-theme=wallpapers]) .pad button{transition:background-color .5s,color .5s,box-shadow .5s}
