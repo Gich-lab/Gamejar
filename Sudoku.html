@@ -1075,6 +1075,7 @@ function check(){
 function updateProgress(){
   const b=$('#scoresBtn');
   const entered=cur.some((v,i)=>v!==giv[i]);   // has the player put anything on the board?
+  b.classList.toggle('wide',entered); // toggle the button wide when a player starts the game
   if(!entered){
     b.style.setProperty('--p','0%');
     b.textContent='Past scores';
