@@ -720,7 +720,7 @@ body #rulesClose{
   overflow:hidden;
   display:flex;
   flex-direction:column;
-  padding-bottom:6px;
+  padding-bottom:8px;
 }
 
 /* Only the scores list scrolls */
