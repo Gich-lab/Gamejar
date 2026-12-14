@@ -709,7 +709,7 @@ body #rulesClose{
   .pad{margin-top:12px}
 }
 
-/* Past Scores popup: centred and flexible */
+/* Past Scores popup: centred and compact */
 #scores{
   align-items:center;
   padding:16px;
@@ -717,5 +717,23 @@ body #rulesClose{
 
 #scores .rules-card{
   max-height:calc(100dvh - 150px);
-  overflow-y:auto;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding-bottom:6px;
 }
+
+/* Only the scores list scrolls */
+#scoreList{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+/* Buttons remain at the bottom */
+#scores .score-actions{
+  flex-shrink:0;
+  margin-top:6px;
+}
+
