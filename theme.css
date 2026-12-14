@@ -716,6 +716,6 @@ body #rulesClose{
 }
 
 #scores .rules-card{
-  max-height:calc(100dvh - 32px);
+  max-height:calc(100dvh - 150px);
   overflow-y:auto;
 }
