@@ -708,3 +708,14 @@ body #rulesClose{
 @media (orientation:portrait){
   .pad{margin-top:12px}
 }
+
+/* Past Scores popup: centred and flexible */
+#scores{
+  align-items:center;
+  padding:16px;
+}
+
+#scores .rules-card{
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+}
