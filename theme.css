@@ -721,6 +721,7 @@ body #rulesClose{
   display:flex;
   flex-direction:column;
   padding-bottom:8px;
+  text-align:center;
 }
 
 /* Only the scores list scrolls */
@@ -798,3 +799,4 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
 @media (prefers-reduced-motion:reduce){
   .help .tap.shine{animation:none}
 }
+
