@@ -800,3 +800,19 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   .help .tap.shine{animation:none}
 }
 
+/* Past scores popup: narrower card, smaller buttons (text sizes unchanged) */
+#scores .rules-card{
+  min-width:0; /* removes the 260px minimum */
+  padding-left:14px;
+  padding-right:14px;
+}
+#scores .score-actions{
+  width:0;  /* buttons no longer make the card wider... */
+  min-width:100%; /* ...they just fill whatever width the text sets */
+  gap:6px;
+}
+#scores .score-actions button{
+  height:36px;  /* was 44px */
+  padding:0 6px 2px;  /* was 0 20px 3px */
+  white-space:nowrap;
+}
