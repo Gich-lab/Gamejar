@@ -27,9 +27,25 @@
     current = 'pink';
   }
 
+  /*make the html element and browser bar use the same color*/
+  function paintEdges() {
+    if (document.body.dataset.theme === 'wallpapers') return;   // photo theme keeps its own look
+    const c = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+    if (!c) return;
+    document.documentElement.style.background = c;   // overscroll + safe areas
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) {
+      m = document.createElement('meta');
+      m.name = 'theme-color';
+      document.head.appendChild(m);
+    }
+    m.content = c;   // iPhone status bar / browser bar
+  }
+  
   function apply(id) {
     current = id;
     document.body.dataset.theme = id;
+    paintEdges();
     // load a photo if Wallpapers is selected and none is showing
     if (id === 'wallpapers' && !document.body.classList.contains('wall'))
       setWallpaper(wallIdx);
