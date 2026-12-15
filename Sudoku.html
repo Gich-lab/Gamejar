@@ -955,6 +955,15 @@ function generate(level){
   return[s,p];
 }
 
+/*glimmer for the 'Tap a cell' instruction*/
+function helpShine(){
+  const t=document.querySelector('.help .tap');
+  if(!t)return;
+  t.classList.remove('shine');
+  void t.offsetWidth;   // forces a restart
+  t.classList.add('shine');
+}
+  
 /* ---- game state ---- */
 let showCounts=false,sol,giv,cur,sel=-1,hist=[],secs=0,tm,miss=0,hints=0,over=false;
 let lastLvl;  // level of the game being played, used to undo a cancelled level change
@@ -996,6 +1005,7 @@ function newGame(){
   clearTimeout(winTimer);$('#win').hidden=true;
   clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000);
   render();
+  helpShine(); 
 }
   
 function top_(){
