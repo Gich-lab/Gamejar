@@ -741,7 +741,6 @@ body #rulesClose{
 /* ===== lighter shadows: lower buttons only (number pad, tools, Past scores) ===== */
 body:not([data-theme=wallpapers]) .pad button,
 body:not([data-theme=wallpapers]) .tools button,
-body:not([data-theme=wallpapers]) .tools #erase.btn-172,
 body:not([data-theme=wallpapers]) #scoresBtn{
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.6),
@@ -749,8 +748,7 @@ body:not([data-theme=wallpapers]) #scoresBtn{
     0 2px 4px rgba(0,0,0,.15),
     0 6px 14px rgba(0,0,0,.20);
 }
-/* keep Reset's flip-button look */
-body:not([data-theme=wallpapers]) #erase{box-shadow:none}
+
 
 /* ===== shine on "Tap a cell, then a number." (portrait only) =====
    plays each time JS adds .shine: left to right, 1s pause, right to left, stop */
