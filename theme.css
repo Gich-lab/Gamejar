@@ -269,7 +269,9 @@ body[data-theme=cyan]{
    ===================================================================== */
 
 /* the theme's own background replaces the wallpaper photo */
-body:not([data-theme=wallpapers])::before{background-image:var(--wallbg);background-color:var(--bg)}
+/*body:not([data-theme=wallpapers])::before{background-image:var(--wallbg);background-color:var(--bg)}*/
+body:not([data-theme=wallpapers])::before{background-image:none;background-color:var(--bg)}
+body:not([data-theme=wallpapers]){background-color:var(--bg)}
 
 /* frosted-glass board */
 body:not([data-theme=wallpapers]) #board{
