@@ -848,3 +848,14 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   font-size:.9rem; /* slightly smaller button text */
   white-space:nowrap;
 }
+
+/* theme popup: let the plain list scroll when it is taller than the screen (TVs, old browsers) */
+#themes .rules-card{
+  max-height:calc(100dvh - 180px);   /* 150px top padding + 16px bottom + a little room */
+  overflow-y:auto;
+}
+#themes .lvl-list{overflow-y:auto}
+
+@media (orientation:landscape) and (max-height:750px){
+  #themes .rules-card{max-height:calc(100dvh - 24px)}   /* popup is centred here, so less to subtract */
+}
