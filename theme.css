@@ -783,15 +783,13 @@ body:not([data-theme=wallpapers]) #erase{box-shadow:none}
       -webkit-text-fill-color:transparent;
     }
   }
-
-  .help .tap.shine{animation:helpShine 10s 1s 1 both}
+   .help .tap.shine{animation:helpShine 6.5s 1s infinite}
 }
 
 @keyframes helpShine{
-  0%   {background-position:100% center;animation-timing-function:ease-in-out}
-  45%  {background-position:0% center}
-  55%  {background-position:0% center;animation-timing-function:ease-in-out}
-  100% {background-position:100% center}
+  0%     {background-position:0% center;animation-timing-function:ease-in-out}
+  69.2%  {background-position:100% center}   /* 4.5s sweep, same as the original */
+  100%   {background-position:100% center}   /* 2s pause, then it repeats */
 }
 
 body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help .tap.shine{
