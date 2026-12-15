@@ -787,9 +787,9 @@ body:not([data-theme=wallpapers]) #erase{box-shadow:none}
 }
 
 @keyframes helpShine{
-  0%     {background-position:0% center;animation-timing-function:ease-in-out}
-  69.2%  {background-position:100% center}   /* 4.5s sweep, same as the original */
-  100%   {background-position:100% center}   /* 2s pause, then it repeats */
+  0%     {background-position:100% center;animation-timing-function:ease-in-out}   /* band starts at the left */
+  69.2%  {background-position:0% center}     /* 4.5s sweep, left to right */
+  100%   {background-position:0% center}     /* 2s pause, then it repeats */
 }
 
 body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help .tap.shine{
