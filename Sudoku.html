@@ -182,7 +182,7 @@ button:disabled{opacity:.3;cursor:default}
 .controls [aria-pressed=true]{background-color:var(--on);color:var(--onfg);border-color:var(--on)}
 
 @media(max-width:400px){.tools{grid-template-columns:repeat(2,1fr)}}
-.help{margin-top:14px;color:var(--mute);font-size:.82rem;line-height:1.5}
+.help{margin-top:14px;color:var(--mute);font-size:.82rem;line-height:1.2} /*line-height:1.5*/
 
 /* Info/Close button stays above the blurred overlay */
 /* #rulesBtn{position:relative;z-index:21} */
@@ -220,7 +220,7 @@ button:disabled{opacity:.3;cursor:default}
 .score-row small{display:block;color:var(--mute);margin-top:2px}
 .score-actions{display:flex;gap:8px;margin-top:14px}
 .score-actions button{flex:1;height:44px;font-weight:600}
-.scores-open{width:100%;height:44px;margin-top:12px;font-weight:600}
+.scores-open{width:100%;height:44px;margin-top:4px;font-weight:600} /*margin-top:12px;*/
 
 @media(max-width:400px){h1{font-size:1.6rem}}
 
@@ -659,7 +659,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
     </p>
     <style>
       main .help {
-        margin: 14px 0 0;
+        margin: 4px 0 0; /*14px*/
       }
       main footer {
         width: 100%;
