@@ -85,7 +85,8 @@
 
   /* theme popup: the list is always built; the dial markup only when 3D is supported */
   /*const N = THEMES.length, STEP = 360 / N, R = 90;*/
-  const N = THEMES.length, STEP = 360 / N, R = 126; /*increased the button radius to accommodate more themes*/
+  /*const N = THEMES.length, STEP = 360 / N, R = 126; /*increased the button radius to accommodate more themes*/
+  const N = THEMES.length, STEP = 360 / N, R = 150;
   const FADE = STEP * 1.7;   // angle at which a button has faded out completely
 
   const box = document.createElement('div');
