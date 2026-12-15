@@ -171,7 +171,8 @@ button:disabled{opacity:.3;cursor:default}
 }
   
 /*-----------------------------------------------------------------------------------------------------------------------*/
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
+/*.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}*/
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
 .pad button{padding:8px 0;font-size:1.3rem;font-weight:600;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .pad small{font-size:.85rem;font-weight:500;color:var(--mute)}
@@ -220,7 +221,7 @@ button:disabled{opacity:.3;cursor:default}
 .score-row small{display:block;color:var(--mute);margin-top:2px}
 .score-actions{display:flex;gap:8px;margin-top:14px}
 .score-actions button{flex:1;height:44px;font-weight:600}
-.scores-open{width:100%;height:44px;margin-top:4px;font-weight:600} /*margin-top:12px;*/
+.scores-open{width:100%;height:44px;margin-top:12px;font-weight:600} 
 
 @media(max-width:400px){h1{font-size:1.6rem}}
 
@@ -610,7 +611,12 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   border-right:5px solid transparent;
   border-top:6px solid currentColor;
 }
-  
+
+/*sets the gap between the hint text and the numbers and overrides the 12px set in theme.css*/
+@media (orientation:portrait){
+  main .pad{margin-top:8px}
+}
+
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -634,6 +640,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   <div class="sudoku-frame">
     <div id="board" role="grid" aria-label="Sudoku board"></div>    
   </div>
+  <p class="help">Tap a cell, then a number. On a keyboard: 1–9 to fill, arrow keys to move, Backspace to clear a cell, U to undo, H for a hint.</p>
+  <div class="pad" id="pad"></div>
   <div class="tools">
     <button id="undo">Undo</button>
     <button id="erase">Reset</button>
@@ -649,7 +657,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
     }
   </style>
   <div class="pad" id="pad"></div>
-  <p class="help">Tap a cell, then a number. On a keyboard: 1–9 to fill, arrow keys to move, Backspace to clear a cell, U to undo, H for a hint.</p>
+  
   <button id="scoresBtn" class="scores-open" aria-haspopup="dialog">Past scores</button>
   <footer>
     <p id="footerText" class="footer">
@@ -659,7 +667,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
     </p>
     <style>
       main .help {
-        margin: 4px 0 0; /*14px*/
+        margin: 8px 0 0;/*margin: 4px 0 0; /*14px*/
       }
       main footer {
         width: 100%;
