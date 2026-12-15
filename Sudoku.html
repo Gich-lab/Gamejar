@@ -963,7 +963,12 @@ function helpShine(){
   void t.offsetWidth;   // forces a restart
   t.classList.add('shine');
 }
-  
+
+function stopShine(){
+  const t=document.querySelector('.help .tap');
+  if(t)t.classList.remove('shine');
+}
+
 /* ---- game state ---- */
 let showCounts=false,sol,giv,cur,sel=-1,hist=[],secs=0,tm,miss=0,hints=0,over=false;
 let lastLvl;  // level of the game being played, used to undo a cancelled level change
@@ -1015,6 +1020,7 @@ function top_(){
 }
 
 function place(n){
+  stopShine();
   if(over||sel<0||giv[sel])return;
   if(cur[sel]===n)return;
   snap();cur[sel]=n;
