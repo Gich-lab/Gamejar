@@ -737,3 +737,12 @@ body #rulesClose{
   margin-top:6px;
 }
 
+/* lighter button shadows, all themes */
+body:not([data-theme=wallpapers]) button,
+body:not([data-theme=wallpapers]) .controls select{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -3px 8px rgba(0,0,0,.12),
+    0 2px 4px rgba(0,0,0,.12),
+    0 4px 10px rgba(0,0,0,.12);
+}
