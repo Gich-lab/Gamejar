@@ -741,6 +741,7 @@ body #rulesClose{
 /* ===== lighter shadows: lower buttons only (number pad, tools, Past scores) ===== */
 body:not([data-theme=wallpapers]) .pad button,
 body:not([data-theme=wallpapers]) .tools button,
+body:not([data-theme=wallpapers]) .tools #erase.btn-172,
 body:not([data-theme=wallpapers]) #scoresBtn{
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.6),
@@ -803,8 +804,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
 /* Past scores popup: narrower card, smaller buttons (text sizes unchanged) */
 #scores .rules-card{
   min-width:0; /* removes the 260px minimum */
-  padding-left:14px;
-  padding-right:14px;
+  padding-left:8px;    /* was 14px */
+  padding-right:8px;   /* was 14px */
 }
 #scores .score-actions{
   width:0;  /* buttons no longer make the card wider... */
