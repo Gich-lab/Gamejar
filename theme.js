@@ -17,7 +17,7 @@
     { id: 'fuchsia',    name: 'Cerise',      sw: 'linear-gradient(135deg,#f400a1,#c80084)' },
     { id: 'lavender',   name: 'Lavender',    sw: 'linear-gradient(135deg,#b19cd9,#9479c9)' },
     { id: 'silver',     name: 'Silver',      sw: 'linear-gradient(135deg,#838996,#656b78)' },
-    { id: 'violet',     name: 'Violet',      sw: 'linear-gradient(135deg,#b84dff,#9f00ff)' },
+    { id: 'copper',     name: 'Copper',      sw: 'linear-gradient(135deg,#d08a4e,#b87333)' },
     { id: 'oldlace',    name: 'Old Lace',    sw: 'linear-gradient(135deg,#fffaf0,#fdf5e6)' }
   ];
 
