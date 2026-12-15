@@ -801,19 +801,24 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   .help .tap.shine{animation:none}
 }
 
-/* Past scores popup: narrower card, smaller buttons (text sizes unchanged) */
+/* Past scores popup: wider card, smaller equal buttons */
 #scores .rules-card{
-  min-width:0; /* removes the 260px minimum */
-  padding-left:8px;    /* was 14px */
-  padding-right:8px;   /* was 14px */
+  min-width:0;
+  width:min(300px,calc(100vw - 48px));   /* wider, but never wider than the screen */
+  padding-left:20px;
+  padding-right:20px;
+  padding-bottom:14px;  /* space below the buttons */
 }
 #scores .score-actions{
-  width:0;  /* buttons no longer make the card wider... */
-  min-width:100%; /* ...they just fill whatever width the text sets */
-  gap:6px;
+  width:100%;
+  min-width:0;
+  gap:10px;
+  margin-top:12px;  /* space above the buttons */
+  flex-shrink:0;
 }
 #scores .score-actions button{
-  height:36px;  /* was 44px */
-  padding:0 6px 2px;  /* was 0 20px 3px */
+  height:34px; /* was 36px */
+  padding:0 10px 2px;
+  font-size:.9rem; /* slightly smaller button text */
   white-space:nowrap;
 }
