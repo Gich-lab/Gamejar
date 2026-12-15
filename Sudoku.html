@@ -1586,5 +1586,9 @@ addEventListener('load',sizeBoard);
 sizeBoard(); 
 </script>
 <script src="theme.js"></script>
+<script>
+  if(!started())helpShine(); /* start the glimmer once theme.js has built the page, unless the player has already begun */
+  addEventListener('load',()=>{if(!started())helpShine()});
+</script>
 </body>
 </html>
