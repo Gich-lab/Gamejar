@@ -18,7 +18,7 @@
     { id: 'lavender',   name: 'Lavender',    sw: 'linear-gradient(135deg,#b19cd9,#9479c9)' },
     { id: 'silver',     name: 'Silver',      sw: 'linear-gradient(135deg,#838996,#656b78)' },
     { id: 'copper',     name: 'Copper',      sw: 'linear-gradient(135deg,#d08a4e,#b87333)' },
-    { id: 'oldlace',    name: 'Old Lace',    sw: 'linear-gradient(135deg,#fffaf0,#fdf5e6)' }
+    { id: 'rosybrown',  name: 'Rosy Brown',  sw: 'linear-gradient(135deg,#bc8f8f,#9f7070)' }
   ];
 
   let current;
