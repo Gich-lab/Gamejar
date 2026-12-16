@@ -226,16 +226,17 @@ body[data-theme=copper]{
   --wallbg:linear-gradient(160deg,#d89a63,#b87333 55%,#94591f);
 }
 
-/* ---------- Old Lace (#fdf5e6) ---------- */
-body[data-theme=oldlace]{
-  --bg:#fdf5e6;--ink:#3a2c18;--mute:#7a6648;--panel:#fffcf5;--line:rgba(58,44,24,.16);
-  --on:#3a2c18;--onfg:#fff;--btn:rgba(255,255,255,.92);--bline:rgba(58,44,24,.18);--edge:transparent;
-  --accent:#9a6b1f;--onacc:#fff;--ringhi:#f3e2bd;
-  --b-glass:rgba(255,255,255,.7);--b-line:rgba(58,44,24,.18);--b-box:rgba(58,44,24,.6);--b-ink:#3a2c18;
-  --b-user:#8a5a10;--b-sel:rgba(154,107,31,.3);--b-peer:rgba(154,107,31,.08);--b-same:rgba(154,107,31,.18);
-  --b-bad:#c62828;--b-badbg:rgba(198,40,40,.15);
-  --wallbg:linear-gradient(160deg,#fffaf0,#fdf5e6 55%,#f1e3c6);
+/* ---------- Rosy Brown (#bc8f8f) ---------- */
+body[data-theme=rosybrown]{
+  --bg:#bc8f8f;--ink:#2b1414;--mute:#4a2626;--panel:#f8eded;--line:rgba(43,20,20,.18);
+  --on:#2b1414;--onfg:#fff;--btn:rgba(255,255,255,.88);--bline:rgba(43,20,20,.2);--edge:transparent;
+  --accent:#7d3f3f;--onacc:#fff;--ringhi:#f2d6d6;
+  --b-glass:rgba(255,255,255,.6);--b-line:rgba(43,20,20,.2);--b-box:rgba(43,20,20,.65);--b-ink:#2b1414;
+  --b-user:#7a2e2e;--b-sel:rgba(125,63,63,.32);--b-peer:rgba(125,63,63,.1);--b-same:rgba(125,63,63,.2);
+  --b-bad:#b3261e;--b-badbg:rgba(179,38,30,.15);
+  --wallbg:linear-gradient(160deg,#d5b4b4,#bc8f8f 55%,#9f7070);
 }
+
 @media (orientation:landscape){
   body[data-theme=light].wall h1,
   body[data-theme=light].wall .stats,
@@ -265,10 +266,10 @@ body[data-theme=oldlace]{
   body[data-theme=fuchsia].wall .stats,
   body[data-theme=fuchsia].wall .help,
   body[data-theme=fuchsia].wall main footer #footerText,
-  body[data-theme=oldlace].wall h1,
-  body[data-theme=oldlace].wall .stats,
-  body[data-theme=oldlace].wall .help,
-  body[data-theme=oldlace].wall main footer #footerText,
+  body[data-theme=rosybrown].wall h1,
+  body[data-theme=rosybrown].wall .stats,
+  body[data-theme=rosybrown].wall .help,
+  body[data-theme=rosybrown].wall main footer #footerText,
   body[data-theme=lavender].wall h1,
   body[data-theme=lavender].wall .stats,
   body[data-theme=lavender].wall .help,
