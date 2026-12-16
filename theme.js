@@ -1,7 +1,7 @@
 /* theme.js: theme picker (list + 3D dial), keyboard-only hint, clearer label. Load after the page's main script. */
 (function () {
   const THEMES = [
-    { id: 'wallpapers', name: 'Wallpapers',  sw: 'conic-gradient(#166534 0 25%,#84cc16 0 50%,#92400e 0 75%,#fde68a 0 100%)' },
+    { id: 'wallpapers', name: 'Nature',      sw: 'radial-gradient(circle at 80% 20%,#facc15 0 10%,transparent 13%),radial-gradient(circle at 43% 27%,#4ade80 0 9%,transparent 14%),radial-gradient(circle at 50% 30%,#22c55e 0 20%,transparent 23%),radial-gradient(circle at 33% 46%,#16a34a 0 18%,transparent 21%),radial-gradient(circle at 67% 46%,#15803d 0 18%,transparent 21%),radial-gradient(circle at 50% 49%,#16a34a 0 19%,transparent 22%),linear-gradient(#78350f,#78350f) 50% 85%/13% 36% no-repeat,radial-gradient(ellipse 80% 30% at 50% 100%,#65a30d 95%,transparent 100%),linear-gradient(#7dd3fc,#e0f2fe)' },
     { id: 'ocean',      name: 'Ocean',       sw: 'linear-gradient(135deg,#0b4259,#126180)' },
     { id: 'night',      name: 'Night',       sw: 'linear-gradient(135deg,#050816,#7c6df2)' },
     { id: 'light',      name: 'Light',       sw: 'linear-gradient(135deg,#ffffff,#a5e8ee)' },
