@@ -30,12 +30,23 @@
   }
 
   /*make the html element and browser bar use the same color*/
+  const startMeta = document.querySelector('meta[name="theme-color"]');
+  const startColor = startMeta ? startMeta.content : null;   // your page's original bar color
+
   function paintEdges() {
-    if (document.body.dataset.theme === 'wallpapers') return;   // photo theme keeps its own look
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (document.body.dataset.theme === 'wallpapers') {   // undo the color theme's paint
+      document.documentElement.style.background = '';
+      if (m) {
+        if (startColor === null) m.remove();
+        else m.content = startColor;
+      }
+      return;
+    }
+
     const c = getComputedStyle(document.body).getPropertyValue('--bg').trim();
     if (!c) return;
     document.documentElement.style.background = c;   // overscroll + safe areas
-    let m = document.querySelector('meta[name="theme-color"]');
     if (!m) {
       m = document.createElement('meta');
       m.name = 'theme-color';
