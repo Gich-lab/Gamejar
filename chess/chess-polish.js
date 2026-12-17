@@ -339,7 +339,7 @@
         ghosts.splice(i, 1);
       }
     }
-
+    /*
     // Bright green glow at the top of the selected chess piece
     if (!scene.userData.pieceGlow) {
       const glowMaterial = new THREE.MeshBasicMaterial({
@@ -383,7 +383,86 @@
       }
     } else {
       pieceGlow.visible = false;
+    }*/
+
+    // Soft green halo above the selected chess piece
+    if (!scene.userData.pieceGlow) {
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+
+      const ctx = canvas.getContext('2d');
+
+      const gradient = ctx.createRadialGradient(
+        64, 64, 2,
+        64, 64, 64
+      );
+
+      gradient.addColorStop(0, 'rgba(0,255,100,0.95)');
+      gradient.addColorStop(0.2, 'rgba(0,255,100,0.65)');
+      gradient.addColorStop(0.5, 'rgba(0,255,100,0.2)');
+      gradient.addColorStop(1, 'rgba(0,255,100,0)');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 128, 128);
+
+      const texture = new THREE.CanvasTexture(canvas);
+
+      const glowMaterial = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const glow = new THREE.Sprite(glowMaterial);
+
+      glow.scale.set(0.65, 0.65, 1);
+      glow.visible = false;
+      glow.renderOrder = 10;
+
+      scene.add(glow);
+      scene.userData.pieceGlow = glow;
     }
+
+    const pieceGlow = scene.userData.pieceGlow;
+
+    if (selected) {
+
+      const piece = pieces.children.find(
+        p => p.userData.square === selected
+      );
+
+      if (piece) {
+
+        // Update world coordinates, including animated movement
+        piece.updateWorldMatrix(true, true);
+
+        const box = new THREE.Box3().setFromObject(piece);
+        const top = new THREE.Vector3();
+
+        box.getCenter(top);
+
+        // Position the halo just above the piece
+        top.y = box.max.y + 0.06;
+
+        pieceGlow.position.copy(top);
+
+        pieceGlow.material.opacity = reduced
+          ? 0.9
+          : 0.7 + 0.3 * Math.sin(t * 3);
+
+        pieceGlow.visible = true;
+
+      } else {
+        pieceGlow.visible = false;
+      }
+
+    } else {
+      pieceGlow.visible = false;
+    }    
     
     // Highlight selected piece
     if (selected) {
