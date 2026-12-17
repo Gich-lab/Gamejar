@@ -370,6 +370,128 @@
   body .top > button, body .side > button { width: 100%; height: 44px; margin: 0; padding: 0 8px 3px; font-size: 1rem; font-weight: 600; border-radius: 999px; white-space: nowrap }
   #stage { container-type: inline-size }
   #flat button { font-size: 9.5cqw }
+
+  /* Expanded desktop chess layout */
+  @media (min-width: 1000px) and (orientation: landscape) {
+  
+      body {
+          width: 100%;
+          min-height: 100dvh;
+          padding: 0;
+          align-items: stretch;
+      }
+  
+      body main#game {
+          --bd: min(75dvh, 64vw, calc(100dvh - 220px));
+  
+          display: grid !important;
+  
+          grid-template-columns:
+              minmax(190px, 1fr)
+              var(--bd)
+              minmax(190px, 1fr) !important;
+  
+          grid-template-rows:
+              auto auto var(--bd) auto auto auto !important;
+  
+          column-gap: 24px !important;
+          row-gap: 4px !important;
+  
+          width: 100% !important;
+          max-width: none !important;
+          height: 100dvh !important;
+  
+          margin: 0 !important;
+          padding: 12px 24px !important;
+          box-sizing: border-box;
+      }
+  
+      /* Heading */
+      body main#game > h1 {
+          grid-area: 1 / 1 / 2 / 4 !important;
+          display: block !important;
+          position: static !important;
+          visibility: visible !important;
+          width: auto !important;
+          height: auto !important;
+          margin: 0 !important;
+      }
+  
+      /* Turn information */
+      body main#game > .stats {
+          grid-area: 2 / 2 !important;
+          margin: 0 !important;
+          text-align: center;
+      }
+  
+      /* Chessboard */
+      body main#game > #stage {
+          grid-area: 3 / 2 !important;
+          width: var(--bd) !important;
+          height: var(--bd) !important;
+          aspect-ratio: 1 / 1;
+          margin: auto;
+      }
+  
+      body main#game > #stage canvas {
+          display: block;
+          width: 100% !important;
+          height: 100% !important;
+      }
+  
+      /* Left controls */
+      body main#game > .top {
+          grid-area: 3 / 1 !important;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 14px;
+      }
+  
+      /* Right controls */
+      body main#game > .side {
+          grid-area: 3 / 3 !important;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 14px;
+          margin: 0;
+      }
+  
+      /* Larger desktop controls */
+      body main#game .top > button,
+      body main#game .side > button {
+          width: min(100%, 280px) !important;
+          height: 54px !important;
+          flex: none;
+          font-size: 1.05rem;
+      }
+  
+      /* Instructions */
+      body main#game > #tip {
+          grid-area: 4 / 1 / 5 / 4 !important;
+          margin: 0 auto !important;
+          min-height: 0;
+      }
+  
+      body main#game > #dragTip {
+          grid-area: 5 / 1 / 6 / 4 !important;
+          margin: 0 auto !important;
+      }
+  
+      /* Footer */
+      body main#game > footer {
+          grid-area: 6 / 1 / 7 / 4 !important;
+      }
+  
+      body main#game > footer #footerText {
+          margin-top: 4px;
+      }
+  }    
+
+  /*
   @media (orientation: landscape) {
     body { padding: 10px; align-items: center }
     body main#game { --bd: max(220px, min(100vh - 240px, 100vw - 430px)); --bd: max(220px, min(100dvh - 240px, 100vw - 430px));
@@ -386,7 +508,8 @@
     body main#game > .side { grid-area: 3 / 3 !important; margin: 0 }
     body main#game > .top, body main#game > .side { display: flex; flex-direction: column; justify-content: center }
     body main#game .top > button, body main#game .side > button { height: 48px !important; flex: none }
-  }
+  }*/
+  
   /* room for two lines, so the drag text below never jumps */
   #tip, body main#game > #tip { line-height: 1.4; min-height: 3.4em }
   #tip.picked { font-weight: 700 }
@@ -1317,7 +1440,7 @@ document.querySelectorAll(
 
 // Resize and rendering
 function resize() {
-  renderer.setSize(
+  /*renderer.setSize(
     $('stage').clientWidth,
     $('stage').clientWidth
   );
@@ -1325,7 +1448,21 @@ function resize() {
   camera.aspect = 1;
   camera.updateProjectionMatrix();
   aim();
-}
+}*/
+  const stage = $('stage');
+
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+
+  if (!width || !height) return;
+
+  renderer.setSize(width, height, false);
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  aim();
+}  
 
 new ResizeObserver(resize).observe($('stage'));
 
