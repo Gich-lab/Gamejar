@@ -303,20 +303,21 @@
       transform .15s ease;
   }
 
-  /* Instant colour change while pressed */
+  /* Highlight buttons only while pressed */
+  body .controls button.pressed,
+  body .tools button.pressed {
+    background-color: var(--on) !important;
+    background-image: none !important;
+    color: var(--onfg) !important;
+    border-color: var(--on) !important;
+    transform: scale(.96);
+    transition: none !important;
+  }
+  
   .controls button,
   .tools button {
     transition: none;
-  }
-  
-  /* Highlight only while pressing */
-  .controls button:active,
-  .tools button:active {
-    background: var(--on);
-    background-image: none;
-    color: var(--onfg);
-    border-color: var(--on);
-    transform: scale(.96);
+    -webkit-tap-highlight-color: transparent;
   }
   
   /* Shimmering instructions below the Chess board */
@@ -327,10 +328,11 @@
       110deg,
       var(--ink) 0%,
       var(--ink) 35%,
-      var(--accent, #22d3ee) 50%,
+      #ffffff 50%,
       var(--ink) 65%,
       var(--ink) 100%
     );
+
     background-size: 250% 100%;
     background-position: 100% center;
     -webkit-background-clip: text;
@@ -1258,6 +1260,35 @@ $('promoBtn').onclick = () => {
   openPopup('promos');
 };
  
+// Press-and-hold colour effect for desktop and mobile
+document.querySelectorAll(
+  '.controls button, .tools button'
+).forEach(button => {
+
+  const release = () => {
+    button.classList.remove('pressed');
+  };
+
+  button.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    button.classList.add('pressed');
+  });
+
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+  button.addEventListener('pointerleave', release);
+
+  // Keyboard support
+  button.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      button.classList.add('pressed');
+    }
+  });
+
+  button.addEventListener('keyup', release);
+  button.addEventListener('blur', release);
+});
   
 // Resize and rendering
 function resize() {
