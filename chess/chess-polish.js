@@ -1,3 +1,4 @@
+
 /*
  * Premium 3D Chess enhancements
  *
@@ -25,8 +26,7 @@
   let lastFen = game.fen();
   let legalSquares = [];
 
-  // Soft studio lighting, satin ceramic pieces,
-  // and a subtle metallic finish.
+  // Soft studio lighting.
   scene.add(new THREE.AmbientLight(0xffffff, 0.18));
 
   const fill = new THREE.DirectionalLight(0xd6f4ff, 0.34);
@@ -41,8 +41,7 @@
 
   white.needsUpdate = black.needsUpdate = true;
 
-  // Rounded, lightly beveled tile geometry
-  // shared by all 64 squares.
+  // Rounded, lightly beveled tile geometry.
   const s = new THREE.Shape();
   const r = 0.065;
   const h = 0.455;
@@ -107,7 +106,7 @@
     scene.add(rail);
   });
 
-  // Glowing marker around the selected piece's square.
+  // Selected-square marker.
   const marker = new THREE.Mesh(
     new THREE.TorusGeometry(0.35, 0.023, 8, 40),
     new THREE.MeshBasicMaterial({
@@ -124,22 +123,20 @@
 
   scene.add(marker);
 
-  // Legal destination indicators.
-  // White rings on dark squares and black rings on light squares.
-  const moveIndicators = new Map();
+  // --------------------------------------------------
+  // LEGAL MOVE INDICATORS
+  // Black on light squares, white on dark squares.
+  // --------------------------------------------------
 
+  const moveIndicators = new Map();
   const moveCycle = 3.2;
 
-  // Determine whether a tile is visually bright or dark.
-  // Three.js material colours are evaluated in linear RGB.
   function getTileLuminance(tile) {
     const material = Array.isArray(tile.material)
       ? tile.material[0]
       : tile.material;
 
-    if (!material || !material.color) {
-      return 0;
-    }
+    if (!material || !material.color) return 0;
 
     const color = material.color;
 
@@ -150,8 +147,6 @@
     );
   }
 
-  // Light squares get black rings.
-  // Dark squares get white rings.
   function getMoveRingColor(tile) {
     return getTileLuminance(tile) < 0.5
       ? 0xffffff
@@ -170,9 +165,12 @@
 
     indicator.position.set(
       center.x,
-      box.max.y + 0.025,
+      box.max.y + 0.09,
       center.z
     );
+
+    indicator.renderOrder = 100;
+    indicator.frustumCulled = false;
 
     const rings = [];
 
@@ -181,6 +179,7 @@
         color: getMoveRingColor(tile),
         transparent: true,
         opacity: 0,
+        depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
         toneMapped: false
@@ -192,7 +191,8 @@
       );
 
       ring.rotation.x = -Math.PI / 2;
-      ring.renderOrder = 10;
+      ring.renderOrder = 100;
+      ring.frustumCulled = false;
       ring.userData.phaseOffset = i * 0.5;
 
       indicator.add(ring);
@@ -222,8 +222,6 @@
 
       indicator.visible = true;
 
-      // Re-read the current tile colour every frame.
-      // This also handles changes made by theme.js.
       const ringColor = getMoveRingColor(tile);
 
       indicator.userData.rings.forEach(ring => {
@@ -239,17 +237,14 @@
           (t / moveCycle) + ring.userData.phaseOffset
         ) % 1;
 
-        // Expand from the centre towards the cell edges.
         const expansion = 0.10 + phase * 0.90;
 
         ring.scale.setScalar(expansion);
 
-        // Fade gradually as the ring expands.
         ring.material.opacity = 0.72 * (1 - phase);
       });
     });
 
-    // Hide indicators for squares that are no longer legal.
     moveIndicators.forEach((indicator, square) => {
       if (!activeSquares.has(square)) {
         indicator.visible = false;
@@ -269,7 +264,10 @@
 
   pieces.children.forEach(identify);
 
-  // Smooth movement and capture animations.
+  // --------------------------------------------------
+  // PIECE MOVEMENT AND CAPTURE ANIMATIONS
+  // --------------------------------------------------
+
   function animateChange(oldPieces, nextPieces) {
     const used = new Set();
     const retained = new Set();
@@ -377,7 +375,7 @@
       });
   }
 
-  // Preserve the existing draw() logic.
+  // Preserve existing draw() logic.
   const originalDraw = draw;
 
   draw = function () {
@@ -407,7 +405,10 @@
     }
   };
 
-  // Theme-responsive frame.
+  // --------------------------------------------------
+  // THEME-RESPONSIVE FRAME
+  // --------------------------------------------------
+
   const originalApplyTheme = applyTheme;
 
   applyTheme = function () {
@@ -426,9 +427,10 @@
     }
   };
 
-  // Soft green glow across the entire selected piece.
-  // Uses a translucent duplicate so the original material
-  // and appearance remain unchanged.
+  // --------------------------------------------------
+  // SELECTED PIECE GLOW
+  // --------------------------------------------------
+
   const pieceGlow = new THREE.Group();
 
   pieceGlow.visible = false;
@@ -474,8 +476,6 @@
     material.opacity = 0.28;
     material.depthWrite = false;
 
-    // Helps prevent surface flickering between
-    // the original piece and its glowing duplicate.
     material.polygonOffset = true;
     material.polygonOffsetFactor = -1;
     material.polygonOffsetUnits = -1;
@@ -488,9 +488,6 @@
 
     glowPiece = piece.clone(true);
 
-    // The outer group follows the source's world transform.
-    // Reset the duplicate's root transform to avoid applying
-    // the original position twice.
     glowPiece.position.set(0, 0, 0);
     glowPiece.rotation.set(0, 0, 0);
     glowPiece.scale.set(1, 1, 1);
@@ -529,22 +526,18 @@
       return;
     }
 
-    // Rebuild the duplicate if the selected piece has changed.
     if (glowSource !== piece || !glowPiece) {
       createGlowPiece(piece);
     }
 
-    // Update world coordinates, including animated movement.
     piece.updateWorldMatrix(true, true);
 
-    // Follow the complete world transform of the original piece.
     piece.matrixWorld.decompose(
       pieceGlow.position,
       pieceGlow.quaternion,
       pieceGlow.scale
     );
 
-    // Gentle breathing effect.
     const pulse = reduced
       ? 0.30
       : 0.22 + 0.10 * (
@@ -576,7 +569,10 @@
     pieceGlow.visible = true;
   }
 
-  // Animation and rendering.
+  // --------------------------------------------------
+  // ANIMATION AND RENDERING
+  // --------------------------------------------------
+
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const t = clock.getElapsedTime();
@@ -643,7 +639,7 @@
       }
     }
 
-    // Update the selected-piece glow.
+    // Update selected-piece glow.
     updatePieceGlow(t);
 
     // Highlight selected piece's square.
@@ -667,8 +663,7 @@
       marker.visible = false;
     }
 
-    // Animated legal destination indicators.
-    // Black or white rings adapt to the active theme.
+    // Update legal destination indicators.
     updateMoveIndicators(t);
 
     renderer.render(scene, camera);
