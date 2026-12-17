@@ -1053,15 +1053,10 @@ function draw() {
 
   const last = game.history({ verbose: true }).pop();
 
+  // Keep the theme-defined tile colours.
+  // Selection and legal moves are indicated by chess-polish.js.
   tiles.forEach(t => {
-    const s = t.userData.square;
-
-    t.material.emissive.set(
-      s === selected ? 0xffaa00 :
-      targets.includes(s) ? 0x00ff66 :
-      last && (s === last.from || s === last.to) ? 0x443300 :
-      0x000000
-    );
+    t.material.emissive.set(0x000000);
   });
 
   draw2d(targets, last);
