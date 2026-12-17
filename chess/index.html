@@ -333,44 +333,51 @@
   #tip,
   #dragTip {
     position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    font-weight: 700;
+  
     background-image: linear-gradient(
       110deg,
       var(--ink) 0%,
-      var(--ink) 47%,
+      var(--ink) 45%,
       #ffffff 50%,
-      var(--ink) 53%,
+      var(--ink) 55%,
       var(--ink) 100%
     );
-
+  
     background-size: 250% 100%;
     background-position: 100% center;
+  
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    font-weight: 700;
-    animation: chessTextShimmer 10s linear infinite;
+  
+    animation: none;
+  }
+  
+  #tip.shimmer,
+  #dragTip.shimmer {
+    animation: chessTextShimmer 5s linear 1;
   }
   
   @keyframes chessTextShimmer {
-    0%, 55% {
+    from {
       background-position: 100% center;
     }
   
-    100% {
+    to {
       background-position: -100% center;
     }
   }
   
-  /* Accessibility */
   @media (prefers-reduced-motion: reduce) {
-    .controls button,
-    .tools button {
-      transition: none;
-    }
-  
     #tip,
     #dragTip {
-      animation: none;
+      animation: none !important;
       background: none;
       -webkit-text-fill-color: currentColor;
     }
@@ -1298,6 +1305,47 @@ document.querySelectorAll(
   button.addEventListener('keyup', release);
   button.addEventListener('blur', release);
 });
+
+// Shimmer instructions one after another
+const shimmerTexts = [
+  document.getElementById('tip'),
+  document.getElementById('dragTip')
+];
+
+let shimmerIndex = 0;
+
+function playTextShimmer() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  const visible = shimmerTexts.filter(el =>
+    el && !el.hidden && getComputedStyle(el).display !== 'none'
+  );
+
+  if (!visible.length) return;
+
+  const el = visible[shimmerIndex % visible.length];
+
+  el.classList.remove('shimmer');
+  void el.offsetWidth;
+  el.classList.add('shimmer');
+}
+
+shimmerTexts.forEach(el => {
+  if (!el) return;
+
+  el.addEventListener('animationend', e => {
+    if (e.animationName !== 'chessTextShimmer') return;
+
+    el.classList.remove('shimmer');
+    shimmerIndex++;
+
+    playTextShimmer();
+  });
+});
+
+playTextShimmer();
   
 // Resize and rendering
 function resize() {
