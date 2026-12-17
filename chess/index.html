@@ -347,7 +347,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: helpShine 6.5s 1s infinite;
+      animation: helpShine 6.5s 1s 2;
     }
   }
   body:has(:is(#rules, #levels, #promos, #themes):not([hidden])) :is(#tip, #dragTip) { animation-play-state: paused }
@@ -359,7 +359,7 @@
   #flat button { font-size: 9.5cqw }
   @media (orientation: landscape) {
     body { padding: 10px; align-items: center }
-    body main#game { --bd: max(220px, min(100vh - 210px, 100vw - 430px)); --bd: max(220px, min(100dvh - 210px, 100vw - 430px));
+    body main#game { --bd: max(220px, min(100vh - 240px, 100vw - 430px)); --bd: max(220px, min(100dvh - 240px, 100vw - 430px));
       display: grid !important; grid-template-columns: 180px var(--bd) 180px !important; grid-template-rows: auto auto var(--bd) auto auto auto !important;
       column-gap: 16px !important; row-gap: 4px !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 auto !important }
     body main#game > h1 { display: block !important; position: static !important; visibility: visible !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; margin: 0 !important; grid-area: 1 / 1 / 2 / 4 !important }
@@ -374,6 +374,9 @@
     body main#game > .top, body main#game > .side { display: flex; flex-direction: column; justify-content: center }
     body main#game .top > button, body main#game .side > button { height: 48px !important; flex: none }
   }
+  /* room for two lines, so the drag text below never jumps */
+  #tip, body main#game > #tip { line-height: 1.4; min-height: 3.4em }
+  #tip.picked { font-weight: 700 }
 </style>
 </head>
 
@@ -839,6 +842,8 @@ function draw() {
       : game.in_check()
         ? 'Check: move the king, block the attack or capture the attacker.'
         : 'Tap a piece to learn how it moves.';
+
+  $('tip').classList.toggle('picked', !!selected);
 
   const side = game.turn() === 'w' ? 'White' : 'Black';
 
