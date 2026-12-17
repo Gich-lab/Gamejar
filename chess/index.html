@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Chess</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100%; overflow: hidden; background: #1f4a43; color: #f3ead7; font: 16px/1.4 Georgia, serif }
+  canvas { display: block; touch-action: none }
+  header, footer { position: fixed; left: 0; right: 0; padding: 12px; text-align: center; pointer-events: none }
+  header { top: 0 } footer { bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
+  h1 { font-size: 1.4rem; font-weight: normal }
+  button, select { pointer-events: auto; font: inherit; font-size: .9rem; padding: 7px 12px; background: #f3ead7; color: #1d2b28; border: 0; border-radius: 4px; cursor: pointer }
+  :focus-visible { outline: 3px solid #e8b04b }
+</style>
+</head>
+<body>
+<header><h1 id="status" role="status">Your move</h1></header>
+<footer>
+  <select id="mode" aria-label="Opponent">
+    <option value="1">Computer: easy</option>
+    <option value="2" selected>Computer: medium</option>
+    <option value="3">Computer: hard</option>
+    <option value="0">Two players</option>
+  </select>
+  <select id="promo" aria-label="Pawn promotion">
+    <option value="q">Promote to queen</option><option value="r">Promote to rook</option>
+    <option value="b">Promote to bishop</option><option value="n">Promote to knight</option>
+  </select>
+  <button id="new">New game</button>
+  <button id="undo">Undo</button>
+  <button id="view">Top view</button>
+</footer>
+<script src="three.min.js"></script>
+<script src="chess.js"></script>
+<script>
+const game = new Chess();
+const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x25403a, .75));
+const sun = new THREE.DirectionalLight(0xffffff, .6);
+sun.position.set(4, 10, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+scene.add(sun);
+
+const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .45 });
+function mesh(geo, material, y = 0, parent = scene) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.y = y; m.castShadow = m.receiveShadow = true;
+  parent.add(m); return m;
+}
+
+// Board
+mesh(new THREE.BoxGeometry(9, .4, 9), mat(0x4a2c1a), -.25);
+const tiles = [];
+for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+  const t = mesh(new THREE.BoxGeometry(1, .1, 1), mat((r + f) % 2 ? 0xe9d8b4 : 0x8a5a36), -.05);
+  t.position.x = f - 3.5; t.position.z = 3.5 - r;
+  t.userData.square = 'abcdefgh'[f] + (r + 1);
+  tiles.push(t);
+}
+
+// Pieces
+const lathe = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 24);
+const base = [[0,0],[.34,0],[.34,.1],[.24,.16]];
+const profiles = {
+  p: [[.12,.45],[.2,.5],[.1,.54]],
+  r: [[.2,.55],[.29,.6],[.29,.82],[0,.82]],
+  n: [[.22,.26],[0,.26]],
+  b: [[.11,.65],[.2,.7],[.1,.74],[.18,.9],[0,1.08]],
+  q: [[.11,.85],[.23,.9],[.14,.95],[.26,1.17],[0,1.12]],
+  k: [[.12,.9],[.24,.96],[.17,1],[.22,1.18],[0,1.2]]
+};
+const geos = {};
+for (const k in profiles) geos[k] = lathe(base.concat(profiles[k]));
+const head = new THREE.Shape();
+[[-.22,0],[.2,0],[.14,.3],[.3,.34],[.3,.48],[.06,.66],[.02,.78],[-.08,.66],[-.2,.5],[-.24,.25]]
+  .forEach((p, i) => i ? head.lineTo(p[0], p[1]) : head.moveTo(p[0], p[1]));
+const horse = new THREE.ExtrudeGeometry(head, { depth: .2, bevelSize: .03, bevelThickness: .03 });
+horse.translate(0, 0, -.1);
+const white = mat(0xfaf1dc), black = mat(0x2b2a30);
+const pieces = new THREE.Group(); scene.add(pieces);
+
+function makePiece(type, color) {
+  const m = color === 'w' ? white : black, g = new THREE.Group();
+  mesh(geos[type], m, 0, g);
+  if (type === 'p') mesh(new THREE.SphereGeometry(.15, 20, 14), m, .65, g);
+  if (type === 'n') mesh(horse, m, .25, g).rotation.y = color === 'w' ? Math.PI / 2 : -Math.PI / 2;
+  if (type === 'q') mesh(new THREE.SphereGeometry(.08, 12, 10), m, 1.2, g);
+  if (type === 'k') {
+    mesh(new THREE.BoxGeometry(.08, .28, .08), m, 1.32, g);
+    mesh(new THREE.BoxGeometry(.22, .08, .08), m, 1.34, g);
+  }
+  return g;
+}
+
+let selected = null, timer = null;
+function draw() {
+  pieces.clear();
+  game.board().forEach((row, i) => row.forEach((p, f) => {
+    if (!p) return;
+    const g = makePiece(p.type, p.color);
+    g.position.set(f - 3.5, 0, i - 3.5);
+    g.userData.square = 'abcdefgh'[f] + (8 - i);
+    pieces.add(g);
+  }));
+  const targets = selected ? game.moves({ square: selected, verbose: true }).map(m => m.to) : [];
+  const last = game.history({ verbose: true }).pop();
+  tiles.forEach(t => {
+    const s = t.userData.square;
+    t.material.emissive.set(s === selected ? 0x886600 : targets.includes(s) ? 0x1f7a4a :
+      last && (s === last.from || s === last.to) ? 0x443300 : 0);
+  });
+  const side = game.turn() === 'w' ? 'White' : 'Black';
+  $('status').textContent =
+    game.in_checkmate() ? `Checkmate, ${side === 'White' ? 'Black' : 'White'} wins` :
+    game.in_draw() || game.in_stalemate() || game.in_threefold_repetition() ? 'Draw' :
+    (timer ? 'Computer is thinking' : `${side} to move`) + (game.in_check() ? ', check' : '');
+}
+
+// Computer player: alpha-beta search
+const value = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+function score() {
+  let s = 0;
+  game.board().forEach((row, i) => row.forEach((p, f) => {
+    if (!p) return;
+    const centre = 7 - Math.abs(3.5 - i) - Math.abs(3.5 - f);
+    const extra = p.type === 'k' ? -centre * 4 :
+      p.type === 'p' ? (p.color === 'w' ? 6 - i : i - 1) * 8 + centre * 2 : centre * 5;
+    s += (value[p.type] + extra) * (p.color === 'w' ? 1 : -1);
+  }));
+  return game.turn() === 'w' ? s : -s;
+}
+function search(depth, a, b) {
+  let moves = game.moves({ verbose: true });
+  if (!moves.length) return game.in_check() ? -100000 - depth : 0;
+  if (depth <= 0) {
+    const stand = score();
+    if (stand >= b || depth <= -2) return stand;
+    a = Math.max(a, stand);
+    moves = moves.filter(m => m.captured);
+  }
+  moves.sort((x, y) => (value[y.captured] || 0) - (value[x.captured] || 0));
+  for (const m of moves) {
+    game.move(m);
+    const v = -search(depth - 1, -b, -a);
+    game.undo();
+    if (v >= b) return v;
+    a = Math.max(a, v);
+  }
+  return a;
+}
+function computerMove() {
+  const depth = +$('mode').value;
+  let best, top = -Infinity;
+  for (const m of game.moves({ verbose: true }).sort(() => Math.random() - .5)) {
+    game.move(m);
+    const v = game.in_threefold_repetition() ? 0 : -search(depth - 1, -Infinity, -top);
+    game.undo();
+    if (v > top) { top = v; best = m; }
+  }
+  timer = null;
+  if (best) game.move(best);
+  draw();
+}
+function maybeReply() {
+  if ($('mode').value !== '0' && game.turn() === 'b' && !game.game_over()) {
+    timer = setTimeout(computerMove, 250);
+  }
+  draw();
+}
+
+function pick(square) {
+  if (timer || game.game_over()) return;
+  if (selected && game.move({ from: selected, to: square, promotion: $('promo').value })) {
+    selected = null; maybeReply(); return;
+  }
+  const p = game.get(square);
+  selected = p && p.color === game.turn() ? square : null;
+  draw();
+}
+
+// Camera: drag to rotate, pinch or scroll to zoom, tap to play
+let yaw = 0, pitch = .95, zoom = 1, top = false, moved = 0;
+const pointers = new Map(), ray = new THREE.Raycaster(), el = renderer.domElement;
+function aim() {
+  const d = Math.max(14, 12 / camera.aspect) * zoom;
+  camera.position.set(d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), d * Math.cos(pitch) * Math.cos(yaw));
+  camera.lookAt(0, 0, 0);
+}
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const gap = () => { const [p, q] = [...pointers.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+el.onpointerdown = e => {
+  el.setPointerCapture(e.pointerId);
+  if (!pointers.size) moved = 0; else moved = 99;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+};
+el.onpointermove = e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  const before = pointers.size === 2 ? gap() : 0;
+  p.x = e.clientX; p.y = e.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  if (before) zoom = clamp(zoom * before / gap(), .6, 1.6);
+  else if (moved > 8) { yaw -= dx * .008; pitch = clamp(pitch + dy * .006, .35, 1.56); }
+  aim();
+};
+el.onpointerup = e => {
+  pointers.delete(e.pointerId);
+  if (moved > 8) return;
+  ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
+  const hit = ray.intersectObjects(tiles.concat(pieces.children), true)[0];
+  if (!hit) return;
+  let o = hit.object;
+  while (!o.userData.square) o = o.parent;
+  pick(o.userData.square);
+};
+el.onpointercancel = e => pointers.delete(e.pointerId);
+el.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom + e.deltaY * .001, .6, 1.6); aim(); }, { passive: false });
+
+function stop() { clearTimeout(timer); timer = null; selected = null; }
+$('new').onclick = () => { stop(); game.reset(); draw(); };
+$('undo').onclick = () => {
+  stop(); game.undo();
+  if ($('mode').value !== '0' && game.turn() === 'b') game.undo();
+  draw();
+};
+$('mode').onchange = () => { stop(); maybeReply(); };
+$('view').onclick = () => {
+  top = !top; pitch = top ? 1.56 : .95; yaw = 0;
+  $('view').textContent = top ? 'Angled view' : 'Top view';
+  aim();
+};
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix(); aim();
+}
+addEventListener('resize', resize);
+resize(); draw();
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+</script>
+</body>
+</html>
