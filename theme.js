@@ -27,15 +27,25 @@
     if (index !== -1) THEMES.splice(index, 1);
   }
 
-  
+  // Separate saved themes for Chess and Sudoku
+  const THEME_KEY = document.title === '3D Chess'
+    ? 'chess-theme-v1'
+    : 'sudoku-theme-v2';
+
   let current;
 
-  try {
+  /*try {
     current = localStorage.getItem('sudoku-theme-v2') || 'pink';
   } catch (e) {
     current = 'pink';
-  }
+  }*/
 
+  try {
+    current = localStorage.getItem(THEME_KEY) || 'pink';
+  } catch (e) {
+    current = 'pink';
+  }
+  
   // Use Pink if Chess previously had Nature selected
   if (document.title === '3D Chess' && current === 'wallpapers') {
     current = 'pink';
@@ -241,13 +251,24 @@
     }
   }
 
-  //function choose(id) { apply(id); mark(); show(false); }
   function choose(id) {
+    apply(id);
+  
+    try {
+      localStorage.setItem(THEME_KEY, id);
+    } catch (e) {}
+  
+    mark();
+    show(false);
+  }
+  
+  //function choose(id) { apply(id); mark(); show(false); }
+  /*function choose(id) {
     apply(id);
     try { localStorage.setItem('sudoku-theme-v2', id); } catch (e) {}
     mark();
     show(false);
-  }
+  }*/
 
   btn.addEventListener('click', () => show(true));
   box.addEventListener('click', e => {
