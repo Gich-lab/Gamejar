@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Chess</title>
 <link rel="stylesheet" href="../theme.css">
+
 <style>
-  /* Base rules matching Sudoku.html */
   :root {
     --bg:#bfe3c9;
     --panel:#fff;
@@ -33,7 +33,10 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-  main { width: 100%; max-width: 460px }
+  main {
+    width: 100%;
+    max-width: 460px;
+  }
 
   body[data-theme=wallpapers] main {
     background: var(--panel);
@@ -93,14 +96,21 @@
     text-align-last: center;
   }
 
-  option { color: #111; background: #fff }
+  option {
+    color: #111;
+    background: #fff;
+  }
 
   :focus-visible {
     outline: 3px solid var(--user);
     outline-offset: 1px;
   }
 
-  .stats { margin: 12px 0 8px; font-size: .95rem }
+  .stats {
+    margin: 12px 0 8px;
+    font-size: .95rem;
+  }
+
   #status { font-weight: 600 }
 
   #stage {
@@ -109,9 +119,13 @@
     aspect-ratio: 1;
     border-radius: 14px;
     overflow: hidden;
+    container-type: inline-size;
   }
 
-  canvas { display: block; touch-action: none }
+  canvas {
+    display: block;
+    touch-action: none;
+  }
 
   #flat {
     display: none;
@@ -150,35 +164,31 @@
   }
 
   #tip {
-    min-height: 2.6em;
+    min-height: 3.4em;
     margin: 8px 0 0;
     text-align: center;
     font-size: .85rem;
+    line-height: 1.4;
   }
-  /*
-  #tip,
-  #dragTip {
-    width: fit-content;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-  }*/
 
-  #tip,
-  #dragTip {
+  #tip, #dragTip {
     position: relative;
     display: block;
-    width: 100%; /*fit-content;*/
+    width: 100%;
     max-width: 100%;
     margin-left: auto;
     margin-right: auto;
     text-align: center;
-    /*font-weight: 700;*/
   }
 
-  
-  /* Popup overlays */
+  #dragTip {
+    margin: -6px 0 8px;
+    font-size: .8rem;
+    color: var(--ink);
+  }
+
+  #tip.picked { font-weight: 700 }
+
   #rules, #levels, #promos {
     position: fixed;
     inset: 0;
@@ -239,7 +249,6 @@
     min-width: 220px;
   }
 
-  /* Difficulty and promotion buttons */
   .lvl-list {
     display: flex;
     flex-direction: column;
@@ -266,9 +275,7 @@
     border-color: var(--on);
   }
 
-  .lvl-list button.on::after {
-    content: " ✓";
-  }
+  .lvl-list button.on::after { content: " ✓" }
 
   #lvlBtn::after,
   #promoBtn::after {
@@ -283,7 +290,6 @@
 
   #promoBtn::before { content: "Promote: " }
 
-  /* How to play */
   #rules .rules-card {
     padding: 0 20px 8px;
     overflow: hidden;
@@ -306,25 +312,24 @@
     line-height: 1;
   }
 
-  #dragTip {
-    margin: -6px 0 8px;
-    text-align: center;
-    font-size: .8rem;
-    color: var(--ink);
-  }  
-
-  /* All seven Chess control buttons */
   .top button,
   .side button {
-    transition:
-      background-color .25s ease,
-      color .25s ease,
-      border-color .25s ease,
-      box-shadow .25s ease,
-      transform .15s ease;
+    transition: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* Highlight buttons only while pressed */
+  body .top > button,
+  body .side > button {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 8px 3px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
   body .top button.pressed,
   body .side button.pressed {
     background-color: var(--on) !important;
@@ -334,19 +339,23 @@
     transform: scale(.96);
     transition: none !important;
   }
-  
-  .top button,
-  .side button {
-    transition: none;
-    -webkit-tap-highlight-color: transparent;
+
+  #tip, #dragTip {
+    --base: var(--mute);
+    --glint: #fff;
+    color: var(--base);
   }
-  
-  /* Same shine as Sudoku's "Tap a cell" line */
-  #tip, #dragTip { --base: var(--mute); --glint: #fff; color: var(--base) }
-  body[data-theme=wallpapers] :is(#tip, #dragTip) { --base: #000 }
+
+  body[data-theme=wallpapers] :is(#tip, #dragTip) {
+    --base: #000;
+  }
+
   @supports (color: oklch(from red l c h)) {
-    #tip, #dragTip { --glint: oklch(from var(--base) clamp(.15, calc((.72 - l) * 100), 1) 0 0) }
+    #tip, #dragTip {
+      --glint: oklch(from var(--base) clamp(.15, calc((.72 - l) * 100), 1) 0 0);
+    }
   }
+
   @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
     #tip, #dragTip {
       background-image: linear-gradient(100deg,
@@ -363,233 +372,130 @@
       animation: helpShine 6.5s 1s 2;
     }
   }
-  body:has(:is(#rules, #levels, #promos, #themes):not([hidden])) :is(#tip, #dragTip) { animation-play-state: paused }
-  @media (prefers-reduced-motion: reduce) { #tip, #dragTip { animation: none } }
 
-  /* Chess layout, kept clear of the Sudoku screen rules in theme.css */
-  body .top > button, body .side > button { width: 100%; height: 44px; margin: 0; padding: 0 8px 3px; font-size: 1rem; font-weight: 600; border-radius: 999px; white-space: nowrap }
-  #stage { container-type: inline-size }
+  body:has(:is(#rules, #levels, #promos, #themes):not([hidden])) :is(#tip, #dragTip) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tip, #dragTip { animation: none }
+  }
+
   #flat button { font-size: 9.5cqw }
 
-  /* Maximized landscape and desktop chess layout */
-  @media (min-width: 768px) and (orientation: landscape) {
-  
-    body {
-      width: 100%;
-      min-height: 100dvh;
-      padding: 0;
-      align-items: stretch;
-    }
-  
-    body main#game {
-      --board-width: min(76vw, 900px);
-      --board-height: min(76dvh, 680px);
-
-      grid-template-rows: 34px 24px minmax(0, 1fr) auto auto auto !important;
-  
-      display: grid !important;
-      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-      /*grid-template-rows: auto auto var(--board) auto auto auto !important;*/
-  
-      column-gap: 8px !important;
-      row-gap: 2px !important;
-  
-      width: 100% !important;
-      max-width: none !important;
-      min-height: 100dvh !important;
-      height: 100dvh !important;
-  
-      margin: 0 !important;
-      padding: 6px 12px 3px !important;
-      box-sizing: border-box;
-    }
-  
-    /* Remove heading */
-    body main#game > h1 {
-      display: none !important;
-    }
-  
-    /* Flatten both control groups into one row */
-    body main#game > .top,
-    body main#game > .side {
-      display: contents !important;
-    }
-  
-    /* Seven buttons across the top */
-    body main#game .top > button,
-    body main#game .side > button {
-      width: 100% !important;
-      height: 36px !important;
-      min-width: 0;
-      margin: 0 !important;
-      padding: 0 4px !important;
-      font-size: clamp(.68rem, .9vw, .85rem) !important;
-      font-weight: 600;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-  
-    /* Turn information */
-    body main#game > .stats {
-      grid-column: 1 / -1 !important;
-      grid-row: 2 !important;
-      margin: 0 !important;
-      text-align: center;
-      font-size: .85rem;
-      line-height: 1.2;
-    }
-  
-    /* Large, centered chessboard *//*
-    body main#game > #stage {
-      grid-column: 1 / -1 !important;
-      grid-row: 3 !important;
-  
-      width: var(--board) !important;
-      height: var(--board) !important;
-      aspect-ratio: 1 / 1;
-  
-      margin: auto;
-    }*/
-
-    body main#game > #stage {
-        grid-column: 1 / -1 !important;
-        grid-row: 3 !important;
-    
-        width: var(--board-width) !important;
-        height: min(var(--board-height), 100%) !important;
-    
-        aspect-ratio: auto !important;
-    
-        margin: auto;
-        border-radius: 12px;
-    }
-    
-    body main#game > #stage canvas {
-        display: block;
-        width: 100% !important;
-        height: 100% !important;
-    }
-    
-    body main#game > #stage canvas {
-      display: block;
-      width: 100% !important;
-      height: 100% !important;
-    }
-  
-    /* Instructions immediately below the board *//*
-    body main#game > #tip {
-      grid-column: 1 / -1 !important;
-      grid-row: 4 !important;
-  
-      min-height: 0 !important;
-      margin: 2px 0 0 !important;
-      font-size: .82rem;
-      line-height: 1.2;
-    }
-  
-    body main#game > #dragTip {
-      grid-column: 1 / -1 !important;
-      grid-row: 5 !important;
-  
-      margin: 0 !important;
-      font-size: .78rem;
-      line-height: 1.2;
-    }
-  
-    /* Footer at the bottom *//*
-    body main#game > footer {
-      grid-column: 1 / -1 !important;
-      grid-row: 6 !important;
-      margin: 0 !important;
-    }
-  
-    body main#game > footer #footerText {
-      margin: 2px 0 0 !important;
-      font-size: .75rem;
-      line-height: 1.2;
-    }
-  }  */
-
-  /* Compact instructions */
-  body main#game > #tip {
-      grid-column: 1 / -1 !important;
-      grid-row: 4 !important;
-  
-      min-height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-  
-      line-height: 1.05;
-      font-size: .78rem;
-  }
-  
-  body main#game > #dragTip {
-      grid-column: 1 / -1 !important;
-      grid-row: 5 !important;
-  
-      margin: 0 !important;
-      padding: 0 !important;
-  
-      line-height: 1.05;
-      font-size: .72rem;
-  }
-  
-  /* Footer at the very bottom */
-  body main#game > footer {
-      grid-column: 1 / -1 !important;
-      grid-row: 6 !important;
-  
-      align-self: end;
-      margin: 0 !important;
-  }
-  
-  body main#game > footer #footerText {
-      margin: 0 !important;
-      padding: 0 0 2px !important;
-  
-      font-size: .7rem;
-      line-height: 1;
+  /* Desktop and tablet layout */
+  body.desktop-layout {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 0;
+    align-items: stretch;
   }
 
-  
-  /*
-  @media (orientation: landscape) {
-    body { padding: 10px; align-items: center }
-    body main#game { --bd: max(220px, min(100vh - 240px, 100vw - 430px)); --bd: max(220px, min(100dvh - 240px, 100vw - 430px));
-      display: grid !important; grid-template-columns: 180px var(--bd) 180px !important; grid-template-rows: auto auto var(--bd) auto auto auto !important;
-      column-gap: 16px !important; row-gap: 4px !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 auto !important }
-    body main#game > h1 { display: block !important; position: static !important; visibility: visible !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; margin: 0 !important; grid-area: 1 / 1 / 2 / 4 !important }
-    body main#game > .stats { grid-area: 2 / 2 !important; margin: 0 !important; height: auto !important }
-    body main#game > #stage { grid-area: 3 / 2 !important }
-    body main#game > #tip { grid-area: 4 / 1 / 5 / 4 !important; margin: 0 auto !important; min-height: 0 }
-    body main#game > #dragTip { grid-area: 5 / 1 / 6 / 4 !important; margin: 0 auto !important }
-    body main#game > footer { grid-area: 6 / 1 / 7 / 4 !important }
-    body main#game > footer #footerText { margin-top: 4px }
-    body main#game > .top { grid-area: 3 / 1 !important }
-    body main#game > .side { grid-area: 3 / 3 !important; margin: 0 }
-    body main#game > .top, body main#game > .side { display: flex; flex-direction: column; justify-content: center }
-    body main#game .top > button, body main#game .side > button { height: 48px !important; flex: none }
-  }*/
-  
-  /* room for two lines, so the drag text below never jumps */
-  #tip, body main#game > #tip { line-height: 1.4; min-height: 3.4em }
-  #tip.picked { font-weight: 700 }
+  body.desktop-layout main#game {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: 36px auto minmax(0, 1fr) auto auto auto;
+    column-gap: 8px;
+    row-gap: 2px;
 
-    /* Keep the 3D canvas inside its allocated stage */
-  #stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      overflow: hidden;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    margin: 0;
+    padding: 6px 12px 3px;
+    box-sizing: border-box;
   }
-  
-  #stage canvas {
-      display: block;
-      width: 100% !important;
-      height: 100% !important;
-      max-width: 100%;
+
+  body.desktop-layout main#game > h1 {
+    display: none !important;
+  }
+
+  body.desktop-layout main#game > .top,
+  body.desktop-layout main#game > .side {
+    display: contents !important;
+  }
+
+  body.desktop-layout main#game .top > button,
+  body.desktop-layout main#game .side > button {
+    grid-row: 1;
+    width: 100%;
+    height: 36px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 3px;
+    font-size: clamp(.58rem, .9vw, .85rem);
+    font-weight: 600;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.desktop-layout main#game > .stats {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    text-align: center;
+    font-size: .85rem;
+    line-height: 1.2;
+  }
+
+  body.desktop-layout main#game > #stage {
+    grid-column: 1 / -1;
+    grid-row: 3;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+
+  body.desktop-layout main#game > #stage canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+  }
+
+  body.desktop-layout main#game > #tip {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.05;
+    font-size: .78rem;
+  }
+
+  body.desktop-layout main#game > #dragTip {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin: 0;
+    padding: 0;
+    line-height: 1.05;
+    font-size: .72rem;
+  }
+
+  body.desktop-layout main#game > footer {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    align-self: end;
+    margin: 0;
+  }
+
+  body.desktop-layout main#game > footer #footerText {
+    margin: 0;
+    padding: 0 0 2px;
+    font-size: .7rem;
+    line-height: 1;
   }
 </style>
+  
 </head>
 
 <body data-theme="pink">
@@ -814,6 +720,28 @@ const renderer = new THREE.WebGLRenderer({
   alpha: true
 });
 
+  /*check screen width, orientation and device type*/
+function updateDeviceLayout() {
+  const isPhone = /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent);
+
+  const isLandscape = window.matchMedia(
+    '(orientation: landscape)'
+  ).matches;
+
+  const useDesktopLayout = !isPhone || isLandscape;
+
+  document.body.classList.toggle(
+    'desktop-layout',
+    useDesktopLayout
+  );
+}
+
+updateDeviceLayout();
+
+window.addEventListener('resize', updateDeviceLayout);
+window.addEventListener('orientationchange', updateDeviceLayout);
+
+  
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 $('stage').prepend(renderer.domElement);
