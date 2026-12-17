@@ -21,6 +21,13 @@
     { id: 'rosybrown',  name: 'Rosy Brown',  sw: 'linear-gradient(135deg,#bc8f8f,#9f7070)' }
   ];
 
+  // Exclude Nature from Chess only
+  if (document.title === '3D Chess') {
+    const index = THEMES.findIndex(t => t.id === 'wallpapers');
+    if (index !== -1) THEMES.splice(index, 1);
+  }
+
+  
   let current;
 
   try {
