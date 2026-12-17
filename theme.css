@@ -368,9 +368,11 @@ body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
   text-shadow:none;
 }
 
-/* tool icon */
-body:not([data-theme=wallpapers]) .tools button{gap:6px}
-body:not([data-theme=wallpapers]) #undo::before{content:"↺"}
+/* Undo tool icon — all themes */
+#undo{display:inline-flex;align-items:center;gap:6px;}
+#undo::before{content:"↺";}
+/*body:not([data-theme=wallpapers]) .tools button{gap:6px}
+body:not([data-theme=wallpapers]) #undo::before{content:"↺"}*/
 
 /* number pad */
 body:not([data-theme=wallpapers]) .pad button{transition:background-color .5s,color .5s,box-shadow .5s}
