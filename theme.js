@@ -21,8 +21,11 @@
     { id: 'rosybrown',  name: 'Rosy Brown',  sw: 'linear-gradient(135deg,#bc8f8f,#9f7070)' }
   ];
 
-  // Exclude Nature from Chess only
-  if (document.title === '3D Chess') {
+  // Exclude Nature from Chess on mobile devices
+  const isChess = document.title === '3D Chess';
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  
+  if (isChess && isMobile) {
     const index = THEMES.findIndex(t => t.id === 'wallpapers');
     if (index !== -1) THEMES.splice(index, 1);
   }
@@ -46,9 +49,12 @@
     current = 'pink';
   }
   
-  // Use Pink if Chess previously had Nature selected
-  if (document.title === '3D Chess' && current === 'wallpapers') {
+  // Prevent Nature from being used on mobile Chess
+  if (isChess && isMobile && current === 'wallpapers') {
     current = 'pink';
+    try {
+      localStorage.setItem(THEME_KEY, 'pink');
+    } catch (e) {}
   }
   
   /*make the html element and browser bar use the same color*/
