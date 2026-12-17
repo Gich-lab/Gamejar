@@ -4,34 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Chess</title>
+<link rel="stylesheet" href="../theme.css">
 <style>
-  * { box-sizing: border-box; margin: 0 }
-  html, body { height: 100%; overflow: hidden; background: #1f4a43; color: #f3ead7; font: 16px/1.4 Georgia, serif }
+  /* base rules matching Sudoku.html; theme.css adds the theme colours and glass buttons */
+  :root { --bg:#bfe3c9; --panel:#fff; --ink:#17243a; --mute:#6b7a90; --line:#b8c3d1; --btn:#fff; --on:#17243a; --onfg:#fff; --user:#2563d6; --edge:#aab3c0 }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; display: flex; justify-content: center; padding: 16px; background: var(--bg) center / cover fixed; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+  main { width: 100%; max-width: 460px }
+  body[data-theme=wallpapers] main { background: var(--panel); border-radius: 14px; padding: 12px; align-self: flex-start }
+  h1 { margin: 0 0 10px; font-size: 1.95rem; font-weight: 800; letter-spacing: -.03em; text-align: center }
+  .controls, .tools { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr) }
+  .tools { grid-template-columns: repeat(2, 1fr); margin-top: 12px }
+  select, button { font: inherit; color: var(--ink); background: var(--btn); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer }
+  button, .controls select, .tools select { background-image: linear-gradient(rgba(255,255,255,.6), transparent 45%, rgba(0,0,0,.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 var(--edge), 0 5px 7px rgba(0,0,0,.2) }
+  .controls > *, .tools > * { width: 100%; height: 44px; padding: 0 8px 3px; font-size: 1rem; font-weight: 600; text-align: center; text-align-last: center }
+  option { color: #111; background: #fff }
+  :focus-visible { outline: 3px solid var(--user); outline-offset: 1px }
+  .stats { margin: 12px 0 8px; font-size: .95rem }
+  #status { font-weight: 600 }
+  #stage { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden }
   canvas { display: block; touch-action: none }
-  header, footer { position: fixed; left: 0; right: 0; padding: 12px; text-align: center; pointer-events: none }
-  header { top: 0 } footer { bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
-  h1 { font-size: 1.4rem; font-weight: normal }
-  button, select { pointer-events: auto; font: inherit; font-size: .9rem; padding: 7px 12px; background: #f3ead7; color: #1d2b28; border: 0; border-radius: 4px; cursor: pointer }
-  :focus-visible { outline: 3px solid #e8b04b }
+  #flat { display: none; position: absolute; inset: 0; grid-template: repeat(8, 1fr) / repeat(8, 1fr) }
+  #flat button { position: relative; padding: 0; border: 0; border-radius: 0; min-width: 0; min-height: 0; background: var(--light); box-shadow: none; transform: none; font: calc(min(100vw - 32px, 460px) / 10.5)/1 "Segoe UI Symbol", "DejaVu Sans", serif }
+  #flat button.dark { background: var(--dark) }
+  #flat button.last { background: #d8b968 }
+  #flat button.sel { background: #e8a23a }
+  #flat button.target { box-shadow: inset 0 0 0 4px #2fa36b }
+  #flat .w { color: #fffaf0; -webkit-text-stroke: 1px #222 }
+  #flat .b { color: #1e1d22; -webkit-text-stroke: 1px #eee }
+  #flat small { position: absolute; left: 2px; bottom: 1px; font: 11px system-ui; color: #1d2b28 }
+  #tip { min-height: 2.6em; margin: 8px 0 0; text-align: center; font-size: .85rem }
+  dialog { margin: auto; width: min(92vw, 30rem); max-height: 85vh; padding: 18px; border: 0; border-radius: 14px; background: var(--panel); color: var(--ink) }
+  dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(6px) }
+  dialog p, dialog ul { margin: 10px 0 } dialog ul { padding-left: 20px }
+  #list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 }
+  #list button { display: flex; align-items: center; gap: 8px }
 </style>
 </head>
-<body>
-<header><h1 id="status" role="status">Your move</h1></header>
-<footer>
-  <select id="mode" aria-label="Opponent">
-    <option value="1">Computer: easy</option>
-    <option value="2" selected>Computer: medium</option>
-    <option value="3">Computer: hard</option>
-    <option value="0">Two players</option>
-  </select>
-  <select id="promo" aria-label="Pawn promotion">
-    <option value="q">Promote to queen</option><option value="r">Promote to rook</option>
-    <option value="b">Promote to bishop</option><option value="n">Promote to knight</option>
-  </select>
-  <button id="new">New game</button>
-  <button id="undo">Undo</button>
-  <button id="view">Top view</button>
-</footer>
+<body data-theme="pink">
+<main>
+  <h1>Chess</h1>
+  <div class="controls">
+    <button id="learn">Help</button>
+    <select id="mode" aria-label="Opponent">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+      <option value="0">2 players</option>
+    </select>
+    <button id="new">New game</button>
+  </div>
+  <div class="stats"><span id="status" role="status">Your move</span><button id="themeBtn">Select color</button><span id="info"></span></div>
+  <div id="stage"><div id="flat" aria-label="Chess board"></div></div>
+  <p id="tip" aria-live="polite">Tap a piece to learn how it moves.</p>
+  <div class="tools controls">
+    <button id="undo">Undo</button>
+    <button id="dim">2D view</button>
+    <select id="promo" aria-label="Pawn promotion">
+      <option value="q">Promote: queen</option><option value="r">Promote: rook</option>
+      <option value="b">Promote: bishop</option><option value="n">Promote: knight</option>
+    </select>
+    <button id="view">Top view</button>
+  </div>
+</main>
+<dialog id="colors"><h2>Choose theme</h2><div id="list"></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="help">
+  <h2>How to play</h2>
+  <p>White moves first, then players take turns. The goal is checkmate: attack the other king so that it cannot escape.</p>
+  <ul>
+    <li><b>Pawn:</b> one square forward, or two on its first move. It captures one square diagonally forward.</li>
+    <li><b>Knight:</b> an L shape (two squares, then one to the side). It can jump over pieces.</li>
+    <li><b>Bishop:</b> any distance diagonally.</li>
+    <li><b>Rook:</b> any distance in a straight line.</li>
+    <li><b>Queen:</b> any distance, straight or diagonally.</li>
+    <li><b>King:</b> one square in any direction, never into danger.</li>
+  </ul>
+  <p><b>Castling:</b> move the king two squares toward a rook, and the rook hops over it. Neither may have moved, the squares between must be empty, and the king cannot be in check or cross an attacked square.</p>
+  <p><b>En passant:</b> if a pawn moves two squares and lands beside your pawn, you may capture it on your very next move as if it had moved one.</p>
+  <p><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</p>
+  <p><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
 <script src="three.min.js"></script>
 <script src="chess.js"></script>
 <script>
@@ -42,7 +95,7 @@ const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-document.body.prepend(renderer.domElement);
+$('stage').prepend(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xfff4e0, 0x25403a, .75));
 const sun = new THREE.DirectionalLight(0xffffff, .6);
@@ -59,7 +112,7 @@ function mesh(geo, material, y = 0, parent = scene) {
 }
 
 // Board
-mesh(new THREE.BoxGeometry(9, .4, 9), mat(0x4a2c1a), -.25);
+const frame = mesh(new THREE.BoxGeometry(9, .4, 9), mat(0x4a2c1a), -.25);
 const tiles = [];
 for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
   const t = mesh(new THREE.BoxGeometry(1, .1, 1), mat((r + f) % 2 ? 0xe9d8b4 : 0x8a5a36), -.05);
@@ -103,6 +156,34 @@ function makePiece(type, color) {
 }
 
 let selected = null, timer = null;
+const glyph = { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' };
+const cells = [];
+for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) {
+  const c = document.createElement('button');
+  c.dataset.square = 'abcdefgh'[f] + r;
+  c.onclick = () => pick(c.dataset.square);
+  $('flat').append(c); cells.push(c);
+}
+function draw2d(targets, last) {
+  cells.forEach(c => {
+    const s = c.dataset.square, p = game.get(s);
+    const dark = (s.charCodeAt(0) - 97 + +s[1]) % 2 === 1;
+    c.className = [dark && 'dark', last && (s === last.from || s === last.to) && 'last',
+      s === selected && 'sel', targets.includes(s) && 'target'].filter(Boolean).join(' ');
+    c.setAttribute('aria-label', s + (p ? ` ${p.color === 'w' ? 'white' : 'black'} ${p.type}` : ''));
+    const label = (s[0] === 'a' ? s[1] : '') + (s[1] === '1' ? s[0] : '');
+    c.innerHTML = (p ? `<span class="${p.color}">${glyph[p.type]}\uFE0E</span>` : '') +
+      (label ? `<small>${label}</small>` : '');
+  });
+}
+const tips = {
+  p: 'Pawn: moves forward, captures diagonally.',
+  n: 'Knight: moves in an L shape and can jump over pieces.',
+  b: 'Bishop: moves diagonally.',
+  r: 'Rook: moves in straight lines.',
+  q: 'Queen: moves straight or diagonally.',
+  k: 'King: moves one square. Keep it safe.'
+};
 function draw() {
   pieces.clear();
   game.board().forEach((row, i) => row.forEach((p, f) => {
@@ -119,6 +200,11 @@ function draw() {
     t.material.emissive.set(s === selected ? 0x886600 : targets.includes(s) ? 0x1f7a4a :
       last && (s === last.from || s === last.to) ? 0x443300 : 0);
   });
+  draw2d(targets, last);
+  $('tip').textContent = selected ? tips[game.get(selected).type] + (targets.length ? '' : ' It has no legal move right now.') :
+    game.in_checkmate() ? 'The king is attacked and cannot escape.' :
+    game.in_check() ? 'Check: move the king, block the attack or capture the attacker.' :
+    'Tap a piece to learn how it moves.';
   const side = game.turn() === 'w' ? 'White' : 'Black';
   $('status').textContent =
     game.in_checkmate() ? `Checkmate, ${side === 'White' ? 'Black' : 'White'} wins` :
@@ -192,7 +278,7 @@ function pick(square) {
 let yaw = 0, pitch = .95, zoom = 1, topView = false, moved = 0;
 const pointers = new Map(), ray = new THREE.Raycaster(), el = renderer.domElement;
 function aim() {
-  const d = Math.max(14, 12 / camera.aspect) * zoom;
+  const d = 14 * zoom;
   camera.position.set(d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), d * Math.cos(pitch) * Math.cos(yaw));
   camera.lookAt(0, 0, 0);
 }
@@ -217,7 +303,7 @@ el.onpointermove = e => {
 el.onpointerup = e => {
   pointers.delete(e.pointerId);
   if (moved > 8) return;
-  ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
+  ray.setFromCamera({ x: (e.clientX - el.getBoundingClientRect().left) / el.clientWidth * 2 - 1, y: 1 - (e.clientY - el.getBoundingClientRect().top) / el.clientHeight * 2 }, camera);
   const hit = ray.intersectObjects(tiles.concat(pieces.children), true)[0];
   if (!hit) return;
   let o = hit.object;
@@ -240,9 +326,65 @@ $('view').onclick = () => {
   $('view').textContent = topView ? 'Angled view' : 'Top view';
   aim();
 };
+$('learn').onclick = () => $('help').showModal();
+$('dim').onclick = () => {
+  const flat = $('dim').textContent === '2D view';
+  $('flat').style.display = flat ? 'grid' : 'none';
+  el.style.visibility = flat ? 'hidden' : 'visible';
+  $('view').hidden = flat;
+  $('dim').textContent = flat ? '3D view' : '2D view';
+};
+// Same themes and saved choice as Sudoku (name, background, text, panel, accent)
+const THEMES = {
+  wallpapers: ['Nature', '#1d2b28', '#ffffff', '#14201d', '#4ade80'],
+  ocean: ['Ocean', '#126180', '#f0f9fd', '#0d4a63', '#6fd3f2'],
+  night: ['Night', '#070b1f', '#e8ecff', '#141a38', '#a78bfa'],
+  light: ['Light', '#f0ffff', '#12303a', '#ffffff', '#0ea5b7'],
+  cyan: ['Green', '#195905', '#f0faea', '#1f6a0a', '#7bd957'],
+  pink: ['Pink', '#ffb6c1', '#4a1426', '#fff0f3', '#d6336c'],
+  khaki: ['Khaki', '#c3b091', '#2e2516', '#f3ecdd', '#8a6d2f'],
+  bluegreen: ['Blue', '#0d98ba', '#04222b', '#e6f7fb', '#065a70'],
+  peach: ['Cream', '#fbceb1', '#3d2314', '#fff8f3', '#d9733a'],
+  brown: ['Brown', '#654321', '#fbf1e6', '#4b3219', '#e0ac75'],
+  eggplant: ['Eggplant', '#614051', '#fbeff5', '#4a303e', '#e3a6c4'],
+  mint: ['Mint', '#c9ffe5', '#0d3324', '#f3fff9', '#0b7a55'],
+  sunflower: ['Sunflower', '#f5c71a', '#2e2405', '#fffbea', '#8a6100'],
+  fuchsia: ['Cerise', '#f400a1', '#1f0014', '#fff3fa', '#a8006f'],
+  lavender: ['Lavender', '#b19cd9', '#1f1433', '#f8f5fd', '#5e429c'],
+  silver: ['Silver', '#838996', '#0f1218', '#f4f5f7', '#44506b'],
+  copper: ['Copper', '#b87333', '#2a1608', '#f7ebdd', '#7a3f0f'],
+  rosybrown: ['Rosy Brown', '#bc8f8f', '#2b1414', '#f8eded', '#7d3f3f']
+};
+function applyTheme(id) {
+  if (!THEMES[id]) id = 'pink';
+  const [, bg, ink, panel, accent] = THEMES[id], root = document.documentElement.style;
+  const light = new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), .8);
+  const dark = new THREE.Color(accent).lerp(new THREE.Color('#666666'), .3);
+  document.body.dataset.theme = id;
+  Object.entries({ light: '#' + light.getHexString(), dark: '#' + dark.getHexString() })
+    .forEach(([k, v]) => root.setProperty('--' + k, v));
+  tiles.forEach((t, i) => t.material.color.copy((Math.floor(i / 8) + i % 8) % 2 ? light : dark));
+  frame.material.color.copy(dark).multiplyScalar(.45);
+  const tall = innerHeight > innerWidth;
+  document.body.style.backgroundImage = id === 'wallpapers' ?
+    `url(../${tall ? 'Sudoku_images_portrait' : 'sudoku_wallpapers'}/img${1 + Math.floor(Math.random() * (tall ? 12 : 27))}.jpg)` : '';
+}
+let saved;
+try { saved = localStorage.getItem('sudoku-theme-v2'); } catch (e) {}
+applyTheme(saved);
+for (const [id, [name, bg, , , accent]] of Object.entries(THEMES)) {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="sw" style="background:linear-gradient(135deg,${bg},${accent})"></span>${name}`;
+  b.onclick = () => {
+    applyTheme(id); $('colors').close();
+    try { localStorage.setItem('sudoku-theme-v2', id); } catch (e) {}
+  };
+  $('list').append(b);
+}
+$('themeBtn').onclick = () => $('colors').showModal();
 function resize() {
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
+  renderer.setSize($('stage').clientWidth, $('stage').clientWidth);
+  camera.aspect = 1;
   camera.updateProjectionMatrix(); aim();
 }
 addEventListener('resize', resize);
