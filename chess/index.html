@@ -6,176 +6,531 @@
 <title>3D Chess</title>
 <link rel="stylesheet" href="../theme.css">
 <style>
-  /* base rules matching Sudoku.html; theme.css adds the theme colours and glass buttons */
-  :root { --bg:#bfe3c9; --panel:#fff; --ink:#17243a; --mute:#6b7a90; --line:#b8c3d1; --btn:#fff; --on:#17243a; --onfg:#fff; --user:#2563d6; --edge:#aab3c0 }
+  /* Base rules matching Sudoku.html */
+  :root {
+    --bg:#bfe3c9;
+    --panel:#fff;
+    --ink:#17243a;
+    --mute:#6b7a90;
+    --line:#b8c3d1;
+    --btn:#fff;
+    --on:#17243a;
+    --onfg:#fff;
+    --user:#2563d6;
+    --edge:#aab3c0;
+  }
+
   * { box-sizing: border-box }
-  body { margin: 0; min-height: 100vh; display: flex; justify-content: center; padding: 16px; background: var(--bg) center / cover fixed; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    background: var(--bg) center / cover fixed;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
   main { width: 100%; max-width: 460px }
-  body[data-theme=wallpapers] main { background: var(--panel); border-radius: 14px; padding: 12px; align-self: flex-start }
-  h1 { margin: 0 0 10px; font-size: 1.95rem; font-weight: 800; letter-spacing: -.03em; text-align: center }
-  .controls, .tools { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr) }
-  .tools { grid-template-columns: repeat(2, 1fr); margin-top: 12px }
-  select, button { font: inherit; color: var(--ink); background: var(--btn); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer }
-  button, .controls select, .tools select { background-image: linear-gradient(rgba(255,255,255,.6), transparent 45%, rgba(0,0,0,.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 var(--edge), 0 5px 7px rgba(0,0,0,.2) }
-  .controls > *, .tools > * { width: 100%; height: 44px; padding: 0 8px 3px; font-size: 1rem; font-weight: 600; text-align: center; text-align-last: center }
+
+  body[data-theme=wallpapers] main {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 12px;
+    align-self: flex-start;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 1.95rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    text-align: center;
+  }
+
+  .controls, .tools {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 12px;
+  }
+
+  select, button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--btn);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  button, .controls select, .tools select {
+    background-image: linear-gradient(
+      rgba(255,255,255,.6),
+      transparent 45%,
+      rgba(0,0,0,.1)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.8),
+      0 3px 0 var(--edge),
+      0 5px 7px rgba(0,0,0,.2);
+  }
+
+  .controls > *, .tools > * {
+    width: 100%;
+    height: 44px;
+    padding: 0 8px 3px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-align-last: center;
+  }
+
   option { color: #111; background: #fff }
-  :focus-visible { outline: 3px solid var(--user); outline-offset: 1px }
+
+  :focus-visible {
+    outline: 3px solid var(--user);
+    outline-offset: 1px;
+  }
+
   .stats { margin: 12px 0 8px; font-size: .95rem }
   #status { font-weight: 600 }
-  #stage { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
   canvas { display: block; touch-action: none }
-  #flat { display: none; position: absolute; inset: 0; grid-template: repeat(8, 1fr) / repeat(8, 1fr) }
-  #flat button { position: relative; padding: 0; border: 0; border-radius: 0; min-width: 0; min-height: 0; background: var(--light); box-shadow: none; transform: none; font: calc(min(100vw - 32px, 460px) / 10.5)/1 "Segoe UI Symbol", "DejaVu Sans", serif }
+
+  #flat {
+    display: none;
+    position: absolute;
+    inset: 0;
+    grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  }
+
+  #flat button {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    min-width: 0;
+    min-height: 0;
+    background: var(--light);
+    box-shadow: none;
+    transform: none;
+    font: calc(min(100vw - 32px, 460px) / 10.5)/1
+      "Segoe UI Symbol", "DejaVu Sans", serif;
+  }
+
   #flat button.dark { background: var(--dark) }
   #flat button.last { background: #d8b968 }
   #flat button.sel { background: #e8a23a }
   #flat button.target { box-shadow: inset 0 0 0 4px #2fa36b }
   #flat .w { color: #fffaf0; -webkit-text-stroke: 1px #222 }
   #flat .b { color: #1e1d22; -webkit-text-stroke: 1px #eee }
-  #flat small { position: absolute; left: 2px; bottom: 1px; font: 11px system-ui; color: #1d2b28 }
-  #tip { min-height: 2.6em; margin: 8px 0 0; text-align: center; font-size: .85rem }
-  #rules, #levels, #promos { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+
+  #flat small {
+    position: absolute;
+    left: 2px;
+    bottom: 1px;
+    font: 11px system-ui;
+    color: #1d2b28;
+  }
+
+  #tip {
+    min-height: 2.6em;
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: .85rem;
+  }
+
+  /* Popup overlays */
+  #rules, #levels, #promos {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
   [hidden] { display: none !important }
-  .rules-card { width: 100%; max-width: 420px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border-radius: 32px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35) }
-  .rules-card h2 { flex: none; margin: 0 0 10px; font-size: 1.2rem; text-align: center }
-  .body { min-height: 0; overflow-y: auto; line-height: 1.5 }
+
+  .rules-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 32px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  .rules-card h2 {
+    flex: none;
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  .body {
+    min-height: 0;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
   .body ul { padding-left: 1.2em }
-  .close { flex: none; align-self: center; margin-top: 12px; height: 40px; padding: 0 28px 3px; font-weight: 600; border-radius: 999px !important }
-  #levels .rules-card, #promos .rules-card { width: fit-content; min-width: 220px }
+
+  .close {
+    flex: none;
+    align-self: center;
+    margin-top: 12px;
+    height: 40px;
+    padding: 0 28px 3px;
+    font-weight: 600;
+    border-radius: 999px !important;
+  }
+
+  #levels .rules-card,
+  #promos .rules-card {
+    width: fit-content;
+    min-width: 220px;
+  }
+
+  /* Difficulty and promotion buttons */
   .lvl-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    background: transparent !important;
+    min-height: 0;
+    background: none !important;
+    background-image: none !important;
+    border: 0 !important;
     box-shadow: none !important;
-    border: none !important;
+    padding: 0 !important;
   }
-  .lvl-list button { height: 44px; padding: 0 22px 3px; font-size: 1rem; font-weight: 600 }
+
+  .lvl-list button {
+    height: 44px;
+    padding: 0 22px 3px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
   .lvl-list button.on {
     background: var(--on);
     background-image: none;
     color: var(--onfg);
     border-color: var(--on);
   }
-  
-  .lvl-list button.on::after {content: " ✓";}
-  #lvlBtn::after, #promoBtn::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: middle; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0 }
+
+  .lvl-list button.on::after {
+    content: " ✓";
+  }
+
+  #lvlBtn::after,
+  #promoBtn::after {
+    content: "";
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+    border: 5px solid transparent;
+    border-top: 6px solid currentColor;
+    border-bottom: 0;
+  }
+
   #promoBtn::before { content: "Promote: " }
-  /* How to play: Sudoku's spacing, with Close at the bottom */
-  #rules .rules-card { padding: 0 20px 8px; overflow: hidden }
-  #rules h2 { margin: 14px 0 10px; text-align: left }
+
+  /* How to play */
+  #rules .rules-card {
+    padding: 0 20px 8px;
+    overflow: hidden;
+  }
+
+  #rules h2 {
+    margin: 14px 0 10px;
+    text-align: left;
+  }
+
   #rules .body { padding-right: 6px }
   #rules ul { margin: 0; padding-left: 1.2em }
   #rules li + li { margin-top: 6px }
-  #rules .close { height: 32px; margin-top: 8px; padding: 0 16px 2px; font-size: .85rem; line-height: 1 }
 
-  #levels .lvl-list {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0;
+  #rules .close {
+    height: 32px;
+    margin-top: 8px;
+    padding: 0 16px 2px;
+    font-size: .85rem;
+    line-height: 1;
   }
-  
-  #levels .lvl-list button.on {
-    background: var(--on);
-    background-image: none;
-    color: var(--onfg);
-    border-color: var(--on);
-  }  
 </style>
 </head>
+
 <body data-theme="pink">
+
 <main>
   <h1>Chess</h1>
+
   <div class="controls">
     <button id="learn">Help</button>
     <button id="lvlBtn" type="button">Medium</button>
+
     <select id="mode" hidden>
       <option value="1">Easy</option>
       <option value="2" selected>Medium</option>
       <option value="3">Hard</option>
       <option value="0">2 players</option>
     </select>
+
     <button id="new">New game</button>
   </div>
-  <div class="stats"><span id="status" role="status">Your move</span><span id="info"></span></div>
-  <div id="stage"><div id="flat" aria-label="Chess board"></div></div>
-  <p id="tip" aria-live="polite">Tap a piece to learn how it moves.</p>
+
+  <div class="stats">
+    <span id="status" role="status">Your move</span>
+    <span id="info"></span>
+  </div>
+
+  <div id="stage">
+    <div id="flat" aria-label="Chess board"></div>
+  </div>
+
+  <p id="tip" aria-live="polite">
+    Tap a piece to learn how it moves.
+  </p>
+
   <div class="tools">
     <button id="undo">Undo</button>
     <button id="dim">2D view</button>
     <button id="promoBtn" type="button">Queen</button>
+
     <select id="promo" hidden>
-      <option value="q">Promote: queen</option><option value="r">Promote: rook</option>
-      <option value="b">Promote: bishop</option><option value="n">Promote: knight</option>
+      <option value="q">Promote: queen</option>
+      <option value="r">Promote: rook</option>
+      <option value="b">Promote: bishop</option>
+      <option value="n">Promote: knight</option>
     </select>
+
     <button id="view">Top view</button>
   </div>
 </main>
-<div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2><div class="body"><ul>
-<li>White moves first, then players take turns. The goal is checkmate: attack the other king so that it cannot escape.</li>
-<li><b>Pawn:</b> one square forward, or two on its first move. It captures one square diagonally forward.</li>
-<li><b>Knight:</b> an L shape (two squares, then one to the side). It can jump over pieces.</li>
-<li><b>Bishop:</b> any distance diagonally.</li>
-<li><b>Rook:</b> any distance in a straight line.</li>
-<li><b>Queen:</b> any distance, straight or diagonally.</li>
-<li><b>King:</b> one square in any direction, never into danger.</li>
-<li><b>Castling:</b> move the king two squares toward a rook, and the rook hops over it. Neither may have moved, the squares between must be empty, and the king cannot be in check or cross an attacked square.</li>
-<li><b>En passant:</b> if a pawn moves two squares and lands beside your pawn, you may capture it on your very next move as if it had moved one.</li>
-<li><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</li>
-<li><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</li>
-</ul></div><button type="button" class="close">Close</button></div></div>
-<div id="levels" role="dialog" aria-modal="true" aria-label="Choose difficulty" hidden>
+
+<!-- How to play popup -->
+<div id="rules" role="dialog" aria-modal="true"
+     aria-label="How to play" hidden>
+  <div class="rules-card">
+    <h2>How to play</h2>
+
+    <div class="body">
+      <ul>
+        <li>
+          White moves first, then players take turns.
+          The goal is checkmate: attack the other king
+          so that it cannot escape.
+        </li>
+        <li>
+          <b>Pawn:</b> one square forward, or two on its
+          first move. It captures one square diagonally forward.
+        </li>
+        <li>
+          <b>Knight:</b> an L shape (two squares, then one
+          to the side). It can jump over pieces.
+        </li>
+        <li><b>Bishop:</b> any distance diagonally.</li>
+        <li><b>Rook:</b> any distance in a straight line.</li>
+        <li>
+          <b>Queen:</b> any distance, straight or diagonally.
+        </li>
+        <li>
+          <b>King:</b> one square in any direction,
+          never into danger.
+        </li>
+        <li>
+          <b>Castling:</b> move the king two squares toward
+          a rook, and the rook hops over it. Neither may
+          have moved, the squares between must be empty,
+          and the king cannot be in check or cross an
+          attacked square.
+        </li>
+        <li>
+          <b>En passant:</b> if a pawn moves two squares
+          and lands beside your pawn, you may capture it
+          on your very next move as if it had moved one.
+        </li>
+        <li>
+          <b>Promotion:</b> a pawn reaching the far side
+          becomes a queen, rook, bishop or knight.
+        </li>
+        <li>
+          <b>First tips:</b> fight for the centre,
+          bring out knights and bishops early,
+          and castle to keep your king safe.
+        </li>
+      </ul>
+    </div>
+
+    <button type="button" class="close">Close</button>
+  </div>
+</div>
+
+<!-- Difficulty popup: no inner box or Close button -->
+<div id="levels" role="dialog" aria-modal="true"
+     aria-label="Choose difficulty" hidden>
   <div class="rules-card">
     <h2>Choose difficulty</h2>
-    <div class="body lvl-list">
-      <button type="button" data-for="mode" data-value="1">Easy</button>
-      <button type="button" data-for="mode" data-value="2">Medium</button>
-      <button type="button" data-for="mode" data-value="3">Hard</button>
-      <button type="button" data-for="mode" data-value="0">2 players</button>
+
+    <div class="lvl-list">
+      <button type="button"
+              data-for="mode"
+              data-value="1">Easy</button>
+
+      <button type="button"
+              data-for="mode"
+              data-value="2">Medium</button>
+
+      <button type="button"
+              data-for="mode"
+              data-value="3">Hard</button>
+
+      <button type="button"
+              data-for="mode"
+              data-value="0">2 players</button>
     </div>
   </div>
 </div>
-<div id="promos" role="dialog" aria-modal="true" aria-label="Promote pawn to" hidden><div class="rules-card"><h2>Promote pawn to</h2><div class="body lvl-list"><button type="button" data-for="promo" data-value="q">Queen</button><button type="button" data-for="promo" data-value="r">Rook</button><button type="button" data-for="promo" data-value="b">Bishop</button><button type="button" data-for="promo" data-value="n">Knight</button></div><button type="button" class="close">Close</button></div></div>
+
+<!-- Pawn promotion popup -->
+<div id="promos" role="dialog" aria-modal="true"
+     aria-label="Promote pawn to" hidden>
+  <div class="rules-card">
+    <h2>Promote pawn to</h2>
+
+    <div class="body lvl-list">
+      <button type="button"
+              data-for="promo"
+              data-value="q">Queen</button>
+
+      <button type="button"
+              data-for="promo"
+              data-value="r">Rook</button>
+
+      <button type="button"
+              data-for="promo"
+              data-value="b">Bishop</button>
+
+      <button type="button"
+              data-for="promo"
+              data-value="n">Knight</button>
+    </div>
+
+    <button type="button" class="close">Close</button>
+  </div>
+</div>
+
 <script src="three.min.js"></script>
 <script src="chess.js"></script>
+
 <script>
 const game = new Chess();
 const $ = id => document.getElementById(id);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: true
+});
+
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 $('stage').prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x25403a, .75));
+scene.add(
+  new THREE.HemisphereLight(0xfff4e0, 0x25403a, .75)
+);
+
 const sun = new THREE.DirectionalLight(0xffffff, .6);
-sun.position.set(4, 10, 5); sun.castShadow = true;
+sun.position.set(4, 10, 5);
+sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+
+Object.assign(sun.shadow.camera, {
+  left: -6,
+  right: 6,
+  top: 6,
+  bottom: -6
+});
+
 scene.add(sun);
 
-const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .45 });
+const mat = c => new THREE.MeshStandardMaterial({
+  color: c,
+  roughness: .45
+});
+
 function mesh(geo, material, y = 0, parent = scene) {
   const m = new THREE.Mesh(geo, material);
-  m.position.y = y; m.castShadow = m.receiveShadow = true;
-  parent.add(m); return m;
+  m.position.y = y;
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
 }
 
 // Board
-const frame = mesh(new THREE.BoxGeometry(9, .4, 9), mat(0x4a2c1a), -.25);
+const frame = mesh(
+  new THREE.BoxGeometry(9, .4, 9),
+  mat(0x4a2c1a),
+  -.25
+);
+
 const tiles = [];
-for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
-  const t = mesh(new THREE.BoxGeometry(1, .1, 1), mat((r + f) % 2 ? 0xe9d8b4 : 0x8a5a36), -.05);
-  t.position.x = f - 3.5; t.position.z = 3.5 - r;
-  t.userData.square = 'abcdefgh'[f] + (r + 1);
-  tiles.push(t);
+
+for (let r = 0; r < 8; r++) {
+  for (let f = 0; f < 8; f++) {
+    const t = mesh(
+      new THREE.BoxGeometry(1, .1, 1),
+      mat((r + f) % 2 ? 0xe9d8b4 : 0x8a5a36),
+      -.05
+    );
+
+    t.position.x = f - 3.5;
+    t.position.z = 3.5 - r;
+    t.userData.square = 'abcdefgh'[f] + (r + 1);
+    tiles.push(t);
+  }
 }
 
 // Pieces
-const lathe = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 24);
-const base = [[0,0],[.34,0],[.34,.1],[.24,.16]];
+const lathe = pts => new THREE.LatheGeometry(
+  pts.map(p => new THREE.Vector2(p[0], p[1])),
+  24
+);
+
+const base = [
+  [0,0],
+  [.34,0],
+  [.34,.1],
+  [.24,.16]
+];
+
 const profiles = {
   p: [[.12,.45],[.2,.5],[.1,.54]],
   r: [[.2,.55],[.29,.6],[.29,.82],[0,.82]],
@@ -184,50 +539,115 @@ const profiles = {
   q: [[.11,.85],[.23,.9],[.14,.95],[.26,1.17],[0,1.12]],
   k: [[.12,.9],[.24,.96],[.17,1],[.22,1.18],[0,1.2]]
 };
+
 const geos = {};
-for (const k in profiles) geos[k] = lathe(base.concat(profiles[k]));
+
+for (const k in profiles) {
+  geos[k] = lathe(base.concat(profiles[k]));
+}
+
 const head = new THREE.Shape();
-[[-.22,0],[.2,0],[.14,.3],[.3,.34],[.3,.48],[.06,.66],[.02,.78],[-.08,.66],[-.2,.5],[-.24,.25]]
-  .forEach((p, i) => i ? head.lineTo(p[0], p[1]) : head.moveTo(p[0], p[1]));
-const horse = new THREE.ExtrudeGeometry(head, { depth: .2, bevelSize: .03, bevelThickness: .03 });
+
+[
+  [-.22,0],[.2,0],[.14,.3],[.3,.34],[.3,.48],
+  [.06,.66],[.02,.78],[-.08,.66],[-.2,.5],[-.24,.25]
+].forEach((p, i) =>
+  i ? head.lineTo(p[0], p[1]) : head.moveTo(p[0], p[1])
+);
+
+const horse = new THREE.ExtrudeGeometry(head, {
+  depth: .2,
+  bevelSize: .03,
+  bevelThickness: .03
+});
+
 horse.translate(0, 0, -.1);
-const white = mat(0xfaf1dc), black = mat(0x2b2a30);
-const pieces = new THREE.Group(); scene.add(pieces);
+
+const white = mat(0xfaf1dc);
+const black = mat(0x2b2a30);
+const pieces = new THREE.Group();
+
+scene.add(pieces);
 
 function makePiece(type, color) {
-  const m = color === 'w' ? white : black, g = new THREE.Group();
+  const m = color === 'w' ? white : black;
+  const g = new THREE.Group();
+
   mesh(geos[type], m, 0, g);
-  if (type === 'p') mesh(new THREE.SphereGeometry(.15, 20, 14), m, .65, g);
-  if (type === 'n') mesh(horse, m, .25, g).rotation.y = color === 'w' ? Math.PI / 2 : -Math.PI / 2;
-  if (type === 'q') mesh(new THREE.SphereGeometry(.08, 12, 10), m, 1.2, g);
+
+  if (type === 'p') {
+    mesh(new THREE.SphereGeometry(.15, 20, 14), m, .65, g);
+  }
+
+  if (type === 'n') {
+    mesh(horse, m, .25, g).rotation.y =
+      color === 'w' ? Math.PI / 2 : -Math.PI / 2;
+  }
+
+  if (type === 'q') {
+    mesh(new THREE.SphereGeometry(.08, 12, 10), m, 1.2, g);
+  }
+
   if (type === 'k') {
     mesh(new THREE.BoxGeometry(.08, .28, .08), m, 1.32, g);
     mesh(new THREE.BoxGeometry(.22, .08, .08), m, 1.34, g);
   }
+
   return g;
 }
 
-let selected = null, timer = null;
-const glyph = { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' };
+let selected = null;
+let timer = null;
+
+const glyph = {
+  p: '♟',
+  r: '♜',
+  n: '♞',
+  b: '♝',
+  q: '♛',
+  k: '♚'
+};
+
 const cells = [];
-for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) {
-  const c = document.createElement('button');
-  c.dataset.square = 'abcdefgh'[f] + r;
-  c.onclick = () => pick(c.dataset.square);
-  $('flat').append(c); cells.push(c);
+
+for (let r = 8; r >= 1; r--) {
+  for (let f = 0; f < 8; f++) {
+    const c = document.createElement('button');
+    c.dataset.square = 'abcdefgh'[f] + r;
+    c.onclick = () => pick(c.dataset.square);
+    $('flat').append(c);
+    cells.push(c);
+  }
 }
+
 function draw2d(targets, last) {
   cells.forEach(c => {
-    const s = c.dataset.square, p = game.get(s);
+    const s = c.dataset.square;
+    const p = game.get(s);
     const dark = (s.charCodeAt(0) - 97 + +s[1]) % 2 === 1;
-    c.className = [dark && 'dark', last && (s === last.from || s === last.to) && 'last',
-      s === selected && 'sel', targets.includes(s) && 'target'].filter(Boolean).join(' ');
-    c.setAttribute('aria-label', s + (p ? ` ${p.color === 'w' ? 'white' : 'black'} ${p.type}` : ''));
-    const label = (s[0] === 'a' ? s[1] : '') + (s[1] === '1' ? s[0] : '');
-    c.innerHTML = (p ? `<span class="${p.color}">${glyph[p.type]}\uFE0E</span>` : '') +
+
+    c.className = [
+      dark && 'dark',
+      last && (s === last.from || s === last.to) && 'last',
+      s === selected && 'sel',
+      targets.includes(s) && 'target'
+    ].filter(Boolean).join(' ');
+
+    c.setAttribute(
+      'aria-label',
+      s + (p ? ` ${p.color === 'w' ? 'white' : 'black'} ${p.type}` : '')
+    );
+
+    const label =
+      (s[0] === 'a' ? s[1] : '') +
+      (s[1] === '1' ? s[0] : '');
+
+    c.innerHTML =
+      (p ? `<span class="${p.color}">${glyph[p.type]}\uFE0E</span>` : '') +
       (label ? `<small>${label}</small>` : '');
   });
 }
+
 const tips = {
   p: 'Pawn: moves forward, captures diagonally.',
   n: 'Knight: moves in an L shape and can jump over pieces.',
@@ -236,199 +656,502 @@ const tips = {
   q: 'Queen: moves straight or diagonally.',
   k: 'King: moves one square. Keep it safe.'
 };
+
 function draw() {
   pieces.clear();
+
   game.board().forEach((row, i) => row.forEach((p, f) => {
     if (!p) return;
+
     const g = makePiece(p.type, p.color);
     g.position.set(f - 3.5, 0, i - 3.5);
     g.userData.square = 'abcdefgh'[f] + (8 - i);
     pieces.add(g);
   }));
-  const targets = selected ? game.moves({ square: selected, verbose: true }).map(m => m.to) : [];
+
+  const targets = selected
+    ? game.moves({
+        square: selected,
+        verbose: true
+      }).map(m => m.to)
+    : [];
+
   const last = game.history({ verbose: true }).pop();
+
   tiles.forEach(t => {
     const s = t.userData.square;
-    t.material.emissive.set(s === selected ? 0x886600 : targets.includes(s) ? 0x1f7a4a :
-      last && (s === last.from || s === last.to) ? 0x443300 : 0);
+
+    t.material.emissive.set(
+      s === selected ? 0x886600 :
+      targets.includes(s) ? 0x1f7a4a :
+      last && (s === last.from || s === last.to)
+        ? 0x443300 : 0
+    );
   });
+
   draw2d(targets, last);
-  $('tip').textContent = selected ? tips[game.get(selected).type] + (targets.length ? '' : ' It has no legal move right now.') :
-    game.in_checkmate() ? 'The king is attacked and cannot escape.' :
-    game.in_check() ? 'Check: move the king, block the attack or capture the attacker.' :
-    'Tap a piece to learn how it moves.';
+
+  $('tip').textContent = selected
+    ? tips[game.get(selected).type] +
+      (targets.length ? '' : ' It has no legal move right now.')
+    : game.in_checkmate()
+      ? 'The king is attacked and cannot escape.'
+      : game.in_check()
+        ? 'Check: move the king, block the attack or capture the attacker.'
+        : 'Tap a piece to learn how it moves.';
+
   const side = game.turn() === 'w' ? 'White' : 'Black';
+
   $('status').textContent =
-    game.in_checkmate() ? `Checkmate, ${side === 'White' ? 'Black' : 'White'} wins` :
-    game.in_draw() || game.in_stalemate() || game.in_threefold_repetition() ? 'Draw' :
-    (timer ? 'Computer is thinking' : `${side} to move`) + (game.in_check() ? ', check' : '');
+    game.in_checkmate()
+      ? `Checkmate, ${side === 'White' ? 'Black' : 'White'} wins`
+      : game.in_draw() ||
+        game.in_stalemate() ||
+        game.in_threefold_repetition()
+        ? 'Draw'
+        : (timer ? 'Computer is thinking' : `${side} to move`) +
+          (game.in_check() ? ', check' : '');
 }
 
 // Computer player: alpha-beta search
-const value = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+const value = {
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 0
+};
+
 function score() {
   let s = 0;
+
   game.board().forEach((row, i) => row.forEach((p, f) => {
     if (!p) return;
-    const centre = 7 - Math.abs(3.5 - i) - Math.abs(3.5 - f);
-    const extra = p.type === 'k' ? -centre * 4 :
-      p.type === 'p' ? (p.color === 'w' ? 6 - i : i - 1) * 8 + centre * 2 : centre * 5;
-    s += (value[p.type] + extra) * (p.color === 'w' ? 1 : -1);
+
+    const centre =
+      7 - Math.abs(3.5 - i) - Math.abs(3.5 - f);
+
+    const extra = p.type === 'k'
+      ? -centre * 4
+      : p.type === 'p'
+        ? (p.color === 'w' ? 6 - i : i - 1) * 8 + centre * 2
+        : centre * 5;
+
+    s += (value[p.type] + extra) *
+      (p.color === 'w' ? 1 : -1);
   }));
+
   return game.turn() === 'w' ? s : -s;
 }
+
 function search(depth, a, b) {
   let moves = game.moves({ verbose: true });
-  if (!moves.length) return game.in_check() ? -100000 - depth : 0;
+
+  if (!moves.length) {
+    return game.in_check() ? -100000 - depth : 0;
+  }
+
   if (depth <= 0) {
     const stand = score();
+
     if (stand >= b || depth <= -2) return stand;
+
     a = Math.max(a, stand);
     moves = moves.filter(m => m.captured);
   }
-  moves.sort((x, y) => (value[y.captured] || 0) - (value[x.captured] || 0));
+
+  moves.sort(
+    (x, y) =>
+      (value[y.captured] || 0) -
+      (value[x.captured] || 0)
+  );
+
   for (const m of moves) {
     game.move(m);
+
     const v = -search(depth - 1, -b, -a);
     game.undo();
+
     if (v >= b) return v;
+
     a = Math.max(a, v);
   }
+
   return a;
 }
+
 function computerMove() {
   const depth = +$('mode').value;
-  let best, top = -Infinity;
-  for (const m of game.moves({ verbose: true }).sort(() => Math.random() - .5)) {
+  let best;
+  let top = -Infinity;
+
+  for (const m of game.moves({ verbose: true })
+    .sort(() => Math.random() - .5)) {
+
     game.move(m);
-    const v = game.in_threefold_repetition() ? 0 : -search(depth - 1, -Infinity, -top);
+
+    const v = game.in_threefold_repetition()
+      ? 0
+      : -search(depth - 1, -Infinity, -top);
+
     game.undo();
-    if (v > top) { top = v; best = m; }
+
+    if (v > top) {
+      top = v;
+      best = m;
+    }
   }
+
   timer = null;
+
   if (best) game.move(best);
+
   draw();
 }
+
 function maybeReply() {
-  if ($('mode').value !== '0' && game.turn() === 'b' && !game.game_over()) {
+  if (
+    $('mode').value !== '0' &&
+    game.turn() === 'b' &&
+    !game.game_over()
+  ) {
     timer = setTimeout(computerMove, 250);
   }
+
   draw();
 }
 
 function pick(square) {
   if (timer || game.game_over()) return;
-  if (selected && game.move({ from: selected, to: square, promotion: $('promo').value })) {
-    selected = null; maybeReply(); return;
+
+  if (
+    selected &&
+    game.move({
+      from: selected,
+      to: square,
+      promotion: $('promo').value
+    })
+  ) {
+    selected = null;
+    maybeReply();
+    return;
   }
+
   const p = game.get(square);
-  selected = p && p.color === game.turn() ? square : null;
+
+  selected =
+    p && p.color === game.turn() ? square : null;
+
   draw();
 }
 
-// Camera: drag to rotate, pinch or scroll to zoom, tap to play
-let yaw = 0, pitch = .95, zoom = 1, topView = false, moved = 0;
-const pointers = new Map(), ray = new THREE.Raycaster(), el = renderer.domElement;
+// Camera controls
+let yaw = 0;
+let pitch = .95;
+let zoom = 1;
+let topView = false;
+let moved = 0;
+
+const pointers = new Map();
+const ray = new THREE.Raycaster();
+const el = renderer.domElement;
+
 function aim() {
   const d = 14 * zoom;
-  camera.position.set(d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), d * Math.cos(pitch) * Math.cos(yaw));
+
+  camera.position.set(
+    d * Math.cos(pitch) * Math.sin(yaw),
+    d * Math.sin(pitch),
+    d * Math.cos(pitch) * Math.cos(yaw)
+  );
+
   camera.lookAt(0, 0, 0);
 }
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const gap = () => { const [p, q] = [...pointers.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+
+const clamp = (v, lo, hi) =>
+  Math.min(hi, Math.max(lo, v));
+
+const gap = () => {
+  const [p, q] = [...pointers.values()];
+  return Math.hypot(p.x - q.x, p.y - q.y);
+};
+
 el.onpointerdown = e => {
   el.setPointerCapture(e.pointerId);
-  if (!pointers.size) moved = 0; else moved = 99;
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (!pointers.size) moved = 0;
+  else moved = 99;
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
 };
+
 el.onpointermove = e => {
   const p = pointers.get(e.pointerId);
   if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+
+  const dx = e.clientX - p.x;
+  const dy = e.clientY - p.y;
+
   const before = pointers.size === 2 ? gap() : 0;
-  p.x = e.clientX; p.y = e.clientY;
+
+  p.x = e.clientX;
+  p.y = e.clientY;
+
   moved += Math.abs(dx) + Math.abs(dy);
-  if (before) zoom = clamp(zoom * before / gap(), .6, 1.6);
-  else if (moved > 8) { yaw -= dx * .008; pitch = clamp(pitch + dy * .006, .35, 1.56); }
+
+  if (before) {
+    zoom = clamp(zoom * before / gap(), .6, 1.6);
+  } else if (moved > 8) {
+    yaw -= dx * .008;
+    pitch = clamp(pitch + dy * .006, .35, 1.56);
+  }
+
   aim();
 };
+
 el.onpointerup = e => {
   pointers.delete(e.pointerId);
+
   if (moved > 8) return;
-  ray.setFromCamera({ x: (e.clientX - el.getBoundingClientRect().left) / el.clientWidth * 2 - 1, y: 1 - (e.clientY - el.getBoundingClientRect().top) / el.clientHeight * 2 }, camera);
-  const hit = ray.intersectObjects(tiles.concat(pieces.children), true)[0];
+
+  ray.setFromCamera({
+    x: (e.clientX - el.getBoundingClientRect().left) /
+      el.clientWidth * 2 - 1,
+    y: 1 - (e.clientY - el.getBoundingClientRect().top) /
+      el.clientHeight * 2
+  }, camera);
+
+  const hit = ray.intersectObjects(
+    tiles.concat(pieces.children),
+    true
+  )[0];
+
   if (!hit) return;
+
   let o = hit.object;
-  while (!o.userData.square) o = o.parent;
+
+  while (!o.userData.square) {
+    o = o.parent;
+  }
+
   pick(o.userData.square);
 };
-el.onpointercancel = e => pointers.delete(e.pointerId);
-el.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom + e.deltaY * .001, .6, 1.6); aim(); }, { passive: false });
 
-function stop() { clearTimeout(timer); timer = null; selected = null; }
-$('new').onclick = () => { stop(); game.reset(); draw(); };
-$('undo').onclick = () => {
-  stop(); game.undo();
-  if ($('mode').value !== '0' && game.turn() === 'b') game.undo();
+el.onpointercancel = e =>
+  pointers.delete(e.pointerId);
+
+el.addEventListener('wheel', e => {
+  e.preventDefault();
+
+  zoom = clamp(
+    zoom + e.deltaY * .001,
+    .6,
+    1.6
+  );
+
+  aim();
+}, { passive: false });
+
+// Game controls
+function stop() {
+  clearTimeout(timer);
+  timer = null;
+  selected = null;
+}
+
+$('new').onclick = () => {
+  stop();
+  game.reset();
   draw();
 };
-$('mode').onchange = () => { stop(); maybeReply(); };
+
+$('undo').onclick = () => {
+  stop();
+  game.undo();
+
+  if (
+    $('mode').value !== '0' &&
+    game.turn() === 'b'
+  ) {
+    game.undo();
+  }
+
+  draw();
+};
+
+$('mode').onchange = () => {
+  stop();
+  maybeReply();
+};
+
 $('view').onclick = () => {
-  topView = !topView; pitch = topView ? 1.56 : .95; yaw = 0;
-  $('view').textContent = topView ? 'Angled view' : 'Top view';
+  topView = !topView;
+  pitch = topView ? 1.56 : .95;
+  yaw = 0;
+
+  $('view').textContent = topView
+    ? 'Angled view'
+    : 'Top view';
+
   aim();
 };
+
 $('dim').onclick = () => {
   const flat = $('dim').textContent === '2D view';
+
   $('flat').style.display = flat ? 'grid' : 'none';
   el.style.visibility = flat ? 'hidden' : 'visible';
   $('view').hidden = flat;
-  $('dim').textContent = flat ? '3D view' : '2D view';
+
+  $('dim').textContent = flat
+    ? '3D view'
+    : '2D view';
 };
+
+// Theme integration
 function setWallpaper() {}
+
 var wallIdx = 0;
+
 function applyTheme() {
   const id = document.body.dataset.theme;
-  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#22d3ee';
-  const light = new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), .8);
-  const dark = new THREE.Color(accent).lerp(new THREE.Color('#666666'), .3);
-  document.body.style.setProperty('--light', '#' + light.getHexString());
-  document.body.style.setProperty('--dark', '#' + dark.getHexString());
-  tiles.forEach((t, i) => t.material.color.copy((Math.floor(i / 8) + i % 8) % 2 ? light : dark));
+
+  const accent = getComputedStyle(document.body)
+    .getPropertyValue('--accent').trim() || '#22d3ee';
+
+  const light = new THREE.Color(accent)
+    .lerp(new THREE.Color('#ffffff'), .8);
+
+  const dark = new THREE.Color(accent)
+    .lerp(new THREE.Color('#666666'), .3);
+
+  document.body.style.setProperty(
+    '--light',
+    '#' + light.getHexString()
+  );
+
+  document.body.style.setProperty(
+    '--dark',
+    '#' + dark.getHexString()
+  );
+
+  tiles.forEach((t, i) =>
+    t.material.color.copy(
+      (Math.floor(i / 8) + i % 8) % 2
+        ? light
+        : dark
+    )
+  );
+
   frame.material.color.copy(dark).multiplyScalar(.45);
+
   const tall = innerHeight > innerWidth;
-  document.body.style.backgroundImage = id === 'wallpapers' ?
-    `url(../${tall ? 'Sudoku_images_portrait' : 'sudoku_wallpapers'}/img${1 + Math.floor(Math.random() * (tall ? 12 : 27))}.jpg)` : '';
+
+  document.body.style.backgroundImage =
+    id === 'wallpapers'
+      ? `url(../${tall
+          ? 'Sudoku_images_portrait'
+          : 'sudoku_wallpapers'
+        }/img${1 + Math.floor(
+          Math.random() * (tall ? 12 : 27)
+        )}.jpg)`
+      : '';
 }
-function updateTimerTint() { applyTheme(); }
+
+function updateTimerTint() {
+  applyTheme();
+}
+
+// Popup controls
 const popups = ['rules', 'levels', 'promos'];
-const openPopup = id => popups.forEach(p => { $(p).hidden = p !== id; });
-popups.forEach(p => { $(p).onclick = e => { if (e.target === $(p) || e.target.classList.contains('close')) openPopup(); }; });
-function mark() {
-  document.querySelectorAll('[data-for]').forEach(b => b.classList.toggle('on', $(b.dataset.for).value === b.dataset.value));
-}
-document.querySelectorAll('[data-for]').forEach(b => b.onclick = () => {
-  const select = $(b.dataset.for);
-  select.value = b.dataset.value;
-  $(select.id === 'mode' ? 'lvlBtn' : 'promoBtn').textContent = b.textContent;
-  if (select.onchange) select.onchange();
-  openPopup();
+
+const openPopup = id =>
+  popups.forEach(p => {
+    $(p).hidden = p !== id;
+  });
+
+popups.forEach(p => {
+  $(p).onclick = e => {
+    if (
+      e.target === $(p) ||
+      e.target.classList.contains('close')
+    ) {
+      openPopup();
+    }
+  };
 });
-$('learn').onclick = () => openPopup('rules');
-$('lvlBtn').onclick = () => { mark(); openPopup('levels'); };
-$('promoBtn').onclick = () => { mark(); openPopup('promos'); };
-function resize() {
-  renderer.setSize($('stage').clientWidth, $('stage').clientWidth);
-  camera.aspect = 1;
-  camera.updateProjectionMatrix(); aim();
+
+function mark() {
+  document.querySelectorAll('[data-for]').forEach(b => {
+    b.classList.toggle(
+      'on',
+      $(b.dataset.for).value === b.dataset.value
+    );
+  });
 }
+
+document.querySelectorAll('[data-for]').forEach(b => {
+  b.onclick = () => {
+    const select = $(b.dataset.for);
+
+    select.value = b.dataset.value;
+
+    $(select.id === 'mode'
+      ? 'lvlBtn'
+      : 'promoBtn'
+    ).textContent = b.textContent;
+
+    if (select.onchange) {
+      select.onchange();
+    }
+
+    openPopup();
+  };
+});
+
+$('learn').onclick = () =>
+  openPopup('rules');
+
+$('lvlBtn').onclick = () => {
+  mark();
+  openPopup('levels');
+};
+
+$('promoBtn').onclick = () => {
+  mark();
+  openPopup('promos');
+};
+
+// Resize and rendering
+function resize() {
+  renderer.setSize(
+    $('stage').clientWidth,
+    $('stage').clientWidth
+  );
+
+  camera.aspect = 1;
+  camera.updateProjectionMatrix();
+  aim();
+}
+
 addEventListener('resize', resize);
-resize(); draw();
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+
+resize();
+draw();
+
+renderer.setAnimationLoop(() =>
+  renderer.render(scene, camera)
+);
 </script>
+
 <script src="../theme.js"></script>
 <script>
 applyTheme();
 </script>
+
 </body>
 </html>
