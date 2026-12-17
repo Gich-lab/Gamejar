@@ -1,4 +1,3 @@
-
 /*
  * Premium 3D Chess enhancements
  *
@@ -126,8 +125,7 @@
   scene.add(marker);
 
   // Legal destination indicators.
-  // Ring colours are determined by the actual tile material,
-  // so they automatically adapt to the active board theme.
+  // White rings on dark squares and black rings on light squares.
   const moveIndicators = new Map();
 
   const moveCycle = 3.2;
@@ -152,12 +150,12 @@
     );
   }
 
-  // Bright cells get black rings.
-  // Dark cells get white rings.
+  // Light squares get black rings.
+  // Dark squares get white rings.
   function getMoveRingColor(tile) {
-    return getTileLuminance(tile) > 0.35
-      ? 0x000000
-      : 0xffffff;
+    return getTileLuminance(tile) < 0.5
+      ? 0xffffff
+      : 0x000000;
   }
 
   function createMoveIndicator(tile) {
@@ -670,7 +668,7 @@
     }
 
     // Animated legal destination indicators.
-    // Ring colours automatically follow the active theme.
+    // Black or white rings adapt to the active theme.
     updateMoveIndicators(t);
 
     renderer.render(scene, camera);
