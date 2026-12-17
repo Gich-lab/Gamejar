@@ -44,7 +44,16 @@
   #levels .rules-card, #promos .rules-card { width: fit-content; min-width: 220px }
   .lvl-list { display: flex; flex-direction: column; gap: 8px }
   .lvl-list button { height: 44px; padding: 0 22px 3px; font-size: 1rem; font-weight: 600 }
-  .lvl-list button.on::after { content: " ✓" }
+  .lvl-list button.on {
+    background: var(--on);
+    background-image: none;
+    color: var(--onfg);
+    border-color: var(--on);
+  }
+  
+  .lvl-list button.on::after {
+    content: " ✓";
+  }
   #lvlBtn::after, #promoBtn::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: middle; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0 }
   #promoBtn::before { content: "Promote: " }
   /* How to play: Sudoku's spacing, with Close at the bottom */
