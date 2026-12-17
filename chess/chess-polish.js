@@ -228,8 +228,8 @@
         ring.material.color.setHex(ringColor);
 
         if (reduced) {
-          ring.scale.setScalar(0.65);
-          ring.material.opacity = 0.55;
+          ring.scale.setScalar(0.85);
+          ring.material.opacity = 0.35 + 0.25 * Math.sin(t * 2);
           return;
         }
 
