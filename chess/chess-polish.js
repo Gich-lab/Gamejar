@@ -108,11 +108,12 @@
 
   // Selected-square marker.
   const marker = new THREE.Mesh(
-    new THREE.TorusGeometry(0.35, 0.023, 8, 40),
+    new THREE.TorusGeometry(0.39, 0.05, 8, 48),
     new THREE.MeshBasicMaterial({
-      color: 0x54f3b0,
+      color: 0xff7a00,
+      toneMapped: false,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.95,
       depthWrite: false
     })
   );
@@ -228,8 +229,8 @@
         ring.material.color.setHex(ringColor);
 
         if (reduced) {
-          ring.scale.setScalar(0.85);
-          ring.material.opacity = 0.35 + 0.25 * Math.sin(t * 2);
+          ring.scale.setScalar(0.65);
+          ring.material.opacity = 0.55;
           return;
         }
 
@@ -461,15 +462,15 @@
   }
 
   function styleGlowMaterial(material) {
-    const green = new THREE.Color(0x75ffad);
+    const orange = new THREE.Color(0xff7a00);
 
     if (material.color) {
-      material.color.lerp(green, 0.28);
+      material.color.copy(orange);
     }
 
     if (material.emissive) {
-      material.emissive.set(0x00ff66);
-      material.emissiveIntensity = 0.4;
+      material.emissive.copy(orange);
+      material.emissiveIntensity = 0.8;
     }
 
     material.transparent = true;
@@ -490,7 +491,8 @@
 
     glowPiece.position.set(0, 0, 0);
     glowPiece.rotation.set(0, 0, 0);
-    glowPiece.scale.set(1, 1, 1);
+    // slightly larger than the piece, so the glow shows around it
+    glowPiece.scale.set(1.18, 1.07, 1.18);
 
     glowPiece.traverse(obj => {
       if (!obj.isMesh || !obj.material) return;
@@ -539,14 +541,14 @@
     );
 
     const pulse = reduced
-      ? 0.30
-      : 0.22 + 0.10 * (
+      ? 0.5
+      : 0.42 + 0.18 * (
           0.5 + 0.5 * Math.sin(t * 2.2)
         );
 
     const emissivePulse = reduced
-      ? 0.4
-      : 0.3 + 0.18 * (
+      ? 0.8
+      : 0.7 + 0.3 * (
           0.5 + 0.5 * Math.sin(t * 2.2)
         );
 
@@ -656,8 +658,8 @@
       marker.visible = true;
 
       marker.material.opacity = reduced
-        ? 0.65
-        : 0.52 + 0.18 * Math.sin(t * 3);
+        ? 0.95
+        : 0.85 + 0.15 * Math.sin(t * 3);
 
     } else {
       marker.visible = false;
