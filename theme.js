@@ -36,6 +36,11 @@
     current = 'pink';
   }
 
+  // Use Pink if Chess previously had Nature selected
+  if (document.title === '3D Chess' && current === 'wallpapers') {
+    current = 'pink';
+  }
+  
   /*make the html element and browser bar use the same color*/
   const startMeta = document.querySelector('meta[name="theme-color"]');
   const startColor = startMeta ? startMeta.content : null;   // your page's original bar color
