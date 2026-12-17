@@ -1,3 +1,4 @@
+
 /*
  * Premium 3D Chess enhancements
  *
@@ -76,7 +77,7 @@
     tile.material.needsUpdate = true;
   });
 
-  // Premium board frame
+  // Premium board frame.
   frame.geometry = new THREE.BoxGeometry(9.25, 0.46, 9.25);
 
   frame.material.metalness = 0.34;
@@ -124,12 +125,40 @@
 
   scene.add(marker);
 
-  // Fixed-colour animated indicators for legal destination squares.
-  // Independent of the selected theme and tile materials.
+  // Legal destination indicators.
+  // Ring colours are determined by the actual tile material,
+  // so they automatically adapt to the active board theme.
   const moveIndicators = new Map();
 
-  const moveIndicatorColor = 0xb5a16a;
   const moveCycle = 3.2;
+
+  // Determine whether a tile is visually bright or dark.
+  // Three.js material colours are evaluated in linear RGB.
+  function getTileLuminance(tile) {
+    const material = Array.isArray(tile.material)
+      ? tile.material[0]
+      : tile.material;
+
+    if (!material || !material.color) {
+      return 0;
+    }
+
+    const color = material.color;
+
+    return (
+      0.2126 * color.r +
+      0.7152 * color.g +
+      0.0722 * color.b
+    );
+  }
+
+  // Bright cells get black rings.
+  // Dark cells get white rings.
+  function getMoveRingColor(tile) {
+    return getTileLuminance(tile) > 0.35
+      ? 0x000000
+      : 0xffffff;
+  }
 
   function createMoveIndicator(tile) {
     const square = tile.userData.square;
@@ -151,7 +180,7 @@
 
     for (let i = 0; i < 2; i++) {
       const material = new THREE.MeshBasicMaterial({
-        color: moveIndicatorColor,
+        color: getMoveRingColor(tile),
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -173,6 +202,7 @@
     }
 
     indicator.userData.rings = rings;
+    indicator.userData.tile = tile;
 
     scene.add(indicator);
     moveIndicators.set(square, indicator);
@@ -194,7 +224,13 @@
 
       indicator.visible = true;
 
+      // Re-read the current tile colour every frame.
+      // This also handles changes made by theme.js.
+      const ringColor = getMoveRingColor(tile);
+
       indicator.userData.rings.forEach(ring => {
+        ring.material.color.setHex(ringColor);
+
         if (reduced) {
           ring.scale.setScalar(0.65);
           ring.material.opacity = 0.55;
@@ -633,7 +669,8 @@
       marker.visible = false;
     }
 
-    // Animated, theme-independent legal destination indicators.
+    // Animated legal destination indicators.
+    // Ring colours automatically follow the active theme.
     updateMoveIndicators(t);
 
     renderer.render(scene, camera);
