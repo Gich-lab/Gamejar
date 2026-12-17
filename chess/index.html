@@ -586,10 +586,17 @@
     width: 100% !important;
     height: 100% !important;
   }  
-</style>
-  
-</head>
 
+  #new.update-ready {
+    background-color: #22d3ee !important;
+    color: #000 !important;
+    border-color: #22d3ee !important;
+    background-image: none !important;
+    text-shadow: none !important;
+  }
+  
+</style>
+</head>
 <body data-theme="pink">
 
 <main id="game">
@@ -1336,6 +1343,13 @@ function stop() {
 }
 
 $('new').onclick = () => {
+  if (updateReady && waitingWorker) {
+    updating = true;
+    waitingWorker.postMessage({
+      type: 'SKIP_WAITING'
+    });
+    return;
+  }
   stop();
   game.reset();
   draw();
