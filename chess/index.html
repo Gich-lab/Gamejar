@@ -34,11 +34,19 @@
   #flat .b { color: #1e1d22; -webkit-text-stroke: 1px #eee }
   #flat small { position: absolute; left: 2px; bottom: 1px; font: 11px system-ui; color: #1d2b28 }
   #tip { min-height: 2.6em; margin: 8px 0 0; text-align: center; font-size: .85rem }
-  dialog { margin: auto; width: min(92vw, 30rem); max-height: 85vh; padding: 18px; border: 0; border-radius: 14px; background: var(--panel); color: var(--ink) }
-  dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(6px) }
-  dialog p, dialog ul { margin: 10px 0 } dialog ul { padding-left: 20px }
-  #list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 }
-  #list button { display: flex; align-items: center; gap: 8px }
+  #rules, #levels, #promos { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+  [hidden] { display: none !important }
+  .rules-card { width: 100%; max-width: 420px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border-radius: 32px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35) }
+  .rules-card h2 { flex: none; margin: 0 0 10px; font-size: 1.2rem; text-align: center }
+  .body { min-height: 0; overflow-y: auto; line-height: 1.5 }
+  .body ul { padding-left: 1.2em }
+  .close { flex: none; align-self: center; margin-top: 12px; height: 40px; padding: 0 28px 3px; font-weight: 600; border-radius: 999px !important }
+  #levels .rules-card, #promos .rules-card { width: fit-content; min-width: 220px }
+  .lvl-list { display: flex; flex-direction: column; gap: 8px }
+  .lvl-list button { height: 44px; padding: 0 22px 3px; font-size: 1rem; font-weight: 600 }
+  .lvl-list button.on::after { content: " ✓" }
+  #lvlBtn::after, #promoBtn::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: middle; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0 }
+  #promoBtn::before { content: "Promote: " }
 </style>
 </head>
 <body data-theme="pink">
@@ -46,7 +54,8 @@
   <h1>Chess</h1>
   <div class="controls">
     <button id="learn">Help</button>
-    <select id="mode" aria-label="Opponent">
+    <button id="lvlBtn" type="button">Medium</button>
+    <select id="mode" hidden>
       <option value="1">Easy</option>
       <option value="2" selected>Medium</option>
       <option value="3">Hard</option>
@@ -54,22 +63,21 @@
     </select>
     <button id="new">New game</button>
   </div>
-  <div class="stats"><span id="status" role="status">Your move</span><button id="themeBtn">Select color</button><span id="info"></span></div>
+  <div class="stats"><span id="status" role="status">Your move</span><span id="info"></span></div>
   <div id="stage"><div id="flat" aria-label="Chess board"></div></div>
   <p id="tip" aria-live="polite">Tap a piece to learn how it moves.</p>
-  <div class="tools controls">
+  <div class="tools">
     <button id="undo">Undo</button>
     <button id="dim">2D view</button>
-    <select id="promo" aria-label="Pawn promotion">
+    <button id="promoBtn" type="button">Queen</button>
+    <select id="promo" hidden>
       <option value="q">Promote: queen</option><option value="r">Promote: rook</option>
       <option value="b">Promote: bishop</option><option value="n">Promote: knight</option>
     </select>
     <button id="view">Top view</button>
   </div>
 </main>
-<dialog id="colors"><h2>Choose theme</h2><div id="list"></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="help">
-  <h2>How to play</h2>
+<div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2><div class="body">
   <p>White moves first, then players take turns. The goal is checkmate: attack the other king so that it cannot escape.</p>
   <ul>
     <li><b>Pawn:</b> one square forward, or two on its first move. It captures one square diagonally forward.</li>
@@ -83,8 +91,9 @@
   <p><b>En passant:</b> if a pawn moves two squares and lands beside your pawn, you may capture it on your very next move as if it had moved one.</p>
   <p><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</p>
   <p><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</p>
-  <form method="dialog"><button>Close</button></form>
-</dialog>
+  </div><button type="button" class="close">Close</button></div></div>
+<div id="levels" role="dialog" aria-modal="true" aria-label="Choose difficulty" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="body lvl-list"><button type="button" data-for="mode" data-value="1">Easy</button><button type="button" data-for="mode" data-value="2">Medium</button><button type="button" data-for="mode" data-value="3">Hard</button><button type="button" data-for="mode" data-value="0">2 players</button></div><button type="button" class="close">Close</button></div></div>
+<div id="promos" role="dialog" aria-modal="true" aria-label="Promote pawn to" hidden><div class="rules-card"><h2>Promote pawn to</h2><div class="body lvl-list"><button type="button" data-for="promo" data-value="q">Queen</button><button type="button" data-for="promo" data-value="r">Rook</button><button type="button" data-for="promo" data-value="b">Bishop</button><button type="button" data-for="promo" data-value="n">Knight</button></div><button type="button" class="close">Close</button></div></div>
 <script src="three.min.js"></script>
 <script src="chess.js"></script>
 <script>
@@ -326,7 +335,6 @@ $('view').onclick = () => {
   $('view').textContent = topView ? 'Angled view' : 'Top view';
   aim();
 };
-$('learn').onclick = () => $('help').showModal();
 $('dim').onclick = () => {
   const flat = $('dim').textContent === '2D view';
   $('flat').style.display = flat ? 'grid' : 'none';
@@ -334,54 +342,38 @@ $('dim').onclick = () => {
   $('view').hidden = flat;
   $('dim').textContent = flat ? '3D view' : '2D view';
 };
-// Same themes and saved choice as Sudoku (name, background, text, panel, accent)
-const THEMES = {
-  wallpapers: ['Nature', '#1d2b28', '#ffffff', '#14201d', '#4ade80'],
-  ocean: ['Ocean', '#126180', '#f0f9fd', '#0d4a63', '#6fd3f2'],
-  night: ['Night', '#070b1f', '#e8ecff', '#141a38', '#a78bfa'],
-  light: ['Light', '#f0ffff', '#12303a', '#ffffff', '#0ea5b7'],
-  cyan: ['Green', '#195905', '#f0faea', '#1f6a0a', '#7bd957'],
-  pink: ['Pink', '#ffb6c1', '#4a1426', '#fff0f3', '#d6336c'],
-  khaki: ['Khaki', '#c3b091', '#2e2516', '#f3ecdd', '#8a6d2f'],
-  bluegreen: ['Blue', '#0d98ba', '#04222b', '#e6f7fb', '#065a70'],
-  peach: ['Cream', '#fbceb1', '#3d2314', '#fff8f3', '#d9733a'],
-  brown: ['Brown', '#654321', '#fbf1e6', '#4b3219', '#e0ac75'],
-  eggplant: ['Eggplant', '#614051', '#fbeff5', '#4a303e', '#e3a6c4'],
-  mint: ['Mint', '#c9ffe5', '#0d3324', '#f3fff9', '#0b7a55'],
-  sunflower: ['Sunflower', '#f5c71a', '#2e2405', '#fffbea', '#8a6100'],
-  fuchsia: ['Cerise', '#f400a1', '#1f0014', '#fff3fa', '#a8006f'],
-  lavender: ['Lavender', '#b19cd9', '#1f1433', '#f8f5fd', '#5e429c'],
-  silver: ['Silver', '#838996', '#0f1218', '#f4f5f7', '#44506b'],
-  copper: ['Copper', '#b87333', '#2a1608', '#f7ebdd', '#7a3f0f'],
-  rosybrown: ['Rosy Brown', '#bc8f8f', '#2b1414', '#f8eded', '#7d3f3f']
-};
-function applyTheme(id) {
-  if (!THEMES[id]) id = 'pink';
-  const [, bg, ink, panel, accent] = THEMES[id], root = document.documentElement.style;
+function setWallpaper() {}
+var wallIdx = 0;
+function applyTheme() {
+  const id = document.body.dataset.theme;
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#22d3ee';
   const light = new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), .8);
   const dark = new THREE.Color(accent).lerp(new THREE.Color('#666666'), .3);
-  document.body.dataset.theme = id;
-  Object.entries({ light: '#' + light.getHexString(), dark: '#' + dark.getHexString() })
-    .forEach(([k, v]) => root.setProperty('--' + k, v));
+  document.body.style.setProperty('--light', '#' + light.getHexString());
+  document.body.style.setProperty('--dark', '#' + dark.getHexString());
   tiles.forEach((t, i) => t.material.color.copy((Math.floor(i / 8) + i % 8) % 2 ? light : dark));
   frame.material.color.copy(dark).multiplyScalar(.45);
   const tall = innerHeight > innerWidth;
   document.body.style.backgroundImage = id === 'wallpapers' ?
     `url(../${tall ? 'Sudoku_images_portrait' : 'sudoku_wallpapers'}/img${1 + Math.floor(Math.random() * (tall ? 12 : 27))}.jpg)` : '';
 }
-let saved;
-try { saved = localStorage.getItem('sudoku-theme-v2'); } catch (e) {}
-applyTheme(saved);
-for (const [id, [name, bg, , , accent]] of Object.entries(THEMES)) {
-  const b = document.createElement('button');
-  b.innerHTML = `<span class="sw" style="background:linear-gradient(135deg,${bg},${accent})"></span>${name}`;
-  b.onclick = () => {
-    applyTheme(id); $('colors').close();
-    try { localStorage.setItem('sudoku-theme-v2', id); } catch (e) {}
-  };
-  $('list').append(b);
+function updateTimerTint() { applyTheme(); }
+const popups = ['rules', 'levels', 'promos'];
+const openPopup = id => popups.forEach(p => { $(p).hidden = p !== id; });
+popups.forEach(p => { $(p).onclick = e => { if (e.target === $(p) || e.target.classList.contains('close')) openPopup(); }; });
+function mark() {
+  document.querySelectorAll('[data-for]').forEach(b => b.classList.toggle('on', $(b.dataset.for).value === b.dataset.value));
 }
-$('themeBtn').onclick = () => $('colors').showModal();
+document.querySelectorAll('[data-for]').forEach(b => b.onclick = () => {
+  const select = $(b.dataset.for);
+  select.value = b.dataset.value;
+  $(select.id === 'mode' ? 'lvlBtn' : 'promoBtn').textContent = b.textContent;
+  if (select.onchange) select.onchange();
+  openPopup();
+});
+$('learn').onclick = () => openPopup('rules');
+$('lvlBtn').onclick = () => { mark(); openPopup('levels'); };
+$('promoBtn').onclick = () => { mark(); openPopup('promos'); };
 function resize() {
   renderer.setSize($('stage').clientWidth, $('stage').clientWidth);
   camera.aspect = 1;
@@ -390,6 +382,15 @@ function resize() {
 addEventListener('resize', resize);
 resize(); draw();
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
+</script>
+<script src="../theme.js"></script>
+<script>
+applyTheme();
+// add the bottom Close button to the theme popup
+const close = document.createElement('button');
+close.type = 'button'; close.className = 'close'; close.textContent = 'Close';
+close.onclick = () => $('themes').click();
+document.querySelector('#themes .rules-card').append(close);
 </script>
 </body>
 </html>
