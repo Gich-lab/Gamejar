@@ -371,125 +371,122 @@
   #stage { container-type: inline-size }
   #flat button { font-size: 9.5cqw }
 
-  /* Expanded desktop chess layout */
-  @media (min-width: 1000px) and (orientation: landscape) {
+  /* Maximized landscape and desktop chess layout */
+  @media (min-width: 768px) and (orientation: landscape) {
   
-      body {
-          width: 100%;
-          min-height: 100dvh;
-          padding: 0;
-          align-items: stretch;
-      }
+    body {
+      width: 100%;
+      min-height: 100dvh;
+      padding: 0;
+      align-items: stretch;
+    }
   
-      body main#game {
-          --bd: min(75dvh, 64vw, calc(100dvh - 220px));
+    body main#game {
+      --board: min(68dvh, calc(100vw - 24px));
   
-          display: grid !important;
+      display: grid !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+      grid-template-rows: auto auto var(--board) auto auto auto !important;
   
-          grid-template-columns:
-              minmax(190px, 1fr)
-              var(--bd)
-              minmax(190px, 1fr) !important;
+      column-gap: 8px !important;
+      row-gap: 2px !important;
   
-          grid-template-rows:
-              auto auto var(--bd) auto auto auto !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100dvh !important;
+      height: 100dvh !important;
   
-          column-gap: 24px !important;
-          row-gap: 4px !important;
+      margin: 0 !important;
+      padding: 6px 12px 3px !important;
+      box-sizing: border-box;
+    }
   
-          width: 100% !important;
-          max-width: none !important;
-          height: 100dvh !important;
+    /* Remove heading */
+    body main#game > h1 {
+      display: none !important;
+    }
   
-          margin: 0 !important;
-          padding: 12px 24px !important;
-          box-sizing: border-box;
-      }
+    /* Flatten both control groups into one row */
+    body main#game > .top,
+    body main#game > .side {
+      display: contents !important;
+    }
   
-      /* Heading */
-      body main#game > h1 {
-          grid-area: 1 / 1 / 2 / 4 !important;
-          display: block !important;
-          position: static !important;
-          visibility: visible !important;
-          width: auto !important;
-          height: auto !important;
-          margin: 0 !important;
-      }
+    /* Seven buttons across the top */
+    body main#game .top > button,
+    body main#game .side > button {
+      width: 100% !important;
+      height: 36px !important;
+      min-width: 0;
+      margin: 0 !important;
+      padding: 0 4px !important;
+      font-size: clamp(.68rem, .9vw, .85rem) !important;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
   
-      /* Turn information */
-      body main#game > .stats {
-          grid-area: 2 / 2 !important;
-          margin: 0 !important;
-          text-align: center;
-      }
+    /* Turn information */
+    body main#game > .stats {
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      margin: 0 !important;
+      text-align: center;
+      font-size: .85rem;
+      line-height: 1.2;
+    }
   
-      /* Chessboard */
-      body main#game > #stage {
-          grid-area: 3 / 2 !important;
-          width: var(--bd) !important;
-          height: var(--bd) !important;
-          aspect-ratio: 1 / 1;
-          margin: auto;
-      }
+    /* Large, centered chessboard */
+    body main#game > #stage {
+      grid-column: 1 / -1 !important;
+      grid-row: 3 !important;
   
-      body main#game > #stage canvas {
-          display: block;
-          width: 100% !important;
-          height: 100% !important;
-      }
+      width: var(--board) !important;
+      height: var(--board) !important;
+      aspect-ratio: 1 / 1;
   
-      /* Left controls */
-      body main#game > .top {
-          grid-area: 3 / 1 !important;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          gap: 14px;
-      }
+      margin: auto;
+    }
   
-      /* Right controls */
-      body main#game > .side {
-          grid-area: 3 / 3 !important;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          gap: 14px;
-          margin: 0;
-      }
+    body main#game > #stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
   
-      /* Larger desktop controls */
-      body main#game .top > button,
-      body main#game .side > button {
-          width: min(100%, 280px) !important;
-          height: 54px !important;
-          flex: none;
-          font-size: 1.05rem;
-      }
+    /* Instructions immediately below the board */
+    body main#game > #tip {
+      grid-column: 1 / -1 !important;
+      grid-row: 4 !important;
   
-      /* Instructions */
-      body main#game > #tip {
-          grid-area: 4 / 1 / 5 / 4 !important;
-          margin: 0 auto !important;
-          min-height: 0;
-      }
+      min-height: 0 !important;
+      margin: 2px 0 0 !important;
+      font-size: .82rem;
+      line-height: 1.2;
+    }
   
-      body main#game > #dragTip {
-          grid-area: 5 / 1 / 6 / 4 !important;
-          margin: 0 auto !important;
-      }
+    body main#game > #dragTip {
+      grid-column: 1 / -1 !important;
+      grid-row: 5 !important;
   
-      /* Footer */
-      body main#game > footer {
-          grid-area: 6 / 1 / 7 / 4 !important;
-      }
+      margin: 0 !important;
+      font-size: .78rem;
+      line-height: 1.2;
+    }
   
-      body main#game > footer #footerText {
-          margin-top: 4px;
-      }
-  }    
+    /* Footer at the bottom */
+    body main#game > footer {
+      grid-column: 1 / -1 !important;
+      grid-row: 6 !important;
+      margin: 0 !important;
+    }
+  
+    body main#game > footer #footerText {
+      margin: 2px 0 0 !important;
+      font-size: .75rem;
+      line-height: 1.2;
+    }
+  }  
 
   /*
   @media (orientation: landscape) {
