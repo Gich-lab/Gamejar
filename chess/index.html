@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Chess</title>
-<script src="chess-polish.js?v=1"></script>
 <link rel="stylesheet" href="../theme.css">
 <style>
   /* Base rules matching Sudoku.html */
@@ -51,13 +50,13 @@
     text-align: center;
   }
 
-  .controls, .tools {
+  .top, .side {
     display: grid;
     gap: 8px;
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .tools {
+  .side {
     grid-template-columns: repeat(2, 1fr);
     margin-top: 12px;
   }
@@ -72,7 +71,7 @@
     cursor: pointer;
   }
 
-  button, .controls select, .tools select {
+  button, .top select, .side select {
     background-image: linear-gradient(
       rgba(255,255,255,.6),
       transparent 45%,
@@ -84,7 +83,7 @@
       0 5px 7px rgba(0,0,0,.2);
   }
 
-  .controls > *, .tools > * {
+  .top > *, .side > * {
     width: 100%;
     height: 44px;
     padding: 0 8px 3px;
@@ -302,8 +301,8 @@
   }  
 
   /* All seven Chess control buttons */
-  .controls button,
-  .tools button {
+  .top button,
+  .side button {
     transition:
       background-color .25s ease,
       color .25s ease,
@@ -313,8 +312,8 @@
   }
 
   /* Highlight buttons only while pressed */
-  body .controls button.pressed,
-  body .tools button.pressed {
+  body .top button.pressed,
+  body .side button.pressed {
     background-color: var(--on) !important;
     background-image: none !important;
     color: var(--onfg) !important;
@@ -323,75 +322,67 @@
     transition: none !important;
   }
   
-  .controls button,
-  .tools button {
+  .top button,
+  .side button {
     transition: none;
     -webkit-tap-highlight-color: transparent;
   }
   
-  /* Shimmering instructions below the Chess board */
-  #tip,
-  #dragTip {
-    position: relative;
-    width: fit-content;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-    font-weight: 700;
-  
-    background-image: linear-gradient(
-      90deg,
-      var(--ink) 0%,
-      var(--ink) 45%,
-      #ffffff 50%,
-      var(--ink) 55%,
-      var(--ink) 100%
-    );
-  
-    background-size: 200% 100%;
-    background-position: 100% center;
-  
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  
-    animation: none;
+  /* Same shine as Sudoku's "Tap a cell" line */
+  #tip, #dragTip { --base: var(--mute); --glint: #fff; color: var(--base) }
+  body[data-theme=wallpapers] :is(#tip, #dragTip) { --base: #000 }
+  @supports (color: oklch(from red l c h)) {
+    #tip, #dragTip { --glint: oklch(from var(--base) clamp(.15, calc((.72 - l) * 100), 1) 0 0) }
   }
-  
-  #tip.shimmer,
-  #dragTip.shimmer {
-    animation: chessTextShimmer 5s linear 1;
-  }
-  
-  @keyframes chessTextShimmer {
-    from {
+  @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
+    #tip, #dragTip {
+      background-image: linear-gradient(100deg,
+        var(--base) 0%, var(--base) 37%,
+        color-mix(in srgb, var(--base) 55%, var(--glint)) 43%,
+        var(--glint) 50%,
+        color-mix(in srgb, var(--base) 55%, var(--glint)) 57%,
+        var(--base) 63%, var(--base) 100%);
+      background-size: 400% 100%;
       background-position: 100% center;
-    }
-  
-    to {
-      background-position: 0% center;
-    }
-  }
-  
-  @media (prefers-reduced-motion: reduce) {
-    #tip,
-    #dragTip {
-      animation: none !important;
-      background: none;
-      -webkit-text-fill-color: currentColor;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: helpShine 6.5s 1s infinite;
     }
   }
-  
+  body:has(:is(#rules, #levels, #promos, #themes):not([hidden])) :is(#tip, #dragTip) { animation-play-state: paused }
+  @media (prefers-reduced-motion: reduce) { #tip, #dragTip { animation: none } }
+
+  /* Chess layout, kept clear of the Sudoku screen rules in theme.css */
+  body .top > button, body .side > button { width: 100%; height: 44px; margin: 0; padding: 0 8px 3px; font-size: 1rem; font-weight: 600; border-radius: 999px; white-space: nowrap }
+  #stage { container-type: inline-size }
+  #flat button { font-size: 9.5cqw }
+  @media (orientation: landscape) {
+    body { padding: 10px; align-items: center }
+    body main#game { --bd: max(220px, min(100vh - 210px, 100vw - 430px)); --bd: max(220px, min(100dvh - 210px, 100vw - 430px));
+      display: grid !important; grid-template-columns: 180px var(--bd) 180px !important; grid-template-rows: auto auto var(--bd) auto auto auto !important;
+      column-gap: 16px !important; row-gap: 4px !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 auto !important }
+    body main#game > h1 { display: block !important; position: static !important; visibility: visible !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; margin: 0 !important; grid-area: 1 / 1 / 2 / 4 !important }
+    body main#game > .stats { grid-area: 2 / 2 !important; margin: 0 !important; height: auto !important }
+    body main#game > #stage { grid-area: 3 / 2 !important }
+    body main#game > #tip { grid-area: 4 / 1 / 5 / 4 !important; margin: 0 auto !important; min-height: 0 }
+    body main#game > #dragTip { grid-area: 5 / 1 / 6 / 4 !important; margin: 0 auto !important }
+    body main#game > footer { grid-area: 6 / 1 / 7 / 4 !important }
+    body main#game > footer #footerText { margin-top: 4px }
+    body main#game > .top { grid-area: 3 / 1 !important }
+    body main#game > .side { grid-area: 3 / 3 !important; margin: 0 }
+    body main#game > .top, body main#game > .side { display: flex; flex-direction: column; justify-content: center }
+    body main#game .top > button, body main#game .side > button { height: 48px !important; flex: none }
+  }
 </style>
 </head>
 
 <body data-theme="pink">
 
-<main>
+<main id="game">
   <h1>Chess</h1>
 
-  <div class="controls">
+  <div class="top">
     <button id="learn">Help</button>
     <button id="lvlBtn" type="button">Medium</button>
 
@@ -421,7 +412,7 @@
     You can drag and rotate the 3D board for better view.
   </p>
 
-  <div class="tools">
+  <div class="side">
     <button id="undo">Undo</button>
     <button id="dim">2D view</button>
     <button id="promoBtn" type="button">Queen</button>
@@ -1278,7 +1269,7 @@ $('promoBtn').onclick = () => {
  
 // Press-and-hold colour effect for desktop and mobile
 document.querySelectorAll(
-  '.controls button, .tools button'
+  '.top button, .side button'
 ).forEach(button => {
 
   const release = () => {
@@ -1306,47 +1297,6 @@ document.querySelectorAll(
   button.addEventListener('blur', release);
 });
 
-// Shimmer instructions one after another
-const shimmerTexts = [
-  document.getElementById('tip'),
-  document.getElementById('dragTip')
-];
-
-let shimmerIndex = 0;
-
-function playTextShimmer() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
-
-  const visible = shimmerTexts.filter(el =>
-    el && !el.hidden && getComputedStyle(el).display !== 'none'
-  );
-
-  if (!visible.length) return;
-
-  const el = visible[shimmerIndex % visible.length];
-
-  el.classList.remove('shimmer');
-  void el.offsetWidth;
-  el.classList.add('shimmer');
-}
-
-shimmerTexts.forEach(el => {
-  if (!el) return;
-
-  el.addEventListener('animationend', e => {
-    if (e.animationName !== 'chessTextShimmer') return;
-
-    el.classList.remove('shimmer');
-    shimmerIndex++;
-
-    playTextShimmer();
-  });
-});
-
-playTextShimmer();
-  
 // Resize and rendering
 function resize() {
   renderer.setSize(
@@ -1359,7 +1309,7 @@ function resize() {
   aim();
 }
 
-addEventListener('resize', resize);
+new ResizeObserver(resize).observe($('stage'));
 
 resize();
 draw();
@@ -1368,6 +1318,8 @@ renderer.setAnimationLoop(() =>
   renderer.render(scene, camera)
 );
 </script>
+
+<script src="chess-polish.js?v=1"></script>
 
 <script src="../theme.js"></script>
 <script>
