@@ -7,25 +7,24 @@
  * Features:
  * - Independent from Sudoku's service worker.
  * - Pre-caches essential Chess resources.
+ * - Network-first updates for HTML, JS and CSS.
+ * - Cache-first delivery for images and other static assets.
  * - Supports offline access to previously visited pages.
  * - Dynamically caches same-origin resources, including wallpapers.
- * - Checks for new versions.
  * - Waits for the user to click New game before activating an update.
- * - Does not interfere with Chess rules, Three.js or themes.
+ * - Removes obsolete Chess caches only.
  */
 
 // ============================================
 // CONFIGURATION
 // ============================================
 
-// Change this version whenever you publish a new release.
-const VERSION = 'chess-3d-v1.4';
+// Change this version whenever you publish a release.
+const VERSION = 'chess-3d-v1.5';
 
-// Chess-specific cache name.
 const CACHE_NAME = `chess-3d-${VERSION}`;
 
-// Resources required for the Chess application.
-// Paths are relative to the Chess HTML directory.
+// Essential resources relative to the Chess HTML directory.
 const CORE_ASSETS = [
   './three.min.js',
   './chess.js',
@@ -40,16 +39,6 @@ const CORE_ASSETS = [
 // URL NORMALIZATION
 // ============================================
 
-// Remove query strings and fragments so that, for example:
-//
-// chess-polish.js?v=3
-//
-// and
-//
-// chess-polish.js?v=4
-//
-// use the same cache key.
-
 function keyFor(url) {
   const normalized = new URL(url);
 
@@ -57,6 +46,25 @@ function keyFor(url) {
   normalized.hash = '';
 
   return normalized.href;
+}
+
+// ============================================
+// CACHE HELPERS
+// ============================================
+
+function isSuccessful(response) {
+  return response && response.ok && response.type !== 'opaque';
+}
+
+async function saveResponse(cache, request, response) {
+
+  if (!isSuccessful(response)) return;
+
+  await cache.put(
+    keyFor(request.url),
+    response.clone()
+  );
+
 }
 
 // ============================================
@@ -71,31 +79,45 @@ self.addEventListener('install', event => {
 
       const cache = await caches.open(CACHE_NAME);
 
-      // Download the essential files.
-      // Installation fails if a required resource is unavailable.
-      for (const asset of CORE_ASSETS) {
+      try {
 
-        const request = new Request(asset, {
-          cache: 'reload'
-        });
+        for (const asset of CORE_ASSETS) {
 
-        const response = await fetch(request);
-
-        if (!response.ok) {
-          throw new Error(
-            `Failed to cache Chess resource: ${asset}`
+          const request = new Request(
+            new URL(asset, self.registration.scope).href,
+            {
+              cache: 'reload'
+            }
           );
+
+          const response = await fetch(request);
+
+          if (!isSuccessful(response)) {
+
+            throw new Error(
+              `Failed to cache Chess resource: ${asset} (${response.status})`
+            );
+
+          }
+
+          await cache.put(
+            keyFor(request.url),
+            response
+          );
+
         }
 
-        await cache.put(
-          keyFor(request.url),
-          response
-        );
+      } catch (error) {
+
+        // Remove incomplete installation cache.
+        await caches.delete(CACHE_NAME);
+
+        throw error;
 
       }
 
-      // Deliberately do not call skipWaiting() here.
-      // The user activates updates through the New game button.
+      // Do not activate automatically.
+      // The New game button controls activation.
 
     })()
 
@@ -106,9 +128,6 @@ self.addEventListener('install', event => {
 // ============================================
 // MESSAGE HANDLING
 // ============================================
-
-// The Chess page sends this message when the user
-// clicks New game while an update is waiting.
 
 self.addEventListener('message', event => {
 
@@ -135,8 +154,7 @@ self.addEventListener('activate', event => {
 
       const cacheNames = await caches.keys();
 
-      // Delete only old Chess caches.
-      // Sudoku caches remain untouched.
+      // Delete only obsolete Chess caches.
       await Promise.all(
 
         cacheNames
@@ -148,7 +166,7 @@ self.addEventListener('activate', event => {
 
       );
 
-      // Take control of eligible open Chess pages.
+      // Take control of eligible open pages.
       await self.clients.claim();
 
     })()
@@ -165,15 +183,27 @@ self.addEventListener('fetch', event => {
 
   const request = event.request;
 
-  // Only handle GET requests.
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // Ignore external resources.
+  // Only handle resources from this website.
   if (url.origin !== self.location.origin) return;
 
-  // Use normalized cache keys.
+  // Do not intercept unsupported request destinations.
+  if (
+    request.destination === 'document' ||
+    request.destination === 'script' ||
+    request.destination === 'style' ||
+    request.destination === 'image' ||
+    request.destination === 'font' ||
+    request.destination === ''
+  ) {
+    // Supported below.
+  } else {
+    return;
+  }
+
   const cacheKey = keyFor(request.url);
 
   // ==========================================
@@ -190,16 +220,11 @@ self.addEventListener('fetch', event => {
 
         try {
 
-          // Fetch the latest HTML first.
           const response = await fetch(request);
 
-          if (response.ok) {
+          if (isSuccessful(response)) {
 
-            // Store the visited HTML page for offline use.
-            await cache.put(
-              cacheKey,
-              response.clone()
-            );
+            await saveResponse(cache, request, response);
 
           }
 
@@ -207,15 +232,11 @@ self.addEventListener('fetch', event => {
 
         } catch (error) {
 
-          // If offline, try the exact requested page.
           const cachedPage = await cache.match(cacheKey);
 
-          if (cachedPage) {
-            return cachedPage;
-          }
+          if (cachedPage) return cachedPage;
 
-          // If the exact page is unavailable, use any
-          // previously cached Chess navigation page.
+          // Find a previously cached HTML page as fallback.
           const requests = await cache.keys();
 
           for (const cachedRequest of requests) {
@@ -228,7 +249,9 @@ self.addEventListener('fetch', event => {
               cachedResponse &&
               cachedResponse.headers.get('content-type')?.includes('text/html')
             ) {
+
               return cachedResponse;
+
             }
 
           }
@@ -255,7 +278,68 @@ self.addEventListener('fetch', event => {
   }
 
   // ==========================================
-  // STATIC RESOURCES: CACHE FIRST
+  // JAVASCRIPT AND CSS: NETWORK FIRST
+  // ==========================================
+
+  const isCode =
+    request.destination === 'script' ||
+    request.destination === 'style';
+
+  if (isCode) {
+
+    event.respondWith(
+
+      (async () => {
+
+        const cache = await caches.open(CACHE_NAME);
+
+        try {
+
+          // Always try to obtain the latest code.
+          const response = await fetch(
+            new Request(request, {
+              cache: 'no-cache'
+            })
+          );
+
+          if (isSuccessful(response)) {
+
+            await saveResponse(cache, request, response);
+
+          }
+
+          return response;
+
+        } catch (error) {
+
+          // Offline fallback.
+          const cachedResponse = await cache.match(cacheKey);
+
+          if (cachedResponse) return cachedResponse;
+
+          return new Response(
+            'Chess code is unavailable offline.',
+            {
+              status: 504,
+              statusText: 'Offline',
+              headers: {
+                'Content-Type': 'text/plain; charset=utf-8'
+              }
+            }
+          );
+
+        }
+
+      })()
+
+    );
+
+    return;
+
+  }
+
+  // ==========================================
+  // IMAGES AND OTHER ASSETS: CACHE FIRST
   // ==========================================
 
   event.respondWith(
@@ -264,25 +348,17 @@ self.addEventListener('fetch', event => {
 
       const cache = await caches.open(CACHE_NAME);
 
-      // Return a cached resource immediately if available.
       const cachedResponse = await cache.match(cacheKey);
 
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+      if (cachedResponse) return cachedResponse;
 
-      // Otherwise, retrieve it from the network.
       try {
 
         const response = await fetch(request);
 
-        if (response.ok) {
+        if (isSuccessful(response)) {
 
-          // Cache successful same-origin GET resources.
-          await cache.put(
-            cacheKey,
-            response.clone()
-          );
+          await saveResponse(cache, request, response);
 
         }
 
@@ -290,13 +366,11 @@ self.addEventListener('fetch', event => {
 
       } catch (error) {
 
-        // Return a clear offline response if no cached
-        // version of the requested resource exists.
         return new Response(
           'This Chess resource is unavailable offline.',
           {
             status: 504,
-            statusText: 'Gateway Timeout',
+            statusText: 'Offline',
             headers: {
               'Content-Type': 'text/plain; charset=utf-8'
             }
