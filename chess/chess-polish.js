@@ -364,8 +364,8 @@
     tiles.forEach(tile => {
       if (legalSquares.includes(tile.userData.square)) {
         tile.material.emissiveIntensity = reduced
-          ? 0.55
-          : 0.48 + 0.16 * Math.sin(t * 3);
+          ? 1.2
+          : 1.1 + 0.2 * Math.sin(t * 3);
       } else {
         tile.material.emissiveIntensity = 0.5;
       }
