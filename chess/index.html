@@ -813,6 +813,141 @@
 <script>
 const game = new Chess();
 const $ = id => document.getElementById(id);
+
+// ============================================
+// CHESS SERVICE WORKER UPDATE MANAGEMENT
+// ============================================
+
+let waitingWorker = null;
+let updateReady = false;
+let updating = false;
+  
+if ('serviceWorker' in navigator) {
+  // Reload only after the user requests an update.
+  navigator.serviceWorker.addEventListener(
+    'controllerchange',
+    () => {
+      if (updating) {
+        location.reload();
+      }
+    }
+  );
+
+  // Display the cyan update indicator.
+  function showChessUpdate(worker) {
+    if (!worker || updating) return;
+    waitingWorker = worker;
+    updateReady = true;
+    const button = $('new');
+    button.classList.add('update-ready');
+    button.setAttribute(
+      'aria-label',
+      'New game — update available'
+    );
+    button.title =
+      'A Chess update is ready. Click to install it.';
+    console.log('Chess update is ready.');
+  }
+
+  // Monitor installation progress.
+  function watchChessWorker(worker) {
+    if (!worker) return;
+    const checkState = () => {
+      console.log(
+        'Chess worker state:',
+        worker.state
+      );
+      if (
+        worker.state === 'installed' &&
+        navigator.serviceWorker.controller
+      ) {
+        showChessUpdate(worker);
+      }
+    };
+    checkState();
+    worker.addEventListener(
+      'statechange',
+      checkState
+    );
+  }
+
+  // Check for a new service-worker version.
+  async function checkChessUpdate(registration) {
+    try {
+      await registration.update();
+      if (registration.waiting) {
+        showChessUpdate(registration.waiting);
+      }
+    } catch (error) {
+      console.warn(
+        'Chess update check failed:',
+        error
+      );
+    }
+  }
+
+  // Register the Chess-specific worker.
+  navigator.serviceWorker.register(
+    './chess-sw.js',
+    { scope: './' }
+  )
+
+  .then(registration => {
+    console.log(
+      'Chess service worker registered:',
+      registration.scope
+    );
+    console.log(
+      'Current controller:',
+      navigator.serviceWorker.controller
+    );
+
+    // Detect an update already waiting.
+    if (registration.waiting) {
+      showChessUpdate(registration.waiting);
+    }
+
+    // Monitor an installation already underway.
+    watchChessWorker(registration.installing);
+    // Monitor future installations.
+    registration.addEventListener(
+      'updatefound',
+      () => {
+        console.log('Chess update installation detected.');
+        watchChessWorker(registration.installing);
+      }
+    );
+
+    // Check immediately.
+    checkChessUpdate(registration);
+    // Check every 30 seconds while visible.
+    setInterval(() => {
+      if (!document.hidden) {
+        checkChessUpdate(registration);
+      }
+    }, 30 * 1000);
+    // Check when returning to the page.
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (!document.hidden) {
+          checkChessUpdate(registration);
+        }
+      }
+    );
+  })
+  .catch(error => {
+    console.error(
+      'Chess service worker registration failed:',
+      error
+    );
+  });
+} else {
+  console.warn(
+    'This browser does not support service workers.'
+  );
+}
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
 const renderer = new THREE.WebGLRenderer({
@@ -1343,18 +1478,24 @@ function stop() {
   selected = null;
 }
 
+
 $('new').onclick = () => {
+  // An update takes priority over starting a new game.
   if (updateReady && waitingWorker) {
     updating = true;
     waitingWorker.postMessage({
       type: 'SKIP_WAITING'
     });
+    console.log('Activating Chess update.');
     return;
   }
+
+  // Normal New Game operation.
   stop();
   game.reset();
   draw();
 };
+
 
 $('undo').onclick = () => {
   stop();
