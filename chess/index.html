@@ -1402,6 +1402,20 @@ function applyTheme() {
   const dark = new THREE.Color(accent)
     .lerp(new THREE.Color('#666666'), .3);
 
+  // Softer board for themes whose accent colour is very bright
+  if (['ocean', 'night', 'eggplant', 'cyan', 'brown'].includes(id)) {
+    const bg = new THREE.Color(
+      getComputedStyle(document.body).getPropertyValue('--bg').trim()
+    );
+
+    light.set(accent)
+      .lerp(new THREE.Color('#ffffff'), .45)
+      .lerp(bg, .2)
+      .multiplyScalar(.8);
+
+    dark.set(accent).lerp(bg, .6);
+  }
+
   document.body.style.setProperty(
     '--light',
     '#' + light.getHexString()
@@ -1421,6 +1435,11 @@ function applyTheme() {
   );
 
   frame.material.color.copy(dark).multiplyScalar(.45);
+
+  // The 3D lights brighten the tiles, so darken them more here
+  if (['ocean', 'night', 'eggplant', 'cyan', 'brown'].includes(id)) {
+    tiles.forEach(t => t.material.color.multiplyScalar(.68));
+  }
 
   const tall = innerHeight > innerWidth;
 
@@ -1566,7 +1585,7 @@ renderer.setAnimationLoop(() =>
 );
 </script>
 
-<script src="chess-polish.js?v=2"></script>
+<script src="chess-polish.js?v=1"></script>
 
 <script src="../theme.js"></script>
 <script>
