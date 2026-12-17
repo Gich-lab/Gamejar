@@ -19,7 +19,7 @@
 // ============================================
 
 // Change this version whenever you publish a new release.
-const VERSION = 'chess-3d-v1.2';
+const VERSION = 'chess-3d-v1.3';
 
 // Chess-specific cache name.
 const CACHE_NAME = `chess-3d-${VERSION}`;
@@ -30,6 +30,7 @@ const CORE_ASSETS = [
   './three.min.js',
   './chess.js',
   './chess-polish.js',
+  './chess.ico',
   '../theme.js',
   '../theme.css',
   '../sudoku_email_icon.png'
