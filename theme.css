@@ -368,8 +368,16 @@ body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
   text-shadow:none;
 }
 
+
 /* Undo tool icon — all themes */
-#undo{display:inline-flex;align-items:center;gap:6px;}
+#undo{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:6px;
+}
+
 #undo::before{content:"↺";}
 /*body:not([data-theme=wallpapers]) .tools button{gap:6px}
 body:not([data-theme=wallpapers]) #undo::before{content:"↺"}*/
