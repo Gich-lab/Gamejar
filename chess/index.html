@@ -47,6 +47,13 @@
   .lvl-list button.on::after { content: " ✓" }
   #lvlBtn::after, #promoBtn::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: middle; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0 }
   #promoBtn::before { content: "Promote: " }
+  /* How to play: Sudoku's spacing, with Close at the bottom */
+  #rules .rules-card { padding: 0 20px 8px; overflow: hidden }
+  #rules h2 { margin: 14px 0 10px; text-align: left }
+  #rules .body { padding-right: 6px }
+  #rules ul { margin: 0; padding-left: 1.2em }
+  #rules li + li { margin-top: 6px }
+  #rules .close { height: 32px; margin-top: 8px; padding: 0 16px 2px; font-size: .85rem; line-height: 1 }
 </style>
 </head>
 <body data-theme="pink">
@@ -77,21 +84,19 @@
     <button id="view">Top view</button>
   </div>
 </main>
-<div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2><div class="body">
-  <p>White moves first, then players take turns. The goal is checkmate: attack the other king so that it cannot escape.</p>
-  <ul>
-    <li><b>Pawn:</b> one square forward, or two on its first move. It captures one square diagonally forward.</li>
-    <li><b>Knight:</b> an L shape (two squares, then one to the side). It can jump over pieces.</li>
-    <li><b>Bishop:</b> any distance diagonally.</li>
-    <li><b>Rook:</b> any distance in a straight line.</li>
-    <li><b>Queen:</b> any distance, straight or diagonally.</li>
-    <li><b>King:</b> one square in any direction, never into danger.</li>
-  </ul>
-  <p><b>Castling:</b> move the king two squares toward a rook, and the rook hops over it. Neither may have moved, the squares between must be empty, and the king cannot be in check or cross an attacked square.</p>
-  <p><b>En passant:</b> if a pawn moves two squares and lands beside your pawn, you may capture it on your very next move as if it had moved one.</p>
-  <p><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</p>
-  <p><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</p>
-  </div><button type="button" class="close">Close</button></div></div>
+<div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2><div class="body"><ul>
+<li>White moves first, then players take turns. The goal is checkmate: attack the other king so that it cannot escape.</li>
+<li><b>Pawn:</b> one square forward, or two on its first move. It captures one square diagonally forward.</li>
+<li><b>Knight:</b> an L shape (two squares, then one to the side). It can jump over pieces.</li>
+<li><b>Bishop:</b> any distance diagonally.</li>
+<li><b>Rook:</b> any distance in a straight line.</li>
+<li><b>Queen:</b> any distance, straight or diagonally.</li>
+<li><b>King:</b> one square in any direction, never into danger.</li>
+<li><b>Castling:</b> move the king two squares toward a rook, and the rook hops over it. Neither may have moved, the squares between must be empty, and the king cannot be in check or cross an attacked square.</li>
+<li><b>En passant:</b> if a pawn moves two squares and lands beside your pawn, you may capture it on your very next move as if it had moved one.</li>
+<li><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</li>
+<li><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</li>
+</ul></div><button type="button" class="close">Close</button></div></div>
 <div id="levels" role="dialog" aria-modal="true" aria-label="Choose difficulty" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="body lvl-list"><button type="button" data-for="mode" data-value="1">Easy</button><button type="button" data-for="mode" data-value="2">Medium</button><button type="button" data-for="mode" data-value="3">Hard</button><button type="button" data-for="mode" data-value="0">2 players</button></div><button type="button" class="close">Close</button></div></div>
 <div id="promos" role="dialog" aria-modal="true" aria-label="Promote pawn to" hidden><div class="rules-card"><h2>Promote pawn to</h2><div class="body lvl-list"><button type="button" data-for="promo" data-value="q">Queen</button><button type="button" data-for="promo" data-value="r">Rook</button><button type="button" data-for="promo" data-value="b">Bishop</button><button type="button" data-for="promo" data-value="n">Knight</button></div><button type="button" class="close">Close</button></div></div>
 <script src="three.min.js"></script>
@@ -386,11 +391,6 @@ renderer.setAnimationLoop(() => renderer.render(scene, camera));
 <script src="../theme.js"></script>
 <script>
 applyTheme();
-// add the bottom Close button to the theme popup
-const close = document.createElement('button');
-close.type = 'button'; close.className = 'close'; close.textContent = 'Close';
-close.onclick = () => $('themes').click();
-document.querySelector('#themes .rules-card').append(close);
 </script>
 </body>
 </html>
