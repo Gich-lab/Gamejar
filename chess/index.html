@@ -42,7 +42,14 @@
   .body ul { padding-left: 1.2em }
   .close { flex: none; align-self: center; margin-top: 12px; height: 40px; padding: 0 28px 3px; font-weight: 600; border-radius: 999px !important }
   #levels .rules-card, #promos .rules-card { width: fit-content; min-width: 220px }
-  .lvl-list { display: flex; flex-direction: column; gap: 8px }
+  .lvl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
   .lvl-list button { height: 44px; padding: 0 22px 3px; font-size: 1rem; font-weight: 600 }
   .lvl-list button.on {
     background: var(--on);
@@ -51,9 +58,7 @@
     border-color: var(--on);
   }
   
-  .lvl-list button.on::after {
-    content: " ✓";
-  }
+  .lvl-list button.on::after {content: " ✓";}
   #lvlBtn::after, #promoBtn::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: middle; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0 }
   #promoBtn::before { content: "Promote: " }
   /* How to play: Sudoku's spacing, with Close at the bottom */
@@ -63,6 +68,20 @@
   #rules ul { margin: 0; padding-left: 1.2em }
   #rules li + li { margin-top: 6px }
   #rules .close { height: 32px; margin-top: 8px; padding: 0 16px 2px; font-size: .85rem; line-height: 1 }
+
+  #levels .lvl-list {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+  }
+  
+  #levels .lvl-list button.on {
+    background: var(--on);
+    background-image: none;
+    color: var(--onfg);
+    border-color: var(--on);
+  }  
 </style>
 </head>
 <body data-theme="pink">
@@ -106,7 +125,17 @@
 <li><b>Promotion:</b> a pawn reaching the far side becomes a queen, rook, bishop or knight.</li>
 <li><b>First tips:</b> fight for the centre, bring out knights and bishops early, and castle to keep your king safe.</li>
 </ul></div><button type="button" class="close">Close</button></div></div>
-<div id="levels" role="dialog" aria-modal="true" aria-label="Choose difficulty" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="body lvl-list"><button type="button" data-for="mode" data-value="1">Easy</button><button type="button" data-for="mode" data-value="2">Medium</button><button type="button" data-for="mode" data-value="3">Hard</button><button type="button" data-for="mode" data-value="0">2 players</button></div><button type="button" class="close">Close</button></div></div>
+<div id="levels" role="dialog" aria-modal="true" aria-label="Choose difficulty" hidden>
+  <div class="rules-card">
+    <h2>Choose difficulty</h2>
+    <div class="body lvl-list">
+      <button type="button" data-for="mode" data-value="1">Easy</button>
+      <button type="button" data-for="mode" data-value="2">Medium</button>
+      <button type="button" data-for="mode" data-value="3">Hard</button>
+      <button type="button" data-for="mode" data-value="0">2 players</button>
+    </div>
+  </div>
+</div>
 <div id="promos" role="dialog" aria-modal="true" aria-label="Promote pawn to" hidden><div class="rules-card"><h2>Promote pawn to</h2><div class="body lvl-list"><button type="button" data-for="promo" data-value="q">Queen</button><button type="button" data-for="promo" data-value="r">Rook</button><button type="button" data-for="promo" data-value="b">Bishop</button><button type="button" data-for="promo" data-value="n">Knight</button></div><button type="button" class="close">Close</button></div></div>
 <script src="three.min.js"></script>
 <script src="chess.js"></script>
