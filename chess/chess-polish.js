@@ -340,6 +340,51 @@
       }
     }
 
+    // Bright green glow at the top of the selected chess piece
+    if (!scene.userData.pieceGlow) {
+      const glowMaterial = new THREE.MeshBasicMaterial({
+        color: 0x00ff66,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false
+      });
+    
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 20, 16),
+        glowMaterial
+      );
+    
+      glow.visible = false;
+      scene.add(glow);
+      scene.userData.pieceGlow = glow;
+    }
+    
+    const pieceGlow = scene.userData.pieceGlow;
+    
+    if (selected) {
+      const piece = pieces.children.find(
+        p => p.userData.square === selected
+      );
+    
+      if (piece) {
+        const box = new THREE.Box3().setFromObject(piece);
+        const top = new THREE.Vector3();
+    
+        box.getCenter(top);
+        top.y = box.max.y + 0.06;
+    
+        pieceGlow.position.copy(top);
+        pieceGlow.visible = true;
+        pieceGlow.material.opacity = reduced
+          ? 0.9
+          : 0.8 + 0.2 * Math.sin(t * 3);
+      } else {
+        pieceGlow.visible = false;
+      }
+    } else {
+      pieceGlow.visible = false;
+    }
+    
     // Highlight selected piece
     if (selected) {
       const f = 'abcdefgh'.indexOf(selected[0]);
