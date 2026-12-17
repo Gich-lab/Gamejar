@@ -825,10 +825,10 @@ function draw() {
     const s = t.userData.square;
 
     t.material.emissive.set(
-      s === selected ? 0x886600 :
-      targets.includes(s) ? 0x1f7a4a :
-      last && (s === last.from || s === last.to)
-        ? 0x443300 : 0
+      s === selected ? 0xffaa00 :
+      targets.includes(s) ? 0x00ff66 :
+      last && (s === last.from || s === last.to) ? 0x443300 :
+      0x000000
     );
   });
 
