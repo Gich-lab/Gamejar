@@ -824,14 +824,12 @@ let updating = false;
   
 if ('serviceWorker' in navigator) {
   // Reload only after the user requests an update.
-  navigator.serviceWorker.addEventListener(
-    'controllerchange',
-    () => {
-      if (updating) {
-        location.reload();
-      }
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updating) {
+      $('new').classList.remove('update-ready');
+      location.reload();
     }
-  );
+  });
 
   // Display the cyan update indicator.
   function showChessUpdate(worker) {
@@ -1480,22 +1478,31 @@ function stop() {
 
 
 $('new').onclick = () => {
-  // An update takes priority over starting a new game.
   if (updateReady && waitingWorker) {
     updating = true;
     waitingWorker.postMessage({
       type: 'SKIP_WAITING'
     });
-    console.log('Activating Chess update.');
+
+    // Restore the button if activation does not complete.
+    setTimeout(() => {
+      if (updating) {
+        updating = false;
+        updateReady = false;
+        waitingWorker = null;
+
+        $('new').classList.remove('update-ready');
+        $('new').removeAttribute('title');
+        $('new').setAttribute('aria-label', 'New game');
+      }
+    }, 10000);
     return;
   }
 
-  // Normal New Game operation.
   stop();
   game.reset();
   draw();
 };
-
 
 $('undo').onclick = () => {
   stop();
