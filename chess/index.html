@@ -513,6 +513,21 @@
   /* room for two lines, so the drag text below never jumps */
   #tip, body main#game > #tip { line-height: 1.4; min-height: 3.4em }
   #tip.picked { font-weight: 700 }
+
+    /* Keep the 3D canvas inside its allocated stage */
+  #stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+  }
+  
+  #stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100%;
+  }
 </style>
 </head>
 
@@ -1439,8 +1454,8 @@ document.querySelectorAll(
 });
 
 // Resize and rendering
-function resize() {
-  /*renderer.setSize(
+/*function resize() {
+  renderer.setSize(
     $('stage').clientWidth,
     $('stage').clientWidth
   );
@@ -1449,20 +1464,21 @@ function resize() {
   camera.updateProjectionMatrix();
   aim();
 }*/
-  const stage = $('stage');
+function resize() {
+    const stage = $('stage');
 
-  const width = stage.clientWidth;
-  const height = stage.clientHeight;
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
 
-  if (!width || !height) return;
+    if (!width || !height) return;
 
-  renderer.setSize(width, height, false);
+    renderer.setSize(width, height, false);
 
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
 
-  aim();
-}  
+    aim();
+}
 
 new ResizeObserver(resize).observe($('stage'));
 
