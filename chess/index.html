@@ -283,6 +283,13 @@
     font-size: .85rem;
     line-height: 1;
   }
+
+  #dragTip {
+    margin: -6px 0 8px;
+    text-align: center;
+    font-size: .8rem;
+    color: var(--ink);
+  }  
 </style>
 </head>
 
@@ -316,6 +323,9 @@
 
   <p id="tip" aria-live="polite">
     Tap a piece to learn how it moves.
+  </p>
+  <p id="dragTip">
+    (Touch and drag to move the 3D board.)
   </p>
 
   <div class="tools">
@@ -1004,6 +1014,7 @@ $('dim').onclick = () => {
   $('flat').style.display = flat ? 'grid' : 'none';
   el.style.visibility = flat ? 'hidden' : 'visible';
   $('view').hidden = flat;
+  $('dragTip').hidden = flat;
 
   $('dim').textContent = flat
     ? '3D view'
