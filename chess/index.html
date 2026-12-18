@@ -360,7 +360,7 @@
     }
   }
 
-  @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
+  /*@supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
     #tip, #dragTip {
       background-image: linear-gradient(100deg,
         var(--base) 0%, var(--base) 37%,
@@ -374,6 +374,30 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
       animation: helpShine 6.5s 1s 2;
+    }
+  }*/
+
+    @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
+    #tip, #dragTip {
+      background-image: linear-gradient(100deg,
+        var(--base) 0%, var(--base) 37%,
+        color-mix(in srgb, var(--base) 55%, var(--glint)) 43%,
+        var(--glint) 50%,
+        color-mix(in srgb, var(--base) 55%, var(--glint)) 57%,
+        var(--base) 63%, var(--base) 100%);
+      background-size: 400% 100%;
+      background-position: 100% center;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  
+    #tip {
+      animation: helpShine 6.5s 1s 2;
+    }
+  
+    #dragTip {
+      animation: helpShine 6.5s 14s 2;
     }
   }
 
