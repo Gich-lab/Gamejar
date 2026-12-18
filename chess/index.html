@@ -517,7 +517,7 @@
     text-overflow: ellipsis;
   }
 
-  body.desktop-layout main#game > .stats {
+  /*body.desktop-layout main#game > .stats {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
@@ -527,8 +527,34 @@
     text-align: center;
     font-size: .85rem;
     line-height: 1.2;
-  }
+  }*/
 
+  body.desktop-layout main#game > .stats {
+    display: contents !important;
+  }
+  
+  /* Game feedback: below Medium, aligned left */
+  body.desktop-layout main#game > .stats #status {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    font-size: .85rem;
+    line-height: 1.2;
+  }
+  
+  /* Keep Hint on the left of the status row */
+  body.desktop-layout main#game > .stats #info {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: center;
+    margin: 0;
+  }
+  
   body.desktop-layout main#game > #stage {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -829,6 +855,47 @@
     border-color: #22d3ee !important;
     background-image: none !important;
     text-shadow: none !important;
+  }
+
+  /* Slow shimmer for game status and feedback messages */
+  #status {
+    --base: currentColor;
+    --glint: #ffffff;
+  
+    background-image: linear-gradient(
+      100deg,
+      var(--base) 0%,
+      var(--base) 40%,
+      color-mix(in srgb, var(--base) 55%, var(--glint)) 50%,
+      var(--base) 60%,
+      var(--base) 100%
+    );
+  
+    background-size: 250% 100%;
+    background-position: 100% center;
+  
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  
+    animation: statusShimmer 8s ease-in-out infinite;
+  }
+  
+  @keyframes statusShimmer {
+    0%, 15% {
+      background-position: 100% center;
+    }
+    85%, 100% {
+      background-position: -100% center;
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    #status {
+      animation: none;
+      -webkit-text-fill-color: currentColor;
+      background-image: none;
+    }
   }
   
 </style>
