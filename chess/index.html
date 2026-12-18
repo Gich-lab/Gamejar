@@ -639,7 +639,7 @@
     animation: helpShine 3s 1;
   }
   body.wall #hintBtn.shine { --base: #fff; --glint: #333 }
-  .cap { position: absolute; top: 6px; bottom: 6px; width: 16%; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; pointer-events: none; z-index: 2; font-size: clamp(15px, 3.6cqw, 28px); line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.35) }
+  .cap { position: absolute; top: 6px; bottom: 6px; width: 16%; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; pointer-events: none; z-index: 2; font-size: clamp(24px, 5.5cqw, 60px); line-height: 1.05; text-shadow: 0 1px 2px rgba(0,0,0,.35) }
   .capL { left: 6px } .capR { right: 6px; align-content: flex-end }
   .cap .w { color: #fffaf0; -webkit-text-stroke: .7px #222 }
   .cap .b { color: #1e1d22; -webkit-text-stroke: .7px #eee }
@@ -1963,6 +1963,25 @@ renderer.setAnimationLoop(() =>
 <script src="../theme.js"></script>
 <script>
 applyTheme();
+
+// Hint button always copies the size and text size of Select color
+(function () {
+  const theme = $('themeBtn'), hint = $('hintBtn');
+  if (!theme) return;
+  const sync = () => {
+    const c = getComputedStyle(theme);
+    hint.style.fontSize = c.fontSize;
+    hint.style.padding = c.padding;
+    hint.style.minWidth = hint.style.minHeight = '';
+    hint.style.width = hint.style.height = 'auto';
+    const r = theme.getBoundingClientRect();
+    hint.style.width = Math.round(r.width) + 'px';
+    hint.style.height = Math.round(r.height) + 'px';
+  };
+  new ResizeObserver(sync).observe(theme);
+  addEventListener('resize', sync);
+  sync();
+})();
 </script>
 
 </body>
