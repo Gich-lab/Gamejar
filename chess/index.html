@@ -683,18 +683,6 @@
     background-image: none !important;
     text-shadow: none !important;
   }
-
-  #footerText {
-    width: min(96vw, 680px);
-    max-width: 680px;
-    box-sizing: border-box;
-    padding-left: 10px;
-    padding-right: 10px;
-    height: auto;
-    line-height: 1.4;
-    overflow: visible;
-    text-align: center;
-  }
     
 </style>
 </head>
@@ -760,13 +748,21 @@
     </p>
   
     <style>
+      /*main footer {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin: 0;
+      }*/
       main footer {
         width: 100%;
         display: flex;
         justify-content: center;
         margin: 0;
+        position: relative;
+        bottom: 6px;
       }
-  
+      
       main footer #footerText {
         margin: 1.5em 0 0;
         text-align: center;
