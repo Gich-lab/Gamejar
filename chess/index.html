@@ -677,32 +677,23 @@
   }
   body.wall #hintBtn.shine { --base: #fff; --glint: #333 }*/
 
+  /* desktop: the Hint button darkens clearly when pointed at */
   @media (hover: hover) {
-    #hintBtn:hover {
-      --base: var(--ink);
-      --glint: #fff;
-      background-image: linear-gradient(
-        100deg,
-        var(--base) 0 37%,
-        var(--glint) 50%,
-        var(--base) 63% 100%
-      );
-      background-size: 400% 100%;
-      background-position: 100% center;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: helpShine 3s linear infinite;
-    }
-
-    body.wall #hintBtn:hover {
-      --base: #fff;
-      --glint: #333;
+    body .stats #hintBtn:hover {
+      background: rgba(0,0,0,.5) !important;
+      background-image: none !important;
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      border-color: transparent !important;
+      text-shadow: none !important;
     }
   }
 
-  #hintBtn:active {
-    background: rgba(128,128,128,.4);
+  body .stats #hintBtn:active {
+    background: rgba(0,0,0,.65) !important;
+    background-image: none !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
   }
 
   #hintBtn.shine {
@@ -727,11 +718,11 @@
     --glint: #333;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    #hintBtn:hover {
-      animation: none;
-    }
-  }
+  /* dark text where the wallpaper behind it is bright (set by script) */
+  body.wall .stats.wdark, body.wall main footer #footerText.wdark, body.wall #clock.wdark { color: #17243a; text-shadow: 0 1px 2px rgba(255,255,255,.75) }
+  body.wall :is(#tip, #dragTip).wdark { --base: #17243a; filter: drop-shadow(0 1px 2px rgba(255,255,255,.75)) }
+  body.wall .stats.wdark #hintBtn.shine { --base: #17243a; --glint: #fff }
+
   .cap { position: absolute; top: 6px; bottom: 6px; width: 16%; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; pointer-events: none; z-index: 2; font-size: clamp(24px, 5.5cqw, 60px); line-height: 1.05; text-shadow: 0 1px 2px rgba(0,0,0,.35) }
   .capL { left: 6px } .capR { right: 6px; align-content: flex-end }
   .cap .w { color: #fffaf0; -webkit-text-stroke: .7px #222 }
@@ -1869,9 +1860,61 @@ const isDesktopDevice = () => {
 const wallpaperAllowed = () =>
   document.body.dataset.theme === 'wallpapers' && isLandscape() && isDesktopDevice();
 
+var wallImg = null;
+
+// Pick dark or white text from the brightness of the wallpaper behind each line (as Sudoku does)
+const tintTargets = () => [
+  [$('clock'), () => textRect($('clock'))],
+  [document.querySelector('.stats'), () => {
+    const r = [$('status'), $('themeBtn'), $('hintBtn')].filter(Boolean).map(e => e.getBoundingClientRect());
+    return { left: Math.min(...r.map(x => x.left)), top: Math.min(...r.map(x => x.top)),
+             width: Math.max(...r.map(x => x.right)) - Math.min(...r.map(x => x.left)),
+             height: Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top)) };
+  }],
+  [$('tip'), () => textRect($('tip'))],
+  [$('dragTip'), () => textRect($('dragTip'))],
+  [$('footerText'), () => textRect($('footerText'))]
+];
+function textRect(el) {
+  const rg = document.createRange();
+  rg.selectNodeContents(el);
+  return rg.getBoundingClientRect();
+}
+function tintText() {
+  const items = tintTargets().filter(t => t[0]);
+  if (!wallImg || !document.body.classList.contains('wall')) {
+    items.forEach(t => t[0].classList.remove('wdark'));
+    return;
+  }
+  try {
+    const img = wallImg, vw = innerWidth, vh = innerHeight;
+    const k = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
+    const dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+    const pos = (getComputedStyle(document.documentElement).getPropertyValue('--wallpos').trim() || 'center').replace(/center/g, '50%');
+    const [px, py] = pos.split(/\s+/).concat('50%').slice(0, 2).map(v => parseFloat(v) / 100);
+    const ox = (vw - dw) * px, oy = (vh - dh) * py, pad = 6;
+    items.forEach(([el, rectOf]) => {
+      const t = rectOf();
+      if (!t.width || !t.height) return;
+      const c = document.createElement('canvas'); c.width = 24; c.height = 8;
+      const x = c.getContext('2d');
+      x.drawImage(img, Math.max(0, (t.left - pad - ox) / k), Math.max(0, (t.top - pad - oy) / k),
+        (t.width + pad * 2) / k, (t.height + pad * 2) / k, 0, 0, 24, 8);
+      const d = x.getImageData(0, 0, 24, 8).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+      el.classList.toggle('wdark', sum / (d.length / 4) / 255 > .5);
+    });
+  } catch (e) { /* canvas blocked: keep white text */ }
+}
+let tintT;
+addEventListener('resize', () => { clearTimeout(tintT); tintT = setTimeout(tintText, 200); });
+
 function clearWallpaper() {
   document.documentElement.style.removeProperty('--wall');
   document.body.classList.remove('wall');
+  wallImg = null;
+  tintText();
 }
 
 function setWallpaper(i, bad) {
@@ -1892,6 +1935,8 @@ function setWallpaper(i, bad) {
     document.documentElement.style.setProperty('--wall', `url("${img.src}")`);
     document.documentElement.style.setProperty('--wallpos', WALLPOS[n + 1] || 'center');
     document.body.classList.add('wall');
+    wallImg = img;
+    tintText();
   };
   img.onerror = () => setWallpaper(undefined, bad.concat(n));
   img.src = WALLS[n];
