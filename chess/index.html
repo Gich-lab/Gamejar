@@ -666,7 +666,7 @@
     border: 1px solid currentColor; border-radius: 999px;
     box-shadow: none; transform: none;
   }
-  @media (hover: hover) { #hintBtn:hover { background: rgba(128,128,128,.25) } }
+  /*@media (hover: hover) { #hintBtn:hover { background: rgba(128,128,128,.25) } }
   #hintBtn:active { background: rgba(128,128,128,.4) }
   #hintBtn.shine {
     --base: var(--ink); --glint: #fff;
@@ -675,7 +675,63 @@
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     animation: helpShine 3s 1;
   }
-  body.wall #hintBtn.shine { --base: #fff; --glint: #333 }
+  body.wall #hintBtn.shine { --base: #fff; --glint: #333 }*/
+
+  @media (hover: hover) {
+    #hintBtn:hover {
+      --base: var(--ink);
+      --glint: #fff;
+      background-image: linear-gradient(
+        100deg,
+        var(--base) 0 37%,
+        var(--glint) 50%,
+        var(--base) 63% 100%
+      );
+      background-size: 400% 100%;
+      background-position: 100% center;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: helpShine 3s linear infinite;
+    }
+
+    body.wall #hintBtn:hover {
+      --base: #fff;
+      --glint: #333;
+    }
+  }
+
+  #hintBtn:active {
+    background: rgba(128,128,128,.4);
+  }
+
+  #hintBtn.shine {
+    --base: var(--ink);
+    --glint: #fff;
+    background-image: linear-gradient(
+      100deg,
+      var(--base) 0 37%,
+      var(--glint) 50%,
+      var(--base) 63% 100%
+    );
+    background-size: 400% 100%;
+    background-position: 100% center;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: helpShine 3s 1;
+  }
+
+  body.wall #hintBtn.shine {
+    --base: #fff;
+    --glint: #333;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hintBtn:hover {
+      animation: none;
+    }
+  }
   .cap { position: absolute; top: 6px; bottom: 6px; width: 16%; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; pointer-events: none; z-index: 2; font-size: clamp(24px, 5.5cqw, 60px); line-height: 1.05; text-shadow: 0 1px 2px rgba(0,0,0,.35) }
   .capL { left: 6px } .capR { right: 6px; align-content: flex-end }
   .cap .w { color: #fffaf0; -webkit-text-stroke: .7px #222 }
