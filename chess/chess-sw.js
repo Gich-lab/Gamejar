@@ -20,7 +20,7 @@
 // ============================================
 
 // Change this version whenever you publish a release.
-const VERSION = 'chess-3d-v2.0';
+const VERSION = 'chess-3d-v2.1';
 
 const CACHE_NAME = `chess-3d-${VERSION}`;
 
