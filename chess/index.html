@@ -830,47 +830,6 @@
     background-image: none !important;
     text-shadow: none !important;
   }
-
-  /* Slow shimmer for game status and feedback messages */
-  #status {
-    --base: currentColor;
-    --glint: #ffffff;
-  
-    background-image: linear-gradient(
-      100deg,
-      var(--base) 0%,
-      var(--base) 40%,
-      color-mix(in srgb, var(--base) 55%, var(--glint)) 50%,
-      var(--base) 60%,
-      var(--base) 100%
-    );
-  
-    background-size: 250% 100%;
-    background-position: 100% center;
-  
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  
-    animation: statusShimmer 8s ease-in-out infinite;
-  }
-  
-  @keyframes statusShimmer {
-    0%, 15% {
-      background-position: 100% center;
-    }
-    85%, 100% {
-      background-position: -100% center;
-    }
-  }
-  
-  @media (prefers-reduced-motion: reduce) {
-    #status {
-      animation: none;
-      -webkit-text-fill-color: currentColor;
-      background-image: none;
-    }
-  }
   
 </style>
 </head>
