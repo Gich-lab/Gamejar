@@ -348,7 +348,7 @@
   }
 
   body[data-theme=wallpapers] :is(#tip, #dragTip) {
-    --base: #000;
+    --base: var(--ink);
   }
 
   @supports (color: oklch(from red l c h)) {
@@ -587,6 +587,38 @@
     width: 100% !important;
     height: 100% !important;
   }  
+
+  /* Nature wallpaper layer, same approach as Sudoku (desktop only) */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    min-height: 100lvh;
+    z-index: -1;
+    background-color: var(--bg);
+    background-image: var(--wall, none);
+    background-size: cover;
+    background-position: var(--wallpos, center);
+    background-repeat: no-repeat;
+  }
+
+  /* let the photo show instead of a white panel */
+  body.desktop-layout[data-theme=wallpapers] main#game {
+    background: none;
+    border-radius: 0;
+  }
+
+  /* white text over the photo */
+  body.wall .stats,
+  body.wall main footer #footerText {
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.6);
+  }
+
+  body.wall :is(#tip, #dragTip) {
+    --base: #fff;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));
+  }
 
   #new.update-ready {
     background-color: #22d3ee !important;
@@ -1502,6 +1534,7 @@ $('new').onclick = () => {
   stop();
   game.reset();
   draw();
+  if (wallpaperAllowed()) setWallpaper();
 };
 
 $('undo').onclick = () => {
@@ -1549,9 +1582,54 @@ $('dim').onclick = () => {
 };
 
 // Theme integration
-function setWallpaper() {}
+// Nature wallpapers: the Sudoku photos, desktop and landscape only
+const WALLS = Array.from({ length: 27 }, (_, i) => `../sudoku_wallpapers/img${i + 1}.jpg`);
+const WALLPOS = { 1: '30% 50%', 4: '70% 40%' };
+var wallIdx = -1;
 
-var wallIdx = 0;
+const isLandscape = () => matchMedia('(orientation: landscape)').matches;
+const isDesktopDevice = () => {
+  try {
+    if (/webOS|Tizen|SmartTV|NetCast|HbbTV/i.test(navigator.userAgent)) return false;
+    return matchMedia('(hover: hover) and (pointer: fine)').matches;
+  } catch (e) { return false; }
+};
+const wallpaperAllowed = () =>
+  document.body.dataset.theme === 'wallpapers' && isLandscape() && isDesktopDevice();
+
+function clearWallpaper() {
+  document.documentElement.style.removeProperty('--wall');
+  document.body.classList.remove('wall');
+}
+
+function setWallpaper(i, bad) {
+  bad = bad || [];
+  if (!wallpaperAllowed()) { clearWallpaper(); return; }
+
+  let n = i;
+  if (n === undefined || n < 0 || n >= WALLS.length || bad.includes(n)) {
+    const pool = WALLS.map((_, k) => k).filter(k => !bad.includes(k) && k !== wallIdx);
+    if (!pool.length) { clearWallpaper(); return; }
+    n = pool[Math.random() * pool.length | 0];
+  }
+
+  wallIdx = n;
+  const img = new Image();
+  img.onload = () => {
+    if (wallIdx !== n || !wallpaperAllowed()) return;
+    document.documentElement.style.setProperty('--wall', `url("${img.src}")`);
+    document.documentElement.style.setProperty('--wallpos', WALLPOS[n + 1] || 'center');
+    document.body.classList.add('wall');
+  };
+  img.onerror = () => setWallpaper(undefined, bad.concat(n));
+  img.src = WALLS[n];
+}
+
+function syncWallpaper() {
+  if (!wallpaperAllowed()) clearWallpaper();
+  else if (!document.body.classList.contains('wall')) setWallpaper(wallIdx);
+}
+matchMedia('(orientation: landscape)').addEventListener('change', syncWallpaper);
 
 function applyTheme() {
   const id = document.body.dataset.theme;
@@ -1566,7 +1644,7 @@ function applyTheme() {
     .lerp(new THREE.Color('#666666'), .3);
 
   // Softer board for themes whose accent colour is very bright
-  if (['ocean', 'night', 'eggplant', 'cyan', 'brown'].includes(id)) {
+  if (['ocean', 'night', 'eggplant', 'cyan', 'brown', 'wallpapers'].includes(id)) {
     const bg = new THREE.Color(
       getComputedStyle(document.body).getPropertyValue('--bg').trim()
     );
@@ -1600,21 +1678,11 @@ function applyTheme() {
   frame.material.color.copy(dark).multiplyScalar(.45);
 
   // The 3D lights brighten the tiles, so darken them more here
-  if (['ocean', 'night', 'eggplant', 'cyan', 'brown'].includes(id)) {
+  if (['ocean', 'night', 'eggplant', 'cyan', 'brown', 'wallpapers'].includes(id)) {
     tiles.forEach(t => t.material.color.multiplyScalar(.68));
   }
 
-  const tall = innerHeight > innerWidth;
-
-  document.body.style.backgroundImage =
-    id === 'wallpapers'
-      ? `url(../${tall
-          ? 'Sudoku_images_portrait'
-          : 'sudoku_wallpapers'
-        }/img${1 + Math.floor(
-          Math.random() * (tall ? 12 : 27)
-        )}.jpg)`
-      : '';
+  syncWallpaper();
 }
 
 function updateTimerTint() {
