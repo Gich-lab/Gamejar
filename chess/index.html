@@ -544,13 +544,25 @@
     font-size: .72rem;
   }
 
-  body.desktop-layout main#game > footer {
+  /*body.desktop-layout main#game > footer {
     grid-column: 1 / -1;
     grid-row: 6;
     align-self: end;
     margin: 0 !important;
     padding-top: 8px;
     position: relative;
+    z-index: 2;
+  }*/
+
+    body.desktop-layout main#game > footer {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    align-self: end;
+    margin: 0 !important;
+    padding: 0 0 4px !important;
+    position: relative;
+    bottom: 0 !important;
+    transform: none !important;
     z-index: 2;
   }
   
@@ -748,58 +760,38 @@
     </p>
   
     <style>
-      html,
-      body {
-        min-height: 100%;
-        margin: 0;
-      }
-    
-      body {
-        min-height: 100vh;
-      }
-    
-      main {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-      }
-    
       main footer {
         width: 100%;
         display: flex;
         justify-content: center;
-        margin: auto 0 0 !important;
-        padding: 0 0 4px !important;
-        position: relative !important;
-        bottom: auto !important;
-        transform: none !important;
-      }
-    
-      main footer #footerText {
         margin: 0;
+      }
+      
+      main footer #footerText {
+        margin: 1.5em 0 0;
         text-align: center;
         font-family: inherit;
-        font-size: 0.82rem;
+        font-size: .82rem;
         line-height: 1.5;
         color: var(--mute);
       }
-    
+  
       /* Email icon aligned with the text baseline */
       main footer #footerText a.mail {
         display: inline;
         margin-left: 6px;
       }
-    
+  
       main footer #footerText a.mail img {
         height: 1.2em;
         width: auto;
         display: inline-block;
         vertical-align: -0.15em;
       }
-    
+  
       @media (hover: hover) {
         main footer #footerText a.mail:hover img {
-          opacity: 0.75;
+          opacity: .75;
         }
       }
     </style>
