@@ -23,7 +23,7 @@
 
   * { box-sizing: border-box }
 
-  /* no double-tap zoom (the board canvas keeps its own touch-action: none) */a
+  /* no double-tap zoom (the board canvas keeps its own touch-action: none) */
   * { touch-action: manipulation }
 
   body {
@@ -781,6 +781,12 @@
   body.wall main footer #footerText.wdark,
   body.wall .stats.wdark {
     text-shadow: 0 0 2px rgba(255,255,255,.95), 0 1px 3px rgba(255,255,255,.9), 0 0 9px rgba(255,255,255,.75);
+  }
+  /* desktop, Nature wallpapers: slightly darker top buttons */
+  body.desktop-layout.wall main#game .top > button,
+  body.desktop-layout.wall main#game .side > button {
+    background-color: #d6dae0;
+    background-color: color-mix(in srgb, var(--btn) 80%, #000);
   }
   #new.update-ready {
     background-color: #22d3ee !important;
