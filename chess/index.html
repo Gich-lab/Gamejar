@@ -788,6 +788,41 @@
     background-color: #d6dae0;
     background-color: color-mix(in srgb, var(--btn) 80%, #000);
   }
+
+    /* Nature wallpaper reminder */
+  #new.wallpaper-prompt {
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 35%,
+        rgba(255,255,255,.95) 50%,
+        transparent 65%
+      ),
+      linear-gradient(
+        rgba(255,255,255,.6),
+        transparent 45%,
+        rgba(0,0,0,.1)
+      );
+    background-size: 250% 100%, 100% 100%;
+    background-position: -160% center, 0 0;
+    animation: wallpaperPromptShimmer 4.5s ease-in-out infinite;
+  }
+
+  @keyframes wallpaperPromptShimmer {
+    0%, 15% {
+      background-position: -160% center, 0 0;
+    }
+    85%, 100% {
+      background-position: 160% center, 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #new.wallpaper-prompt {
+      animation: none;
+    }
+  }
+  
   #new.update-ready {
     background-color: #22d3ee !important;
     color: #000 !important;
@@ -2176,6 +2211,80 @@ renderer.setAnimationLoop(() =>
 <script src="../theme.js"></script>
 <script>
 applyTheme();
+
+// Nature wallpaper reminder for the New game button
+let wallpaperPromptDelay = null;
+let wallpaperPromptRepeat = null;
+let wallpaperPromptHide = null;
+
+function hideWallpaperPrompt() {
+  clearTimeout(wallpaperPromptHide);
+  wallpaperPromptHide = null;
+
+  const button = $('new');
+  button.classList.remove('wallpaper-prompt');
+  button.textContent = 'New game';
+}
+
+function showWallpaperPrompt() {
+  const button = $('new');
+
+  // Do not interfere with a pending service-worker update.
+  if (!wallpaperAllowed() || updateReady) return;
+
+  clearTimeout(wallpaperPromptHide);
+
+  button.textContent = 'Change wallpaper';
+  button.classList.add('wallpaper-prompt');
+
+  // Return to the normal label after six seconds.
+  wallpaperPromptHide = setTimeout(() => {
+    hideWallpaperPrompt();
+  }, 6000);
+}
+
+function scheduleWallpaperPrompt() {
+  clearTimeout(wallpaperPromptDelay);
+  clearInterval(wallpaperPromptRepeat);
+  clearTimeout(wallpaperPromptHide);
+
+  wallpaperPromptDelay = null;
+  wallpaperPromptRepeat = null;
+  wallpaperPromptHide = null;
+
+  hideWallpaperPrompt();
+
+  // Only operate when the Nature wallpaper theme is usable.
+  if (!wallpaperAllowed()) return;
+
+  // First reminder: five seconds after theme selection.
+  wallpaperPromptDelay = setTimeout(() => {
+    showWallpaperPrompt();
+
+    // Repeat every five minutes while the page remains open.
+    wallpaperPromptRepeat = setInterval(() => {
+      showWallpaperPrompt();
+    }, 300000);
+
+  }, 5000);
+}
+
+// Detect selection of another theme or return to Nature.
+const wallpaperThemeObserver = new MutationObserver(() => {
+  scheduleWallpaperPrompt();
+});
+
+wallpaperThemeObserver.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-theme']
+});
+
+// Also respond when the device changes orientation.
+matchMedia('(orientation: landscape)')
+  .addEventListener('change', scheduleWallpaperPrompt);
+
+// Check the theme currently selected on page load.
+scheduleWallpaperPrompt();
 
 // Hint button always copies the size and text size of Select color
 (function () {
