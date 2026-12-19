@@ -15,8 +15,8 @@ main{width:100%;max-width:480px}
 header{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-bottom:12px}
 h1{margin:0;font-size:1.95rem;font-weight:800;letter-spacing:-.03em;text-align:center}
 @media(max-width:400px){h1{font-size:1.6rem}}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.controls > *{width:100%;height:44px;padding:0 4px 3px;font-size:.9rem;font-weight:600;text-align:center}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.controls > *{width:100%;height:44px;padding:0 8px 3px;font-size:1rem;font-weight:600;text-align:center}
 button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
 @media (hover:hover){button:hover:not(:disabled):not(:active){border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.95),0 0 16px 5px rgba(45,212,191,.6),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.12),0 3px 0 var(--edge)}}
 button:focus-visible{outline:3px solid var(--user);outline-offset:1px}
@@ -108,7 +108,7 @@ button:active:not(:disabled),.tools button:active,.tools button[aria-pressed=tru
 button:disabled{opacity:.6;box-shadow:none;transform:none;background-image:none;text-shadow:none;cursor:default}
 #new.update-ready{background-color:#22d3ee!important;color:#000!important;border-color:#22d3ee!important;background-image:none!important;text-shadow:none!important}
 .tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}
-#lvlBtn::after{content:"";display:inline-block;margin-left:4px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
+#lvlBtn::after{content:"";display:inline-block;margin-left:8px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
 @keyframes hint-flip{0%{transform:perspective(600px) rotateX(0deg);animation-timing-function:ease-in}50%{transform:perspective(600px) rotateX(90deg);animation-timing-function:ease-out}100%{transform:perspective(600px) rotateX(0deg)}}
 .hint-flip{animation:hint-flip .5s}
 @media (prefers-reduced-motion:reduce){.hint-flip{animation:none}}
@@ -183,13 +183,13 @@ main[data-board=theme] #board{--lsq:rgba(255,255,255,.08);--dsq:rgba(255,255,255
 body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
 /* tally panel takes the place of the sudoku number pad in landscape */
 @media (orientation:landscape) and (max-height:750px){
-  .pad{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);grid-row:5 / 7;gap:4px}
+  .pad{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);grid-row:4 / 7;gap:4px}
   .chip{height:100%;font-size:.8rem;flex-direction:column;gap:4px;padding:0 4px}.sep{display:none}
   body main .pad{margin:0;align-self:stretch;grid-template-rows:minmax(0,1fr)}
-  #hint{grid-column:1;grid-row:5}
+  #undo{grid-column:1;grid-row:4}
   #counts{grid-column:1;grid-row:6}
-  #erase{grid-column:1;grid-row:4}
-  #boardBtn{grid-column:3;grid-row:4}
+  #erase{grid-column:1;grid-row:5}
+  #boardBtn{grid-column:1;grid-row:3}
 }
 </style>
 </head>
@@ -201,7 +201,6 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
       <button id="rulesBtn" aria-haspopup="dialog" aria-expanded="false">Help</button>
       <button id="boardBtn" type="button" aria-haspopup="dialog">Board</button>
       <button id="lvlBtn" type="button" aria-haspopup="dialog">Medium</button>
-      <button id="new">New game</button>
     </div>
   </header>
   <div class="stats"><span id="time" class="timer">00:00</span><span id="info"></span></div>
@@ -217,7 +216,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
   <div class="tools">
     <button id="undo">Undo</button>
     <button id="counts" aria-pressed="true">Pieces left</button>
-    <button id="hint">Get hints</button>
+    <button id="new">New game</button>
     <button id="erase">Reset</button>
   </div>
   <style>.tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}</style>
@@ -227,6 +226,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
     <p id="footerText" class="footer">
       &copy; <span id="year">2026</span> Ken Gichuki. All rights reserved.
       <a class="mail" href="mailto:kenngich@proton.me" title="kenngich@proton.me"><img id="mailIcon" alt="Email"></a>
+      <a class="privacy" href="../privacy.html">Privacy</a>
     </p>
   </footer>
 
@@ -250,7 +250,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
         <li>Reach the far row to be crowned. A king moves and captures both forwards and backwards.</li>
         <li>You win by capturing every piece or leaving your opponent with no legal move.</li>
         <li>On touch screens, touch a piece and slide it. On desktop, drag it or click it and then click a square.</li>
-        <li>Stuck? Use Get hints. Made a slip? Use Undo. Want the full picture? Use Pieces left.</li>
+        <li>Made a slip? Use Undo. Want the full picture? Use Pieces left.</li>
         <li>Tap Board to choose from 8 boards. The piece colors change with the board.</li>
         <li><strong>History: </strong>Draughts descends from ancient jumping games like alquerque. Around the 12th century in southern France, players moved the game onto a chessboard, giving us the 8&times;8 game we know.</li>
         <li><strong>Fun fact: </strong>There are about 5&times;10<sup>20</sup> possible positions, but only 7 legal opening moves. In 2007 the game was solved: with perfect play it is always a draw.</li>
@@ -430,8 +430,7 @@ function aiMove(b,color,depth,rand){
 
 /* ---- game state ---- */
 const LV={easy:['Easy',1,.35],medium:['Medium',3,0],hard:['Hard',5,0],two:['Two players',4,0,'2 players']};
-const HINT_MAX={easy:7,medium:5,hard:3,two:5};
-let board,turn,lvl='medium',over=false,sel=null,moves=[],busy=false,hist=[],secs=0,tm,hints=0,showCounts=true;
+let board,turn,lvl='medium',over=false,sel=null,moves=[],busy=false,hist=[],secs=0,tm,showCounts=true;
 let els=new Map(),dots=[],updateReady=false,waitingWorker=null,updating=false,confirmDone=null;
 const vsAI=()=>lvl!=='two';
 const p2=n=>(n<10?'0':'')+n;
@@ -463,7 +462,7 @@ function newGame(){
   }
   if(document.body.dataset.theme==='wallpapers')setWallpaper();
   else{document.documentElement.style.setProperty('--wall','none');document.body.classList.remove('wall')}
-  initBoard();hist=[];hints=0;over=false;secs=0;
+  initBoard();hist=[];over=false;secs=0;
   clearTimeout(winTimer);$('#win').hidden=true;
   startTimer();render();helpShine();
 }
@@ -491,9 +490,6 @@ function render(){
   $('#lbY').textContent=vsAI()?'You':'Player 1';$('#lbC').textContent=vsAI()?'Computer':'Player 2';
   $('#pad').classList.toggle('hide',!showCounts);
   $('#counts').setAttribute('aria-pressed',showCounts);
-  const left=HINT_MAX[lvl]-hints;
-  $('#hint').textContent=left>0?'Get hints ('+left+')':'No hints';
-  $('#hint').disabled=left<=0;
   $('#lvlBtn').textContent=LV[lvl][3]||LV[lvl][0];
   top_();updateProgress(no);save();
 }
@@ -526,7 +522,7 @@ function finish(winner){
   try{saveScore(winner)}catch(e){}
   const human=!vsAI()||winner==='b';
   $('#winTitle').textContent=vsAI()?(winner==='b'?'You win! 👌🏽':'Computer wins'):(winner==='b'?'Player 1 wins! 👌🏽':'Player 2 wins! 👌🏽');
-  $('#wintxt').textContent=(vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+' with '+hints+(hints===1?' hint.':' hints.');
+  $('#wintxt').textContent=(vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+'.';
   showWin(true,human);
 }
 function undo(){
@@ -538,18 +534,6 @@ function undo(){
   sqs.forEach(q=>q.classList.remove('last'));
   if(was)startTimer();
   render();
-}
-function flipHint(old){
-  const b=$('#hint');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  b.textContent=old;b.classList.remove('hint-flip');void b.offsetWidth;b.classList.add('hint-flip');
-  setTimeout(()=>{const left=HINT_MAX[lvl]-hints;b.textContent=left>0?'Get hints ('+left+')':'No hints'},250);
-}
-$('#hint').addEventListener('animationend',e=>e.currentTarget.classList.remove('hint-flip'));
-function hint(){
-  if(!humanTurn()||hints>=HINT_MAX[lvl])return;
-  const old=$('#hint').textContent,m=aiMove(board,turn,4,0);if(!m)return;
-  sel=m.from;moves=movesFor(m.from);hints++;render();flipHint(old);
 }
 function resetGame(){
   if(!started())return;
@@ -608,7 +592,6 @@ $('#confirm').addEventListener('click',e=>{if(e.target.id==='confirm')closeConfi
 /* ---- buttons ---- */
 $('#undo').onclick=undo;
 $('#erase').onclick=resetGame;
-$('#hint').onclick=hint;
 $('#counts').onclick=()=>{showCounts=!showCounts;render()};
 $('#again').onclick=()=>newGame();
 $('#win').addEventListener('click',e=>{if(e.target.id==='win')showWin(false)});
@@ -663,11 +646,11 @@ $('#boards').addEventListener('click',e=>{
 /* ---- keyboard ---- */
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==='u'||e.key==='U')undo();else if(e.key==='h'||e.key==='H')hint();
+  if(e.key==='u'||e.key==='U')undo();
 });
 
 /* press feedback */
-document.querySelectorAll('#rulesBtn,#boardBtn,#lvlBtn,#new,#undo,#erase,#hint').forEach(el=>{
+document.querySelectorAll('#rulesBtn,#boardBtn,#lvlBtn,#new,#undo,#erase').forEach(el=>{
   const on=()=>el.setAttribute('aria-pressed','true'),off=()=>el.setAttribute('aria-pressed','false');
   el.addEventListener('pointerdown',on);
   ['pointerup','pointercancel','pointerleave','change','blur'].forEach(t=>el.addEventListener(t,off));
@@ -690,7 +673,7 @@ const fmtDate=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-US',{mon
 function saveScore(winner){
   try{
     const list=getScores();
-    list.unshift({t:secs,h:hints,lvl,res:vsAI()?(winner==='b'?'Won':'Lost'):(winner==='b'?'Player 1 won':'Player 2 won'),at:Date.now()});
+    list.unshift({t:secs,lvl,res:vsAI()?(winner==='b'?'Won':'Lost'):(winner==='b'?'Player 1 won':'Player 2 won'),at:Date.now()});
     localStorage.setItem(SKEY,JSON.stringify(list.slice(0,100)));
   }catch(e){}
 }
@@ -700,7 +683,7 @@ function showScores(open){
   $('#scoreList').innerHTML=list.length?list.map(s=>
     '<div class="score-row"><div>Result: <b>'+s.res+'</b> in <b>'+fmt(+s.t)+(+s.t>=3600?' hrs':' min')+'</b></div>'+
     '<div>Level: <b>'+(LV[s.lvl]?LV[s.lvl][0]:'')+'</b></div>'+
-    '<small>Hints: '+(+s.h)+'</small><small>'+fmtDate(+s.at)+'</small></div>').join(''):'<p>No finished games yet.</p>';
+    '<small>'+fmtDate(+s.at)+'</small></div>').join(''):'<p>No finished games yet.</p>';
 }
 $('#scoresBtn').onclick=()=>{toggleRules(false);showBoards(false);showScores(true)};
 $('#scoresClose').onclick=()=>showScores(false);
@@ -743,14 +726,14 @@ const KEY='draughts-save-v1';
 function save(){
   try{
     if(over){localStorage.removeItem(KEY);return}
-    localStorage.setItem(KEY,JSON.stringify({board,turn,hist,secs,hints,lvl,showCounts,wallIdx}));
+    localStorage.setItem(KEY,JSON.stringify({board,turn,hist,secs,lvl,showCounts,wallIdx}));
   }catch(e){}
 }
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY));
     if(!d||!d.board||d.board.length!==64||!LV[d.lvl])return false;
-    ({board,turn,hist,secs,hints,lvl,showCounts}=d);
+    ({board,turn,hist,secs,lvl,showCounts}=d);
     over=false;busy=false;sel=null;moves=[];setWallpaper(d.wallIdx);return true;
   }catch(e){return false}
 }
@@ -774,12 +757,10 @@ try{
 
 /* TV fix: release pressed state, drop focus after a pointer click */
 (function(){
-  const PRESS='#rulesBtn,#boardBtn,#lvlBtn,#new,#undo,#erase,#hint';
+  const PRESS='#rulesBtn,#boardBtn,#lvlBtn,#new,#undo,#erase';
   const release=()=>document.querySelectorAll(PRESS).forEach(el=>el.setAttribute('aria-pressed','false'));
   ['pointerup','pointercancel','mouseup','touchend','touchcancel'].forEach(t=>document.addEventListener(t,release,true));
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail>0)setTimeout(()=>b.blur(),0)});
-  const h=$('#hint');
-  if(h)new MutationObserver(()=>{if(h.classList.contains('hint-flip'))setTimeout(()=>h.classList.remove('hint-flip'),600)}).observe(h,{attributes:true,attributeFilter:['class']});
 })();
 
 /* check for updates without interrupting the current game */
@@ -819,7 +800,7 @@ if('serviceWorker' in navigator){
 /* theme.js rewrites the help line, so set the draughts text after it */
 (function(){
   const h=document.querySelector('.help');
-  if(h)h.innerHTML='<span class="tap">'+(matchMedia('(pointer:coarse)').matches?'Touch a piece and slide it to a square.':'Drag a piece, or click it and then click a square.')+'</span><span class="kbd">On a keyboard: U to undo, H for a hint.</span>';
+  if(h)h.innerHTML='<span class="tap">'+(matchMedia('(pointer:coarse)').matches?'Touch a piece and slide it to a square.':'Drag a piece, or click it and then click a square.')+'</span><span class="kbd">On a keyboard: U to undo.</span>';
   if(!started())helpShine();
   addEventListener('load',()=>{if(!started())helpShine()});
 })();
