@@ -2224,6 +2224,21 @@ popups.forEach(p => {
   };
 });
 
+// Mouse wheel scrolling inside popups (desktop), by pointer position
+window.addEventListener('wheel', e => {
+  const body = [...document.querySelectorAll('.rules-card .body')].find(b => {
+    if (b.closest('[hidden]')) return false;
+    const r = b.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right &&
+           e.clientY >= r.top && e.clientY <= r.bottom;
+  });
+  if (!body || body.scrollHeight <= body.clientHeight) return;
+
+  body.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, { passive: false, capture: true });
+  
 function mark() {
   document.querySelectorAll('[data-for]').forEach(b => {
     b.classList.toggle(
