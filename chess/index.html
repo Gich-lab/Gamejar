@@ -836,6 +836,26 @@
     margin: 0;
   }
 
+  /* Desktop: text under the board sits lower, so the board gets more height */
+  body.desktop-layout main#game {
+    grid-template-rows: 36px 34px minmax(0, 1fr) auto auto 14px;
+    row-gap: 2px;
+    padding-bottom: 2px;
+  }
+  
+  body.desktop-layout main#game > #tip {
+    transform: translateY(3px);
+  }
+  
+  body.desktop-layout main#game > #dragTip {
+    padding: 0;
+    transform: translateY(4px);
+  }
+  
+  body.desktop-layout main#game > footer {
+    transform: translateY(5px);
+  }
+
 </style>
 </head>
 <body data-theme="pink">
