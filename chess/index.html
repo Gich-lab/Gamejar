@@ -193,7 +193,7 @@
 
   #tip.picked { font-weight: 700 }
 
-  #rules, #levels, #promos, #hints {
+  #rules, #levels, #promos, #hints, #confirm {
     position: fixed;
     inset: 0;
     z-index: 20;
@@ -248,7 +248,8 @@
   }
 
   #levels .rules-card,
-  #promos .rules-card {
+  #promos .rules-card
+  #confirm .rules-card{
     width: fit-content;
     min-width: 220px;
   }
@@ -1082,6 +1083,20 @@
     <button type="button" class="close">Close</button>
   </div>
 </div>
+
+<div id="confirm" role="dialog" aria-modal="true" aria-label="Start a new game" hidden>
+  <div class="rules-card">
+    <h2>Start a new game?</h2>
+    <div class="body">
+      <p style="text-align:center;margin:0 0 4px">Your current game will be lost.</p>
+    </div>
+    <div class="lvl-list" style="margin-top:12px">
+      <button type="button" id="confirmYes">New game</button>
+      <button type="button" id="confirmNo">Keep playing</button>
+    </div>
+  </div>
+</div>
+  
 <div id="peek" hidden></div>
 
 <script src="three.min.js"></script>
@@ -1968,6 +1983,14 @@ function stop() {
 }
 
 
+function startNewGame() {
+  stop();
+  game.reset();
+  secs = 0;
+  draw();
+  if (wallpaperAllowed()) setWallpaper();
+}
+
 $('new').onclick = () => {
   if (updateReady && waitingWorker) {
     updating = true;
@@ -1991,12 +2014,17 @@ $('new').onclick = () => {
     return;
   }
 
-  stop();
-  game.reset();
-  secs = 0;
-  draw();
-  if (wallpaperAllowed()) setWallpaper();
+  // Warn only when a game is in progress
+  if (game.history().length && !game.game_over()) {
+    openPopup('confirm');
+    return;
+  }
+
+  startNewGame();
 };
+
+$('confirmYes').onclick = () => { openPopup(); startNewGame(); };
+$('confirmNo').onclick = () => openPopup();
 
 $('undo').onclick = () => {
   stop();
@@ -2212,7 +2240,7 @@ function updateTimerTint() {
 }
 
 // Popup controls
-const popups = ['rules', 'levels', 'promos', 'hints'];
+const popups = ['rules', 'levels', 'promos', 'hints', 'confirm'];
 
 const openPopup = id =>
   popups.forEach(p => {
