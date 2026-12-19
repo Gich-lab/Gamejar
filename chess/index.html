@@ -830,7 +830,33 @@
     background-image: none !important;
     text-shadow: none !important;
   }
+
+  /* Mobile portrait: captured pieces in a strip above the board */
+  #capBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    margin: 0 0 8px;
+    padding: 0 4px;
+  }
   
+  #capBar .cap {
+    position: static;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+    font-size: 24px;
+  }
+  
+  #capBar .capL { justify-content: flex-start }
+  #capBar .capR { justify-content: flex-end }
+    
 </style>
 </head>
 <body data-theme="pink">
@@ -857,6 +883,8 @@
     <span id="info"><button id="hintBtn" type="button">Hint</button></span>
   </div>
 
+  <div id="capBar" hidden></div>
+ 
   <div id="stage">
     <div id="flat" aria-label="Chess board"></div>
     <div class="cap capL" id="capL" aria-label="Captured by White"></div>
@@ -1229,6 +1257,7 @@ function updateDeviceLayout() {
     useDesktopLayout
   );
   placeClock();
+  placeCaps(); // captured pieces display on phones landscape mode
 }
 
 updateDeviceLayout();
@@ -1780,6 +1809,7 @@ function updateExtras() {
   });
   $('capL').innerHTML = mine.w;
   $('capR').innerHTML = mine.b;
+  placeCaps(); // captured pieces rendering on phones
   if (selected !== lastSel) {
     lastSel = selected;
     const b = $('hintBtn');
@@ -1803,6 +1833,21 @@ function placeClock() {
   else document.querySelector('h1').append(c);
 }
 
+function placeCaps() {
+  const desktop = document.body.classList.contains('desktop-layout');
+  const bar = $('capBar'), stage = $('stage');
+  const L = $('capL'), R = $('capR');
+
+  if (desktop) {
+    if (L.parentNode !== stage) stage.append(L, R);
+  } else if (L.parentNode !== bar) {
+    bar.append(L, R);
+  }
+
+  // Show the strip only on mobile portrait, and only once a piece is won
+  bar.hidden = desktop || !(L.innerHTML || R.innerHTML);
+}
+  
 $('hintBtn').onclick = () => {
   const o = selected && outlook(selected);
   $('hintBody').innerHTML = o
