@@ -1144,11 +1144,17 @@ function stopUpdateCycle() {
   updateRepeat = null;
   resetUpdateLabel();
 }
-
-if ('serviceWorker' in navigator) {
-  // Reload only after the user requests an update.
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (updating) {
+// Keep New game cyan for as long as an update is waiting
+new MutationObserver(() => {
+  const b = $('new');
+  if (updateReady && !updating && !b.classList.contains('update-ready')) {
+    b.classList.add('update-ready');
+  }
+}).observe($('new'), { attributes: true, attributeFilter: ['class'] });
+  if ('serviceWorker' in navigator) {
+    // Reload only after the user requests an update.
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (updating) {
       $('new').classList.remove('update-ready');
       location.reload();
     }
