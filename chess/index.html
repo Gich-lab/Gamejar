@@ -360,7 +360,7 @@
     }
   }
 
-  /*@supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
+  @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
     #tip, #dragTip {
       background-image: linear-gradient(100deg,
         var(--base) 0%, var(--base) 37%,
@@ -373,29 +373,12 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: helpShine 6.5s 1s 2;
     }
-  }*/
 
-    @supports (color: color-mix(in srgb, red, blue)) and ((-webkit-background-clip: text) or (background-clip: text)) {
-    #tip, #dragTip {
-      background-image: linear-gradient(100deg,
-        var(--base) 0%, var(--base) 37%,
-        color-mix(in srgb, var(--base) 55%, var(--glint)) 43%,
-        var(--glint) 50%,
-        color-mix(in srgb, var(--base) 55%, var(--glint)) 57%,
-        var(--base) 63%, var(--base) 100%);
-      background-size: 400% 100%;
-      background-position: 100% center;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-  
     #tip {
       animation: helpShine 6.5s 1s 2;
     }
-  
+
     #dragTip {
       animation: helpShine 6.5s 14s 2;
     }
@@ -423,7 +406,6 @@
   body.desktop-layout main#game {
     display: grid !important;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    /*grid-template-rows: 36px auto minmax(0, 1fr) auto auto auto;*/
     grid-template-rows: 36px 24px minmax(0, 1fr) auto auto 26px;
     column-gap: 8px;
     row-gap: 2px;
@@ -441,66 +423,47 @@
     display: none !important;
   }
 
-  /*body.desktop-layout main#game > .top,
-  body.desktop-layout main#game > .side {
-    display: contents !important;
-  }*/
-
   body.desktop-layout main#game > .top,
   body.desktop-layout main#game > .side {
     display: contents !important;
   }
-  
+
   /* Explicit positions for all seven buttons */
   body.desktop-layout main#game .top > button:nth-of-type(1) {
     grid-column: 1;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .top > button:nth-of-type(2) {
     grid-column: 2;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .top > button:nth-of-type(3) {
     grid-column: 3;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .side > button:nth-of-type(1) {
     grid-column: 4;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .side > button:nth-of-type(2) {
     grid-column: 5;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .side > button:nth-of-type(3) {
     grid-column: 6;
     grid-row: 1;
   }
-  
+
   body.desktop-layout main#game .side > button:nth-of-type(4) {
     grid-column: 7;
     grid-row: 1;
   }
-  
-  body.desktop-layout main#game .top > button,
-  body.desktop-layout main#game .side > button {
-    width: 100%;
-    height: 36px;
-    min-width: 0;
-    margin: 0;
-    padding: 0 3px;
-    font-size: clamp(.58rem, .9vw, .85rem);
-    font-weight: 600;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
 
-  
   body.desktop-layout main#game .top > button,
   body.desktop-layout main#game .side > button {
     grid-row: 1;
@@ -528,7 +491,7 @@
     font-size: .85rem;
     line-height: 1.2;
   }
-  
+
   body.desktop-layout main#game > #stage {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -559,16 +522,6 @@
     font-size: .78rem;
   }
 
-  /*body.desktop-layout main#game > #dragTip {
-    grid-column: 1 / -1;
-    grid-row: 5;
-    margin: 0;
-    padding: 0;
-    line-height: 1.05;
-    font-size: .72rem;
-    transform: translateY(3px);
-  }*/
-
   body.desktop-layout main#game > #dragTip {
     grid-column: 1 / -1;
     grid-row: 5;
@@ -578,7 +531,7 @@
     font-size: .72rem;
     align-self: stretch;
   }
-    
+
   body.desktop-layout main#game > footer {
     grid-column: 1 / -1;
     grid-row: 4 / 7;
@@ -587,7 +540,7 @@
     padding: 0 !important;
     transform: translateY(3px); /*reduce the footer height further*/
   }
-  
+
   body.desktop-layout main#game > footer #footerText {
     margin: 0 !important;
     padding: 0 !important;
@@ -601,7 +554,7 @@
     padding: 16px;
     align-items: flex-start;
   }
-  
+
   body:not(.desktop-layout) main#game {
     display: block;
     width: 100%;
@@ -611,7 +564,7 @@
     margin: 0;
     padding: 0;
   }
-  
+
   body:not(.desktop-layout) #stage {
     width: 100%;
     height: auto;
@@ -619,11 +572,11 @@
     max-width: 460px;
     margin: 0;
   }
-  
+
   body:not(.desktop-layout) #stage canvas {
     width: 100% !important;
     height: 100% !important;
-  }  
+  }
 
   /* Nature wallpaper layer, same approach as Sudoku (desktop only) */
   body::before {
@@ -666,16 +619,6 @@
     border: 1px solid currentColor; border-radius: 999px;
     box-shadow: none; transform: none;
   }
-  /*@media (hover: hover) { #hintBtn:hover { background: rgba(128,128,128,.25) } }
-  #hintBtn:active { background: rgba(128,128,128,.4) }
-  #hintBtn.shine {
-    --base: var(--ink); --glint: #fff;
-    background-image: linear-gradient(100deg, var(--base) 0 37%, var(--glint) 50%, var(--base) 63% 100%);
-    background-size: 400% 100%; background-position: 100% center;
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    animation: helpShine 3s 1;
-  }
-  body.wall #hintBtn.shine { --base: #fff; --glint: #333 }*/
 
   /* desktop: the Hint button darkens clearly when pointed at */
   @media (hover: hover) {
@@ -789,7 +732,7 @@
     background-color: color-mix(in srgb, var(--btn) 80%, #000);
   }
 
-    /* Nature wallpaper reminder */
+  /* Nature wallpaper reminder */
   #new.wallpaper-prompt {
     background-image:
       linear-gradient(
@@ -822,7 +765,7 @@
       animation: none;
     }
   }
-  
+
   #new.update-ready {
     background-color: #22d3ee !important;
     color: #000 !important;
@@ -841,7 +784,7 @@
     margin: 0 0 8px;
     padding: 0 4px;
   }
-  
+
   #capBar .cap {
     position: static;
     top: auto;
@@ -853,34 +796,46 @@
     align-content: center;
     font-size: 24px;
   }
-  
+
   #capBar .capL { justify-content: flex-start }
   #capBar .capR { justify-content: flex-end }
 
-  /* Desktop: "White to move" sits under the level button */
+  /* Desktop: status under the level button, Select color centred, Hint under Promote */
   body.desktop-layout main#game > .stats {
     position: relative;
+    align-self: stretch;   /* all three children are absolute, so the row needs its own height */
+    padding-top: 0;
   }
-  
+
   body.desktop-layout main#game > .stats #status {
     position: absolute;
     top: 50%;
-    left: calc(1.5 * (100% - 48px) / 7 + 8px);   /* centre of grid column 2 */
+    left: calc(1.5 * (100% - 48px) / 7 + 8px);    /* centre of grid column 2 */
     transform: translate(-50%, -50%);
     margin: 0;
     text-align: center;
     white-space: nowrap;
   }
-  
-  /* Desktop: Hint sits under the Promote button (column 6) */
+
+  body.desktop-layout main#game > .stats #themeBtn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto !important;
+    max-width: 220px;
+    margin: 0;
+    grid-area: auto;
+  }
+
   body.desktop-layout main#game > .stats #hintBtn {
     position: absolute;
     top: 50%;
-    left: calc(5.5 * (100% - 48px) / 7 + 40px);  /* centre of grid column 6 */
+    left: calc(5.5 * (100% - 48px) / 7 + 40px);   /* centre of grid column 6 */
     transform: translate(-50%, -50%);
     margin: 0;
   }
-    
+
 </style>
 </head>
 <body data-theme="pink">
@@ -908,7 +863,7 @@
   </div>
 
   <div id="capBar" hidden></div>
- 
+
   <div id="stage">
     <div id="flat" aria-label="Chess board"></div>
     <div class="cap capL" id="capL" aria-label="Captured by White"></div>
@@ -945,7 +900,7 @@
         <img src="../sudoku_email_icon.png" alt="Email">
       </a>
     </p>
-  
+
     <style>
       main footer {
         width: 100%;
@@ -953,7 +908,7 @@
         justify-content: center;
         margin: 0;
       }
-      
+
       main footer #footerText {
         margin: 1.5em 0 0;
         text-align: center;
@@ -962,20 +917,20 @@
         line-height: 1.5;
         color: var(--mute);
       }
-  
+
       /* Email icon aligned with the text baseline */
       main footer #footerText a.mail {
         display: inline;
         margin-left: 6px;
       }
-  
+
       main footer #footerText a.mail img {
         height: 1.2em;
         width: auto;
         display: inline-block;
         vertical-align: -0.15em;
       }
-  
+
       @media (hover: hover) {
         main footer #footerText a.mail:hover img {
           opacity: .75;
@@ -983,7 +938,7 @@
       }
     </style>
   </footer>
-  
+
 </main>
 
 <!-- How to play popup -->
@@ -1134,7 +1089,41 @@ document.addEventListener('touchend', e => {
 let waitingWorker = null;
 let updateReady = false;
 let updating = false;
-  
+
+// "Update" label: shown 5 s, back to "New game", repeats every 2 min until clicked
+let updateShown = false, updateHide = null, updateRepeat = null;
+
+function resetUpdateLabel() {
+  clearTimeout(updateHide);
+  updateShown = false;
+  const b = $('new');
+  b.classList.remove('update-ready');
+  b.textContent = 'New game';
+}
+
+function flashUpdateLabel() {
+  if (!updateReady || updating) return;
+  const b = $('new');
+  clearTimeout(updateHide);
+  updateShown = true;
+  b.classList.remove('wallpaper-prompt');
+  b.classList.add('update-ready');
+  b.textContent = 'Update';
+  updateHide = setTimeout(resetUpdateLabel, 5000);   // back to "New game" after 5 s
+}
+
+function startUpdateCycle() {
+  flashUpdateLabel();
+  clearInterval(updateRepeat);
+  updateRepeat = setInterval(flashUpdateLabel, 120000);   // repeat every 2 min
+}
+
+function stopUpdateCycle() {
+  clearInterval(updateRepeat);
+  updateRepeat = null;
+  resetUpdateLabel();
+}
+
 if ('serviceWorker' in navigator) {
   // Reload only after the user requests an update.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -1144,19 +1133,16 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  // Display the cyan update indicator.
+  // Start the Update label cycle.
   function showChessUpdate(worker) {
     if (!worker || updating) return;
     waitingWorker = worker;
+    if (updateReady) return;          // cycle already running
     updateReady = true;
     const button = $('new');
-    button.classList.add('update-ready');
-    button.setAttribute(
-      'aria-label',
-      'New game — update available'
-    );
-    button.title =
-      'A Chess update is ready. Click to install it.';
+    button.setAttribute('aria-label', 'New game — update available');
+    button.title = 'A Chess update is ready. Click to install it.';
+    startUpdateCycle();
     console.log('Chess update is ready.');
   }
 
@@ -1281,7 +1267,7 @@ function updateDeviceLayout() {
     useDesktopLayout
   );
   placeClock();
-  placeCaps(); // captured pieces display on phones landscape mode
+  placeCaps(); // captured pieces display on phones portrait mode
 }
 
 updateDeviceLayout();
@@ -1289,7 +1275,7 @@ updateDeviceLayout();
 window.addEventListener('resize', updateDeviceLayout);
 window.addEventListener('orientationchange', updateDeviceLayout);
 
-  
+
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 $('stage').prepend(renderer.domElement);
@@ -1560,29 +1546,61 @@ const value = {
   k: 0
 };
 
+// Piece-square tables (White's view, top row = rank 8)
+const T = s => s.trim().split(/[\s,]+/).map(Number);
+const PST = {
+  p: T(`0 0 0 0 0 0 0 0  50 50 50 50 50 50 50 50  10 10 20 30 30 20 10 10  5 5 10 25 25 10 5 5
+        0 0 0 20 20 0 0 0  5 -5 -10 0 0 -10 -5 5  5 10 10 -20 -20 10 10 5  0 0 0 0 0 0 0 0`),
+  n: T(`-50 -40 -30 -30 -30 -30 -40 -50  -40 -20 0 0 0 0 -20 -40  -30 0 10 15 15 10 0 -30  -30 5 15 20 20 15 5 -30
+        -30 0 15 20 20 15 0 -30  -30 5 10 15 15 10 5 -30  -40 -20 0 5 5 0 -20 -40  -50 -40 -30 -30 -30 -30 -40 -50`),
+  b: T(`-20 -10 -10 -10 -10 -10 -10 -20  -10 0 0 0 0 0 0 -10  -10 0 5 10 10 5 0 -10  -10 5 5 10 10 5 5 -10
+        -10 0 10 10 10 10 0 -10  -10 10 10 10 10 10 10 -10  -10 5 0 0 0 0 5 -10  -20 -10 -10 -10 -10 -10 -10 -20`),
+  r: T(`0 0 0 0 0 0 0 0  5 10 10 10 10 10 10 5  -5 0 0 0 0 0 0 -5  -5 0 0 0 0 0 0 -5
+        -5 0 0 0 0 0 0 -5  -5 0 0 0 0 0 0 -5  -5 0 0 0 0 0 0 -5  0 0 0 5 5 0 0 0`),
+  q: T(`-20 -10 -10 -5 -5 -10 -10 -20  -10 0 0 0 0 0 0 -10  -10 0 5 5 5 5 0 -10  -5 0 5 5 5 5 0 -5
+        0 0 5 5 5 5 0 -5  -10 5 5 5 5 5 0 -10  -10 0 5 0 0 0 0 -10  -20 -10 -10 -5 -5 -10 -10 -20`),
+  k: T(`-30 -40 -40 -50 -50 -40 -40 -30  -30 -40 -40 -50 -50 -40 -40 -30  -30 -40 -40 -50 -50 -40 -40 -30  -30 -40 -40 -50 -50 -40 -40 -30
+        -20 -30 -30 -40 -40 -30 -30 -20  -10 -20 -20 -20 -20 -20 -20 -10  20 20 0 0 0 0 20 20  20 30 10 0 0 10 30 20`),
+  ke: T(`-50 -40 -30 -20 -20 -30 -40 -50  -30 -20 -10 0 0 -10 -20 -30  -30 -10 20 30 30 20 -10 -30  -30 -10 30 40 40 30 -10 -30
+        -30 -10 30 40 40 30 -10 -30  -30 -10 20 30 30 20 -10 -30  -30 -30 0 0 0 0 -30 -30  -50 -30 -30 -30 -30 -30 -30 -50`)
+};
+
 function score() {
-  let s = 0;
+  const board = game.board();
+  let s = 0, mat = 0;
+  const bishops = { w: 0, b: 0 };
 
-  game.board().forEach((row, i) => row.forEach((p, f) => {
-    if (!p) return;
-
-    const centre =
-      7 - Math.abs(3.5 - i) - Math.abs(3.5 - f);
-
-    const extra = p.type === 'k'
-      ? -centre * 4
-      : p.type === 'p'
-        ? (p.color === 'w' ? 6 - i : i - 1) * 8 + centre * 2
-        : centre * 5;
-
-    s += (value[p.type] + extra) *
-      (p.color === 'w' ? 1 : -1);
+  board.forEach(row => row.forEach(p => {
+    if (p && p.type !== 'k' && p.type !== 'p') mat += value[p.type];
   }));
+  const endgame = mat <= 2600;
+
+  board.forEach((row, i) => row.forEach((p, f) => {
+    if (!p) return;
+    const idx = (p.color === 'w' ? i : 7 - i) * 8 + f;
+    const table = p.type === 'k' ? (endgame ? PST.ke : PST.k) : PST[p.type];
+    if (p.type === 'b') bishops[p.color]++;
+    s += (value[p.type] + table[idx]) * (p.color === 'w' ? 1 : -1);
+  }));
+
+  if (bishops.w > 1) s += 30;
+  if (bishops.b > 1) s -= 30;
 
   return game.turn() === 'w' ? s : -s;
 }
 
+let deadline = Infinity, nodes = 0, aborted = false;
+
+function orderScore(m) {
+  return (m.captured ? 10 * value[m.captured] - value[m.piece] : 0) +
+         (m.promotion ? 800 : 0) +
+         (m.san.includes('+') ? 50 : 0);
+}
+
 function search(depth, a, b) {
+  if ((++nodes & 1023) === 0 && Date.now() > deadline) aborted = true;
+  if (aborted) return 0;
+
   let moves = game.moves({ verbose: true });
 
   if (!moves.length) {
@@ -1591,59 +1609,75 @@ function search(depth, a, b) {
 
   if (depth <= 0) {
     const stand = score();
-
-    if (stand >= b || depth <= -2) return stand;
-
+    if (stand >= b || depth <= -4) return stand;
     a = Math.max(a, stand);
-    moves = moves.filter(m => m.captured);
+    moves = moves.filter(m => m.captured || m.promotion);
   }
 
-  moves.sort(
-    (x, y) =>
-      (value[y.captured] || 0) -
-      (value[x.captured] || 0)
-  );
+  moves.sort((x, y) => orderScore(y) - orderScore(x));
 
   for (const m of moves) {
     game.move(m);
-
     const v = -search(depth - 1, -b, -a);
     game.undo();
 
+    if (aborted) return 0;
     if (v >= b) return v;
-
     a = Math.max(a, v);
   }
 
   return a;
 }
 
+// depth = maximum search depth, ms = maximum thinking time
+const LEVELS = {
+  1: { depth: 2, ms: 400 },    // Easy
+  2: { depth: 4, ms: 1200 },   // Medium
+  3: { depth: 6, ms: 3000 }    // Hard
+};
+
 function computerMove() {
-  const depth = +$('mode').value;
-  let best;
-  let top = -Infinity;
+  const { depth: maxDepth, ms } = LEVELS[$('mode').value] || LEVELS[2];
 
-  for (const m of game.moves({ verbose: true })
-    .sort(() => Math.random() - .5)) {
+  // shuffle first so equal moves vary, then order best-looking first
+  const moves = game.moves({ verbose: true })
+    .sort(() => Math.random() - .5)
+    .sort((x, y) => orderScore(y) - orderScore(x));
 
-    game.move(m);
+  let best = moves[0];
+  deadline = Date.now() + ms;
 
-    const v = game.in_threefold_repetition()
-      ? 0
-      : -search(depth - 1, -Infinity, -top);
+  for (let d = 1; d <= maxDepth; d++) {
+    nodes = 0;
+    aborted = false;
 
-    game.undo();
+    let top = -Infinity, found = null;
 
-    if (v > top) {
-      top = v;
-      best = m;
+    for (const m of moves) {
+      game.move(m);
+      const v = game.in_threefold_repetition()
+        ? 0
+        : -search(d - 1, -Infinity, -top);
+      game.undo();
+
+      if (aborted) break;
+      if (v > top) { top = v; found = m; }
     }
+
+    if (aborted) break;            // ran out of time: keep the previous depth's move
+
+    best = found;
+    moves.splice(moves.indexOf(found), 1);
+    moves.unshift(found);          // search the best move first next time
+
+    if (top > 90000) break;        // forced mate found
   }
 
+  deadline = Infinity;
+  aborted = false;
   timer = null;
 
   if (best) game.move(best);
-
   draw();
 }
 
@@ -1871,7 +1905,7 @@ function placeCaps() {
   // Show the strip only on mobile portrait, and only once a piece is won
   bar.hidden = desktop || !(L.innerHTML || R.innerHTML);
 }
-  
+
 $('hintBtn').onclick = () => {
   const o = selected && outlook(selected);
   $('hintBody').innerHTML = o
@@ -1909,6 +1943,7 @@ function stop() {
 $('new').onclick = () => {
   if (updateReady && waitingWorker) {
     updating = true;
+    stopUpdateCycle();
     waitingWorker.postMessage({
       type: 'SKIP_WAITING'
     });
@@ -2207,7 +2242,7 @@ $('promoBtn').onclick = () => {
   mark();
   openPopup('promos');
 };
- 
+
 // Press-and-hold colour effect for desktop and mobile
 document.querySelectorAll(
   '.top button, .side button'
@@ -2239,16 +2274,6 @@ document.querySelectorAll(
 });
 
 // Resize and rendering
-/*function resize() {
-  renderer.setSize(
-    $('stage').clientWidth,
-    $('stage').clientWidth
-  );
-
-  camera.aspect = 1;
-  camera.updateProjectionMatrix();
-  aim();
-}*/
 function resize() {
     const stage = $('stage');
 
@@ -2292,7 +2317,7 @@ function hideWallpaperPrompt() {
 
   const button = $('new');
   button.classList.remove('wallpaper-prompt');
-  button.textContent = 'New game';
+  if (!updateShown) button.textContent = 'New game';
 }
 
 function showWallpaperPrompt() {
