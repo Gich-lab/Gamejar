@@ -1117,10 +1117,11 @@ function resetUpdateLabel() {
   clearTimeout(updateHide);
   updateShown = false;
   const b = $('new');
-  b.classList.remove('update-ready');
   b.textContent = 'New game';
+  // stay cyan while an update is waiting; clear it only once installing starts
+  b.classList.toggle('update-ready', updateReady && !updating);
 }
-
+  
 function flashUpdateLabel() {
   if (!updateReady || updating) return;
   const b = $('new');
@@ -1159,6 +1160,7 @@ if ('serviceWorker' in navigator) {
     waitingWorker = worker;
     if (updateReady) return;          // cycle already running
     updateReady = true;
+    $('new').classList.add('update-ready');
     const button = $('new');
     button.setAttribute('aria-label', 'New game — update available');
     button.title = 'A Chess update is ready. Click to install it.';
