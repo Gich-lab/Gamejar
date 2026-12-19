@@ -856,6 +856,32 @@
   
   #capBar .capL { justify-content: flex-start }
   #capBar .capR { justify-content: flex-end }
+
+  /* Desktop: "White to move" sits under the level button */
+  body.desktop-layout main#game > .stats {
+    position: relative;
+  }
+  
+  body.desktop-layout main#game > .stats #status {
+    position: absolute;
+    top: 50%;
+    /* centre of grid column 2: 1.5 columns + 1 gap */
+    left: calc(1.5 * (100% - 48px) / 7 + 8px);
+    transform: translate(-50%, -50%);
+    margin: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+  
+  /* Desktop: Hint sits under the Promote button (column 6), mirroring the status under column 2 */
+  body.desktop-layout main#game > .stats #hintBtn {
+    position: absolute;
+    top: 50%;
+    /* centre of grid column 6: 5.5 columns + 5 gaps */
+    left: calc(5.5 * (100% - 48px) / 7 + 40px);
+    transform: translate(-50%, -50%);
+    margin: 0;
+  }  
     
 </style>
 </head>
