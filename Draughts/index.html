@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid var(--user);outline-offset:1px}
 .sudoku-frame::before{content:"";position:absolute;left:-150%;top:-150%;width:400%;height:400%;background:conic-gradient(from 0deg,transparent 0deg,transparent 140deg,#22d3ee 152deg,#ffffff 166deg,#22d3ee 180deg,transparent 180deg,transparent 320deg,#22d3ee 332deg,#ffffff 346deg,#22d3ee 360deg);animation:borderRunner 20s linear infinite;z-index:0}
 .sudoku-frame::after{content:"";position:absolute;top:3px;right:3px;bottom:3px;left:3px;background:#000;border-radius:5px;z-index:1}
 @keyframes borderRunner{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .sudoku-frame::before{animation-play-state:paused}
+body:has(:is(#rules,#scores,#confirm,#levels,#boards,#win):not([hidden])) .sudoku-frame::before{animation-play-state:paused}
 
 /* board */
 #board{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;background:var(--panel);border:3px solid var(--box);border-radius:6px;overflow:hidden;user-select:none;touch-action:none}
@@ -136,7 +136,7 @@ body[data-theme=wallpapers].wall .timer.dark{--base:#17243a;--glint:#fff}
 }
 .timer.shine{animation:timerShine 4.5s ease-in-out 1}
 @keyframes timerShine{from{background-position:100% center}to{background-position:0% center}}
-body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{animation-play-state:paused}
+body:has(:is(#rules,#scores,#confirm,#levels,#boards,#win):not([hidden])) .timer{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.timer.shine,body.wall .timer.shine{animation:none}}
 
 main .help{margin:8px 0 0}
@@ -156,9 +156,30 @@ main footer #footerText a.privacy{margin-left:10px;color:inherit;text-decoration
 #boards.fade{opacity:0;pointer-events:none}
 #boards .rules-card{width:fit-content;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:14px 16px}
 #boards h2{font-size:1.05rem;margin-bottom:8px;text-align:center}
-#boards .lvl-list{gap:6px}
-#boards .lvl-list button{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px 2px;justify-content:flex-start;min-width:200px}
-#boards .lvl-list button.on::after{content:"\2713";margin-left:auto}
+
+/* board dial: same look as the theme dial in theme.css */
+#boards .dial{
+  position:relative;height:150px;min-width:200px;
+  perspective:600px;overflow:hidden;
+  touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);
+}
+#boards .dial-wheel{position:absolute;left:50%;top:53px;width:200px;height:44px;margin-left:-100px;transform-style:preserve-3d}
+#boards .dial-item{
+  position:absolute;top:0;left:0;width:100%;height:44px;
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px 2px;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:999px!important;transition:none!important;will-change:transform,opacity;
+  box-shadow:0 2px 4px rgba(0,0,0,.18);
+}
+#boards .dial-item.cur{background-color:var(--on);background-image:none;color:var(--onfg);border-color:var(--on)}
+#boards .dial-item.cur::after{content:"✓"}
+#boards .dial-hint{margin:6px 0 0;text-align:center;font-size:.8rem;font-weight:400;color:var(--ink);color:color-mix(in srgb,var(--mute) 25%,var(--ink))}
+/* touch: keep swipes on the popup from moving the page behind it (theme.css's list doesn't include #boards) */
+#boards{overscroll-behavior:contain;touch-action:none}
+#boards .rules-card{touch-action:pan-y;overscroll-behavior:contain}
+
 /* boards: square colours + matching piece colours (--pa = you, --pc = computer) */
 main[data-board=wood]{--pa:#2f80e0;--pad:#14478a;--pc:#f59a23;--pcd:#a85a06}
 main[data-board=wood] #board{--lsq:repeating-linear-gradient(88deg,rgba(120,70,20,.08) 0 3px,rgba(255,255,255,.1) 3px 8px),#ead3a3;--dsq:repeating-linear-gradient(94deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.12) 2px 6px),#8a5330;--llbl:#6b4423;--dlbl:#f0d9b0}
@@ -284,7 +305,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
   <div id="boards" role="dialog" aria-modal="true" aria-labelledby="boardsTitle" hidden>
     <div class="rules-card">
       <h2 id="boardsTitle">Choose board</h2>
-      <div class="lvl-list" id="boardList"></div>
+      <div id="boardList"></div>
     </div>
   </div>
   <div id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
@@ -620,7 +641,7 @@ $('#levels').addEventListener('click',e=>{
   askConfirm('Change difficulty?','Your current progress will be lost.','New game',ok=>{if(ok){lvl=v;newGame()}});
 });
 
-/* ---- board picker (8 boards, saved on this device) ---- */
+/* ---- board picker: 3D dial, same feel as the Select color popup (saved on this device) ---- */
 const BD=[['wood','Wooden','#ead3a3','#8a5330'],['classic','Classic','#f1ead2','#3f7d4b'],['marble','Marble','#f2f2f0','#7d8590'],['theme','Theme glass'],['slate','Slate','#b8c4d0','#4a5d73'],['sand','Sand','#f3e2c0','#c9854d'],['midnight','Midnight','#1d2a4d','#0b1226'],['ice','Ice','#eaf6fb','#8ec5dc']];
 const BKEY='draughts-board-v1';
 let boardId='wood',boardsTimer;
@@ -628,18 +649,77 @@ try{const v=localStorage.getItem(BKEY);if(BD.some(b=>b[0]===v))boardId=v}catch(e
 const bsw=b=>b[2]?'conic-gradient('+b[3]+' 25%,'+b[2]+' 0 50%,'+b[3]+' 0 75%,'+b[2]+' 0)':'linear-gradient(135deg,rgba(255,255,255,.75),#22d3ee)';
 function applyBoard(id){boardId=id;document.querySelector('main').dataset.board=id;try{localStorage.setItem(BKEY,id)}catch(e){}}
 applyBoard(boardId);
+
+/* dial constants copied from theme.js */
+const BN=BD.length,BSTEP=360/19,BR=150,BFADE=BSTEP*1.7;
+let bpos=0,bcur=0,braf=0,blast=0,bEls=[];
+const bmod=n=>((n%BN)+BN)%BN;
+const breduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function bdraw(){
+  const c=bmod(Math.round(bcur));
+  bEls.forEach((e,i)=>{
+    let d=i-bcur;d-=BN*Math.round(d/BN);
+    const a=d*BSTEP,o=Math.max(0,1-Math.abs(a)/BFADE);
+    e.style.transform='translateZ('+(-BR)+'px) rotateX('+(-a)+'deg) translateZ('+BR+'px)';
+    e.style.opacity=o;
+    e.style.visibility=o>.01?'visible':'hidden';
+    e.style.pointerEvents=o>.2?'auto':'none';
+    e.tabIndex=i===c?0:-1;
+    e.setAttribute('aria-hidden',i===c?'false':'true');
+  });
+}
+function btick(t){
+  const dt=blast?Math.min(t-blast,50):16;blast=t;
+  const diff=bpos-bcur;
+  if(breduce||Math.abs(diff)<.003){bcur=bpos;bdraw();braf=0;blast=0;return}
+  bcur+=diff*(1-Math.exp(-dt/70));bdraw();braf=requestAnimationFrame(btick);
+}
+const bsettle=()=>{if(!braf)braf=requestAnimationFrame(btick)};
+function bgo(s){bpos=Math.round(bpos)+s;bsettle();try{bEls[bmod(bpos)].focus({preventScroll:true})}catch(e){}}
+function boardDialKey(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){bgo(1);return true}
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){bgo(-1);return true}
+  return false;
+}
+function bindDial(){
+  const dial=$('#bdDial');let lastW=0,sy=null,start=0,moved=false;
+  dial.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-lastW<90)return;lastW=n;bgo(e.deltaY>0?1:-1)},{passive:false});
+  dial.addEventListener('pointerdown',e=>{sy=e.clientY;start=bcur;moved=false});
+  dial.addEventListener('pointermove',e=>{
+    if(sy===null)return;const dy=e.clientY-sy;
+    if(!moved&&Math.abs(dy)<8)return;
+    if(!moved){moved=true;try{dial.setPointerCapture(e.pointerId)}catch(x){}}
+    bcur=start-dy/50;bpos=bcur;bdraw();
+  });
+  const end=()=>{
+    sy=null;
+    if(moved){bpos=Math.round(bcur);bsettle();dial.dataset.dragged='1';setTimeout(()=>{delete dial.dataset.dragged},60)}
+    moved=false;
+  };
+  dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
+}
 function showBoards(open){
   const box=$('#boards');clearTimeout(boardsTimer);
   if(!open){if(box.hidden)return;box.classList.add('fade');boardsTimer=setTimeout(()=>{box.hidden=true},250);return}
-  $('#boardList').innerHTML=BD.map(b=>'<button type="button" data-bd="'+b[0]+'"'+(b[0]===boardId?' class="on"':'')+'><span class="sw" style="background:'+bsw(b)+'"></span><span>'+b[1]+'</span></button>').join('');
+  $('#boardList').innerHTML='<div class="dial" id="bdDial"><div class="dial-wheel">'+
+    BD.map((b,i)=>'<button type="button" class="dial-item'+(b[0]===boardId?' cur':'')+'" data-bd="'+b[0]+'" data-i="'+i+'"><span class="sw" style="background:'+bsw(b)+'"></span><span>'+b[1]+'</span></button>').join('')+
+    '</div></div><p class="dial-hint">Scroll and pick one.</p>';
+  bEls=[...document.querySelectorAll('#boardList .dial-item')];
+  cancelAnimationFrame(braf);braf=0;blast=0;
+  bpos=bcur=Math.max(0,BD.findIndex(b=>b[0]===boardId));
   box.classList.remove('fade');box.hidden=false;
-  const c=document.querySelector('#boards .on');if(c)c.focus();
+  bdraw();bindDial();
+  try{bEls[bmod(bpos)].focus({preventScroll:true})}catch(e){}
 }
 $('#boardBtn').onclick=()=>{toggleRules(false);showScores(false);showLevels(false);showBoards(true)};
 $('#boards').addEventListener('click',e=>{
   if(e.target.id==='boards'){showBoards(false);return}
   const b=e.target.closest('[data-bd]');if(!b)return;
-  applyBoard(b.dataset.bd);showBoards(false);
+  const d=$('#bdDial');if(d&&d.dataset.dragged)return;            // a drag is not a tap
+  const i=+b.dataset.i,c=bmod(Math.round(bpos));
+  if(i===c){applyBoard(b.dataset.bd);showBoards(false);return}     // middle one: choose it
+  let diff=i-c;if(diff>BN/2)diff-=BN;if(diff<-BN/2)diff+=BN;
+  bgo(diff);                                                       // neighbour: turn the dial to it
 });
 
 /* ---- keyboard ---- */
@@ -693,6 +773,7 @@ $('#scoresClear').onclick=()=>askConfirm('Clear scores?','All saved scores on th
 document.addEventListener('keydown',e=>{
   if($('#rules').hidden&&$('#scores').hidden&&$('#confirm').hidden&&$('#levels').hidden&&$('#boards').hidden&&$('#win').hidden)return;
   e.stopImmediatePropagation();
+  if(!$('#boards').hidden&&boardDialKey(e))e.preventDefault();
   if(e.key==='Escape'){
     if(!$('#confirm').hidden)closeConfirm(false);
     else if(!$('#win').hidden)showWin(false);
