@@ -364,7 +364,8 @@
 
 /* lock the page behind any open popup */
 (function () {
-  const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
+  //const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
+  const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#promos:not([hidden]),#hints:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
   function update() {
     document.documentElement.classList.toggle('popup-open', !!document.querySelector(OPEN));
   }
