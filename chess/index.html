@@ -2648,8 +2648,8 @@ scheduleWallpaperPrompt();
     const c = getComputedStyle(theme);
     const r = theme.getBoundingClientRect();
     [hint, $('replay'), $('scoresBtn')].forEach(h => {
-      if (h.parentNode !== theme.parentNode) {          // moved to the phone layout: drop inline sizing
-        if (h !== hint) h.style.cssText = '';
+      if (h !== hint && h.parentNode !== theme.parentNode) {   // Replay/Past scores moved to the phone layout: drop inline sizing
+        h.style.cssText = '';
         return;
       }
       h.style.fontSize = c.fontSize;
