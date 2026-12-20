@@ -857,6 +857,46 @@
     transform: translateY(5px);
   }
 
+  /* ---- No background shift while any popup is open ---- */
+  html { scrollbar-gutter: stable }                 /* page width stays the same if a scrollbar appears/disappears */
+  body::before { right: auto; width: 100vw }        /* wallpaper size no longer depends on the scrollbar */
+  html.popup-open, html.popup-open body { overflow: hidden; overscroll-behavior: none }
+  html.popup-open body { position: static !important; top: auto !important }
+
+  /* ---- Bottom buttons: Replay + Past scores ---- */
+  .bottom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px }
+  .bottom > button:only-child { grid-column: 1 / -1 }   /* Past scores goes full width when Replay is in the 2D slot */
+  body .bottom > button {
+    width: 100%; height: 44px; margin: 0; padding: 0 8px 3px;
+    font-size: 1rem; font-weight: 600; border-radius: 999px; white-space: nowrap;
+  }
+  body .bottom button.pressed {
+    background-color: var(--on) !important; background-image: none !important;
+    color: var(--onfg) !important; border-color: var(--on) !important; transform: scale(.96);
+  }
+  button:disabled { opacity: .5; cursor: default }
+
+  /* Past scores popup */
+  #scores {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .sc-sum { text-align: center; font-weight: 700; margin: 0 0 8px }
+  .sc-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line) }
+  .sc-row small { display: block; color: var(--mute) }
+  .sc-empty { text-align: center; color: var(--mute) }
+  #scoresClear { align-self: center; height: 32px; margin-top: 8px; padding: 0 16px 2px; font-size: .85rem; border-radius: 999px }
+
+  /* Desktop: bottom-right corner, under the board */
+  body.desktop-layout main#game > .bottom {
+    grid-column: 6 / -1; grid-row: 4 / 7; align-self: end;
+    margin: 0; gap: 6px; position: relative; z-index: 3;
+  }
+  body.desktop-layout main#game .bottom > button { height: 30px; padding: 0 6px; font-size: clamp(.58rem, .9vw, .85rem) }
+  body.desktop-layout main#game > footer { pointer-events: none }
+  body.desktop-layout main#game > footer a { pointer-events: auto }
+
 </style>
 </head>
 <body data-theme="pink">
@@ -898,7 +938,7 @@
     Zoom in, drag and rotate the 3D board for better view.
   </p>
 
-  <div class="side">
+  <div class="side" id="side">
     <button id="undo">Undo</button>
     <button id="dim">2D view</button>
     <button id="promoBtn" type="button">Queen</button>
@@ -911,6 +951,11 @@
     </select>
 
     <button id="view">Top view</button>
+  </div>
+
+  <div class="bottom" id="bottom">
+    <button id="replay" type="button">Replay</button>
+    <button id="scoresBtn" type="button">Past scores</button>
   </div>
 
   <footer>
@@ -1098,6 +1143,16 @@
       <button type="button" id="confirmYes">New game</button>
       <button type="button" id="confirmNo">Keep playing</button>
     </div>
+  </div>
+</div>
+
+<!-- Past scores popup -->
+<div id="scores" role="dialog" aria-modal="true" aria-label="Past scores" hidden>
+  <div class="rules-card">
+    <h2>Past scores</h2>
+    <div class="body" id="scoresBody"></div>
+    <button type="button" id="scoresClear">Clear</button>
+    <button type="button" class="close">Close</button>
   </div>
 </div>
   
@@ -1741,7 +1796,7 @@ function maybeReply() {
 }
 
 function pick(square) {
-  if (timer || game.game_over()) return;
+  if (timer || replaying || game.game_over()) return;
 
   if (
     selected &&
@@ -1922,6 +1977,8 @@ function updateExtras() {
     if (selected) { void b.offsetWidth; b.classList.add('shine'); }
   }
   renderClock();
+  $('replay').disabled = !replaying && (!!timer || !game.history().length);
+  recordResult();
 }
 
 function renderClock() {
@@ -1981,6 +2038,7 @@ el.addEventListener('pointerleave', () => { $('peek').hidden = true; });
 
 // Game controls
 function stop() {
+  finishReplay();
   clearTimeout(timer);
   timer = null;
   selected = null;
@@ -1990,6 +2048,7 @@ function stop() {
 function startNewGame() {
   stop();
   game.reset();
+  scoreSaved = false;
   secs = 0;
   draw();
   if (wallpaperAllowed()) setWallpaper();
@@ -2031,6 +2090,7 @@ $('confirmYes').onclick = () => { openPopup(); startNewGame(); };
 $('confirmNo').onclick = () => openPopup();
 
 $('undo').onclick = () => {
+  if (scoreSaved) { const a = loadScores(); a.shift(); saveScores(a); scoreSaved = false; }
   stop();
   game.undo();
 
@@ -2072,6 +2132,10 @@ $('dim').onclick = () => {
   $('dim').textContent = flat
     ? '3D view'
     : '2D view';
+
+  // Replay takes the Top view slot in 2D, and returns to the bottom row in 3D
+  if (flat) $('side').insertBefore($('replay'), $('view'));
+  else $('bottom').prepend($('replay'));
 };
 
 // Theme integration
@@ -2244,7 +2308,8 @@ function updateTimerTint() {
 }
 
 // Popup controls
-const popups = ['rules', 'levels', 'promos', 'hints', 'confirm'];
+// theme.js adds/removes html.popup-open for these (see its "lock the page" block)
+const popups = ['rules', 'levels', 'promos', 'hints', 'confirm', 'scores'];
 
 const openPopup = id =>
   popups.forEach(p => {
@@ -2320,7 +2385,7 @@ $('promoBtn').onclick = () => {
 
 // Press-and-hold colour effect for desktop and mobile
 document.querySelectorAll(
-  '.top button, .side button'
+  '.top button, .side button, .bottom button'
 ).forEach(button => {
 
   const release = () => {
@@ -2347,6 +2412,86 @@ document.querySelectorAll(
   button.addEventListener('keyup', release);
   button.addEventListener('blur', release);
 });
+
+// ---- Replay: last 3 moves ----
+let replaying = false, rTimer = null, rQueue = [];
+
+function finishReplay() {
+  clearTimeout(rTimer); rTimer = null;
+  if (!replaying) return;
+  while (rQueue.length) game.move(rQueue.shift());
+  replaying = false;
+  $('replay').textContent = 'Replay';
+  draw();
+}
+
+$('replay').onclick = () => {
+  if (replaying) { finishReplay(); return; }          // press again = stop
+  if (timer || !game.history().length) return;
+  const n = Math.min(3, game.history().length);
+  rQueue = game.history({ verbose: true }).slice(-n)
+    .map(m => ({ from: m.from, to: m.to, promotion: m.promotion }));
+  for (let i = 0; i < n; i++) game.undo();
+  selected = null;
+  $('replay').textContent = 'Stop';
+
+  const step = () => {
+    replaying = rQueue.length > 0;
+    draw();
+    if (replaying) {
+      $('status').textContent = 'Replaying…';
+      rTimer = setTimeout(() => { game.move(rQueue.shift()); step(); }, 900);
+    } else {
+      $('replay').textContent = 'Replay';
+    }
+  };
+  replaying = true;
+  step();
+};
+
+// ---- Past scores (saved on this device) ----
+const SKEY = 'chess-scores-v1';
+const levelName = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 0: '2 players' };
+let scoreSaved = false;
+
+const loadScores = () => { try { return JSON.parse(localStorage.getItem(SKEY)) || []; } catch (e) { return []; } };
+const saveScores = a => { try { localStorage.setItem(SKEY, JSON.stringify(a.slice(0, 50))); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function recordResult() {
+  if (scoreSaved || !game.game_over()) return;
+  scoreSaved = true;
+  const mode = $('mode').value;
+  let r = 'Draw';
+  if (game.in_checkmate()) {
+    const winner = game.turn() === 'w' ? 'b' : 'w';
+    r = mode === '0' ? (winner === 'w' ? 'White wins' : 'Black wins')
+                     : (winner === 'w' ? 'Won' : 'Lost');
+  }
+  const a = loadScores();
+  a.unshift({ r, m: levelName[mode], n: Math.ceil(game.history().length / 2), s: secs, t: Date.now() });
+  saveScores(a);
+}
+
+function showScores() {
+  const a = loadScores();
+  const cnt = k => a.filter(x => x.r === k).length;
+  const mmss = s => String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('scoresBody').innerHTML = a.length
+    ? `<p class="sc-sum">Won ${cnt('Won')} · Lost ${cnt('Lost')} · Drew ${cnt('Draw')}</p>` +
+      a.map(x => `<div class="sc-row"><span><b>${esc(x.r)}</b><small>${esc(x.m)} · ${+x.n} moves · ${mmss(+x.s)}</small></span>` +
+                 `<small>${new Date(+x.t).toLocaleDateString()}</small></div>`).join('')
+    : '<p class="sc-empty">No finished games yet.</p>';
+  $('scoresClear').hidden = !a.length;
+  $('scoresClear').textContent = 'Clear';
+}
+
+$('scoresBtn').onclick = () => { showScores(); openPopup('scores'); };
+
+$('scoresClear').onclick = () => {
+  if ($('scoresClear').textContent === 'Clear') { $('scoresClear').textContent = 'Tap again to clear'; return; }
+  saveScores([]); showScores();
+};
 
 // Resize and rendering
 function resize() {
@@ -2380,6 +2525,9 @@ renderer.setAnimationLoop(() =>
 <script src="../theme.js"></script>
 <script>
 applyTheme();
+
+// The theme popup is built by theme.js: close any open Chess popup when it opens
+$('themeBtn').addEventListener('click', () => openPopup());
 
 // Nature wallpaper reminder for the New game button
 let wallpaperPromptDelay = null;
