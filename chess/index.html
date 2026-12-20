@@ -906,6 +906,9 @@
     border: 1px solid currentColor; border-radius: 999px; box-shadow: none;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     max-width: none;   /* same size as Select color (set by script) */
+    /* theme.css styles #scoresBtn for the phone layout (grid cell, 65px side margins, fixed height): cancel all of it here */
+    grid-area: auto !important; margin: 0 !important; align-self: auto !important; justify-self: auto !important;
+    min-width: 0 !important; box-sizing: border-box;
   }
   body.desktop-layout main#game > .stats #replay    { left: calc(4.5 * (100% - 48px) / 7 + 32px) }  /* under 2D view */
   body.desktop-layout main#game > .stats #scoresBtn { left: calc(6.5 * (100% - 48px) / 7 + 48px) }  /* under Top view */
@@ -2655,8 +2658,8 @@ scheduleWallpaperPrompt();
       h.style.fontSize = c.fontSize;
       h.style.padding = c.padding;
       h.style.minWidth = h.style.minHeight = '';
-      h.style.width = Math.round(r.width) + 'px';
-      h.style.height = Math.round(r.height) + 'px';
+      h.style.setProperty('width', Math.round(r.width) + 'px', 'important');
+      h.style.setProperty('height', Math.round(r.height) + 'px', 'important');
     });
   };
   new ResizeObserver(sync).observe(theme);
