@@ -897,6 +897,28 @@
   body.desktop-layout main#game > footer { pointer-events: none }
   body.desktop-layout main#game > footer a { pointer-events: auto }
 
+  /* Desktop/landscape: Replay + Past scores sit in the Select color row, styled like Hint */
+  body.desktop-layout main#game > .stats .act {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0; padding: 4px 14px; font: inherit; line-height: 1; color: inherit; text-shadow: none;
+    background: transparent; background-image: none;
+    border: 1px solid currentColor; border-radius: 999px; box-shadow: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: calc((100% - 48px) / 7);
+  }
+  body.desktop-layout main#game > .stats #replay    { left: calc(4.5 * (100% - 48px) / 7 + 32px) }  /* under 2D view */
+  body.desktop-layout main#game > .stats #scoresBtn { left: calc(6.5 * (100% - 48px) / 7 + 48px) }  /* under Top view */
+  @media (hover: hover) {
+    body .stats .act:hover:not(:disabled) {
+      background: rgba(0,0,0,.5) !important; background-image: none !important;
+      color: #fff !important; border-color: transparent !important; text-shadow: none !important;
+    }
+  }
+  body .stats .act:active:not(:disabled) {
+    background: rgba(0,0,0,.65) !important; background-image: none !important; color: #fff !important;
+  }
+
 </style>
 </head>
 <body data-theme="pink">
@@ -954,8 +976,8 @@
   </div>
 
   <div class="bottom" id="bottom">
-    <button id="replay" type="button">Replay</button>
-    <button id="scoresBtn" type="button">Past scores</button>
+    <button id="replay" class="act" type="button">Replay</button>
+    <button id="scoresBtn" class="act" type="button">Past scores</button>
   </div>
 
   <footer>
@@ -1370,6 +1392,7 @@ function updateDeviceLayout() {
   );
   placeClock();
   placeCaps(); // captured pieces display on phones portrait mode
+  placeActions();
 }
 
 updateDeviceLayout();
@@ -1995,6 +2018,22 @@ function placeClock() {
   else document.querySelector('h1').append(c);
 }
 
+// Desktop/landscape: Replay + Past scores join the status row (Hint style).
+// Phone portrait: bottom row; Replay takes the Top view slot while in 2D.
+function placeActions() {
+  const desktop = document.body.classList.contains('desktop-layout');
+  const stats = document.querySelector('.stats'), bottom = $('bottom');
+  const r = $('replay'), sc = $('scoresBtn');
+  if (desktop) {
+    if (r.parentNode !== stats) stats.append(r, sc);
+  } else {
+    if (sc.parentNode !== bottom) bottom.append(sc);
+    if ($('dim').textContent === '3D view') $('side').insertBefore(r, $('view'));
+    else bottom.prepend(r);
+  }
+  bottom.hidden = desktop;
+}
+
 function placeCaps() {
   const desktop = document.body.classList.contains('desktop-layout');
   const bar = $('capBar'), stage = $('stage');
@@ -2133,9 +2172,7 @@ $('dim').onclick = () => {
     ? '3D view'
     : '2D view';
 
-  // Replay takes the Top view slot in 2D, and returns to the bottom row in 3D
-  if (flat) $('side').insertBefore($('replay'), $('view'));
-  else $('bottom').prepend($('replay'));
+  placeActions();
 };
 
 // Theme integration
@@ -2160,7 +2197,7 @@ var wallImg = null;
 const tintTargets = () => [
   [$('clock'), () => textRect($('clock'))],
   [document.querySelector('.stats'), () => {
-    const r = [$('status'), $('themeBtn'), $('hintBtn')].filter(Boolean).map(e => e.getBoundingClientRect());
+    const r = [$('status'), $('themeBtn'), $('hintBtn'), $('replay'), $('scoresBtn')].filter(Boolean).map(e => e.getBoundingClientRect());
     return { left: Math.min(...r.map(x => x.left)), top: Math.min(...r.map(x => x.top)),
              width: Math.max(...r.map(x => x.right)) - Math.min(...r.map(x => x.left)),
              height: Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top)) };
@@ -2609,13 +2646,18 @@ scheduleWallpaperPrompt();
   if (!theme) return;
   const sync = () => {
     const c = getComputedStyle(theme);
-    hint.style.fontSize = c.fontSize;
-    hint.style.padding = c.padding;
-    hint.style.minWidth = hint.style.minHeight = '';
-    hint.style.width = hint.style.height = 'auto';
     const r = theme.getBoundingClientRect();
-    hint.style.width = Math.round(r.width) + 'px';
-    hint.style.height = Math.round(r.height) + 'px';
+    [hint, $('replay'), $('scoresBtn')].forEach(h => {
+      if (h.parentNode !== theme.parentNode) {          // moved to the phone layout: drop inline sizing
+        if (h !== hint) h.style.cssText = '';
+        return;
+      }
+      h.style.fontSize = c.fontSize;
+      h.style.padding = c.padding;
+      h.style.minWidth = h.style.minHeight = '';
+      h.style.width = Math.round(r.width) + 'px';
+      h.style.height = Math.round(r.height) + 'px';
+    });
   };
   new ResizeObserver(sync).observe(theme);
   addEventListener('resize', sync);
