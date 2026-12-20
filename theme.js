@@ -362,10 +362,32 @@
   requestAnimationFrame(tick);
 })();
 
-/* lock the page behind any open popup */
+/* lock the page behind any open popup */ /*
 (function () {
   //const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
   const OPEN = '#rules:not([hidden]),#scores:not([hidden]),#confirm:not([hidden]),#levels:not([hidden]),#promos:not([hidden]),#hints:not([hidden]),#win:not([hidden]),#themes:not([hidden])';
+  function update() {
+    document.documentElement.classList.toggle('popup-open', !!document.querySelector(OPEN));
+  }
+  try {
+    new MutationObserver(update).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  } catch (e) {}
+  update();
+})();*/
+
+/* lock the page behind any open popup (works for any page that loads theme.js) */
+(function () {
+  const OPEN = '[aria-modal="true"]:not([hidden])';
+
+  /* the CSS lives here too, so no page needs its own copy */
+  const st = document.createElement('style');
+  st.textContent =
+    'html{scrollbar-gutter:stable}' +
+    'body::before{right:auto!important;width:100vw!important}' +
+    'html.popup-open,html.popup-open body{overflow:hidden;overscroll-behavior:none}' +
+    'html.popup-open body{position:static!important;top:auto!important}';
+  document.head.appendChild(st);
+
   function update() {
     document.documentElement.classList.toggle('popup-open', !!document.querySelector(OPEN));
   }
