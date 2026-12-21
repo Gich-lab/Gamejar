@@ -1228,39 +1228,26 @@ let waitingWorker = null;
 let updateReady = false;
 let updating = false;
 
-// "Update" label: shown 5 s, back to "New game", repeats every 2 min until clicked
-let updateShown = false, updateHide = null, updateRepeat = null;
-
-function resetUpdateLabel() {
-  clearTimeout(updateHide);
-  updateShown = false;
-  const b = $('new');
-  b.textContent = 'New game';
-  // stay cyan while an update is waiting; clear it only once installing starts
-  b.classList.toggle('update-ready', updateReady && !updating);
-}
-  
-function flashUpdateLabel() {
-  if (!updateReady || updating) return;
-  const b = $('new');
-  clearTimeout(updateHide);
-  updateShown = true;
-  b.classList.remove('wallpaper-prompt');
-  b.classList.add('update-ready');
-  b.textContent = 'Update';
-  updateHide = setTimeout(resetUpdateLabel, 5000);   // back to "New game" after 5 s
-}
+// "Update" label: alternates with "New game" every second while an update waits
+let updateShown = false, updateRepeat = null;
 
 function startUpdateCycle() {
-  flashUpdateLabel();
-  clearInterval(updateRepeat);
-  updateRepeat = setInterval(flashUpdateLabel, 120000);   // repeat every 2 min
+  if (updateRepeat) return;
+  const b = $('new');
+  updateShown = true;          // stops the wallpaper reminder changing the label
+  b.classList.remove('wallpaper-prompt');
+  b.textContent = 'Update';
+  updateRepeat = setInterval(() => {
+    b.textContent = b.textContent === 'Update' ? 'New game' : 'Update';
+  }, 1000);
 }
 
 function stopUpdateCycle() {
   clearInterval(updateRepeat);
   updateRepeat = null;
-  resetUpdateLabel();
+  updateShown = false;
+  $('new').textContent = 'New game';
+  $('new').classList.remove('update-ready');
 }
 // Keep New game cyan for as long as an update is waiting
 new MutationObserver(() => {
@@ -2105,8 +2092,17 @@ function stop() {
   selected = null;
 }
 
-
+/*Update the app with a new game but ask first*/
 function startNewGame() {
+  if (updateReady && waitingWorker) {
+    updating = true;
+    stopUpdateCycle();
+    waitingWorker.postMessage({ type: 'SKIP_WAITING' });   // page reloads into a new game
+    setTimeout(() => { // give up if activation doesn't complete
+      if (updating) { updating = false; updateReady = false; waitingWorker = null; }
+    }, 10000);
+    return;
+  }
   stop();
   game.reset();
   scoreSaved = false;
@@ -2116,37 +2112,13 @@ function startNewGame() {
 }
 
 $('new').onclick = () => {
-  if (updateReady && waitingWorker) {
-    updating = true;
-    stopUpdateCycle();
-    waitingWorker.postMessage({
-      type: 'SKIP_WAITING'
-    });
-
-    // Restore the button if activation does not complete.
-    setTimeout(() => {
-      if (updating) {
-        updating = false;
-        updateReady = false;
-        waitingWorker = null;
-
-        $('new').classList.remove('update-ready');
-        $('new').removeAttribute('title');
-        $('new').setAttribute('aria-label', 'New game');
-      }
-    }, 10000);
-    return;
-  }
-
-  // Warn only when a game is in progress
+  // Warn whenever a game is in progress, update or not
   if (game.history().length && !game.game_over()) {
     openPopup('confirm');
     return;
   }
-
   startNewGame();
 };
-
 $('confirmYes').onclick = () => { openPopup(); startNewGame(); };
 $('confirmNo').onclick = () => openPopup();
 
