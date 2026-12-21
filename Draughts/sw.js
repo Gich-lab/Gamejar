@@ -1,33 +1,48 @@
 /* Draughts service worker.
-   To ship an update: change VERSION below and upload. Players see the cyan "New game" button;
-   tapping it starts a new game on the new version (same flow as sudoku). */
-const VERSION = 'draughts-v3.4';
+   Changed the game?      change VERSION and upload.
+   Changed an animation?  change PUG_VERSION AND VERSION, then upload.
+   Players see the cyan "New game" button; tapping it starts a new game on the new version. */
+const VERSION = 'draughts-v3.5';
+const PUG_VERSION = 'draughts-pugs-v1';   // animations are downloaded again only when this changes, update when new pugs are added
+
 const CORE = [
   './',
   'index.html',
   '../theme.css',
   '../theme.js',
-  '../sudoku_email_icon.png',
+  '../sudoku_email_icon.png'
+];
+
+const PUGS = [
   '../dancing_pug.webp',
   '../win_dancer.webp',
   '../win_fireworks.webp',
   '../win_panda.webp'
 ];
+const PUG_URLS = PUGS.map(p => new URL(p, self.location).href);
+
+const fresh = url => new Request(url, { cache: 'reload' });   // skip the browser's old copy
 
 self.addEventListener('install', event => {
   // no skipWaiting here: the new version waits until the player taps the cyan New game button
-  event.waitUntil(
-    caches.open(VERSION).then(cache =>
-      //Promise.all(CORE.map(url => cache.add(url).catch(() => {})))
-      Promise.all(CORE.map(url => cache.add(new Request(url, {cache: 'reload'})).catch(() => {})))
-    )
-  );
+  event.waitUntil((async () => {
+    const core = await caches.open(VERSION);
+    await Promise.all(CORE.map(url => core.add(fresh(url)).catch(() => {})));
+
+    const pugs = await caches.open(PUG_VERSION);
+    await Promise.all(PUG_URLS.map(async url => {
+      if (await pugs.match(url)) return;          // already stored: no download
+      await pugs.add(fresh(url)).catch(() => {});
+    }));
+  })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('draughts-') && k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(k => k.startsWith('draughts-') && k !== VERSION && k !== PUG_VERSION)
+        .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -40,29 +55,26 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // page itself: network first, so a new version is noticed; cache when offline
+  // page itself: network first, cache when offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
-        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+        .then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+          return res;
+        })
+        .catch(() => caches.open(VERSION).then(c =>
+          c.match(req).then(r => r || c.match('index.html'))))
     );
     return;
   }
 
- /* // everything else (theme files, wallpapers, pug): cache first, fill the cache as they are used
+  // everything else: cache first, from Draughts' own caches only
+  const name = PUG_URLS.includes(req.url) ? PUG_VERSION : VERSION;
   event.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+    caches.open(name).then(cache => cache.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) cache.put(req, res.clone());
       return res;
-    }))
+    })))
   );
-});*/
-
-/*only read Draughts' own cache*/  
-event.respondWith(
- caches.open(VERSION).then(cache => cache.match(req).then(hit => hit || fetch(req).then(res => {
-   if (res.ok) cache.put(req, res.clone());
-   return res;
- })))
-);
+});
