@@ -1,7 +1,7 @@
 /* Draughts service worker.
    To ship an update: change VERSION below and upload. Players see the cyan "New game" button;
    tapping it starts a new game on the new version (same flow as sudoku). */
-const VERSION = 'draughts-v3.2';
+const VERSION = 'draughts-v3.3';
 const CORE = [
   './',
   'index.html',
