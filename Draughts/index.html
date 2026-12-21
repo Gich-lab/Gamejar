@@ -799,6 +799,26 @@ document.addEventListener('keydown',e=>{
 
 /* ---- finished popup: the pug plays when you win ---- */
 let winTimer,winToken=0;
+
+/* keep a copy of the pug so it plays offline */
+const PUG=ROOT+'dancing_pug.webp';
+let pugBlob=null,pugURL='';
+async function loadPug(){
+  if(pugBlob)return;
+  const good=r=>r&&r.ok&&!/text\/html/.test(r.headers.get('content-type')||'');
+  let res=null;
+  try{res=await caches.match(PUG,{ignoreSearch:true})}catch(e){}
+  try{
+    if(!good(res)){
+      res=await fetch(PUG);
+      if(good(res))try{await(await caches.open('draughts-pug')).put(PUG,res.clone())}catch(e){}
+    }
+    if(good(res))pugBlob=await res.blob();
+  }catch(e){}
+}
+loadPug();
+addEventListener('online',loadPug);
+  
 function showWin(open,pug){
   const box=$('#win');clearTimeout(winTimer);const tok=++winToken;
   if(!open){
@@ -809,8 +829,11 @@ function showWin(open,pug){
   const img=$('#pug');img.hidden=!pug;
   const reveal=()=>{if(tok!==winToken||!box.hidden)return;box.hidden=false;$('#again').focus()};
   if(!pug){reveal();return}
-  img.onload=reveal;img.onerror=reveal;
-  img.src=ROOT+'dancing_pug.webp?'+Date.now();
+  img.onload=reveal;
+  img.onerror=()=>{img.hidden=true;reveal()};   /* no broken-image box */
+  if(pugURL)URL.revokeObjectURL(pugURL);
+  pugURL=pugBlob?URL.createObjectURL(pugBlob):'';
+  img.src=pugURL||PUG;  /* a new blob URL restarts the animation */
   setTimeout(reveal,1500);
 }
 
