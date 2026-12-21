@@ -1,7 +1,7 @@
 /* Draughts service worker.
    To ship an update: change VERSION below and upload. Players see the cyan "New game" button;
    tapping it starts a new game on the new version (same flow as sudoku). */
-const VERSION = 'draughts-v2.9';
+const VERSION = 'draughts-v3.0';
 const CORE = [
   './',
   'index.html',
@@ -9,6 +9,10 @@ const CORE = [
   '../theme.js',
   '../sudoku_email_icon.png',
   '../dancing_pug.webp'
+  '../dancing_pug.webp',
+  '../win_dancer.webp',
+  '../win_fireworks.webp',
+  '../win_panda.webp'
 ];
 
 self.addEventListener('install', event => {
