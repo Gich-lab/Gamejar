@@ -433,6 +433,7 @@ function chains(b,r,c,p,caps,out,start){
   }
   if(!any&&caps.length)out.push({from:start,to:r*8+c,caps});
 }
+  
 function legal(b,color){
   const J=[],S=[];
   for(let i=0;i<64;i++){
@@ -442,19 +443,23 @@ function legal(b,color){
   }
   return J.length?J:S;
 }
+  
 function apply(b,m){const p=b[m.from];b[m.from]=null;m.caps.forEach(i=>b[i]=null);b[m.to]=p;if((m.to>>3)===kingRow(p.c))p.k=true}
 const clone=b=>b.map(x=>x&&{id:x.id,c:x.c,k:x.k});
+  
 function evalB(b,color){
   let s=0;
   for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const adv=p.c==='b'?7-(i>>3):(i>>3);
     const v=(p.k?5:3+adv*.12)+(((i&7)===0||(i&7)===7)?.15:0);s+=p.c===color?v:-v}
   return s;
 }
+  
 function search(b,color,d,a,be){
   const ms=legal(b,color);if(!ms.length)return-100-d;if(!d)return evalB(b,color);
   for(const m of ms){const n=clone(b);apply(n,m);const v=-search(n,opp(color),d-1,-be,-a);if(v>a)a=v;if(a>=be)break}
   return a;
 }
+  
 function aiMove(b,color,depth,rand){
   const ms=legal(b,color);if(!ms.length)return null;
   if(rand&&Math.random()<rand)return ms[Math.random()*ms.length|0];
@@ -487,6 +492,7 @@ function initBoard(){
   turn='b';sel=null;moves=[];busy=false;
   sqs.forEach(s=>s.classList.remove('last'));
 }
+  
 function startTimer(){clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000)}
 
 let flickTimer=null;
@@ -496,6 +502,7 @@ function startFlick(){
   b.textContent='Update';
   flickTimer=setInterval(()=>{b.textContent=b.textContent==='Update'?'New game':'Update'},1000);
 }
+  
 function stopFlick(){clearInterval(flickTimer);flickTimer=null;$('#new').textContent='New game'}
   
 function newGame(){
@@ -513,6 +520,7 @@ function newGame(){
   clearTimeout(winTimer);$('#win').hidden=true;
   startTimer();render();helpShine();
 }
+  
 function top_(){
   $('#time').textContent=fmt(secs);
   $('#info').textContent=over?'Game over':vsAI()?(turn==='b'?'Your move':'Thinking…'):(turn==='b'?'Player 1’s move':'Player 2’s move');
@@ -520,6 +528,7 @@ function top_(){
 const humanTurn=()=>!busy&&!over&&(vsAI()?turn==='b':true);
 const movesFor=i=>legal(board,turn).filter(m=>m.from===i);
 function pos(el,i){el.style.left=(i&7)*12.5+'%';el.style.top=(i>>3)*12.5+'%'}
+  
 function render(){
   const live=new Set(),all=over?[]:legal(board,turn);
   const must=all.length&&all[0].caps.length?new Set(all.map(m=>m.from)):new Set();
@@ -540,6 +549,7 @@ function render(){
   $('#lvlBtn').textContent=LV[lvl][3]||LV[lvl][0];
   top_();updateProgress(no);save();
 }
+  
 function updateProgress(no){
   const b=$('#scoresBtn'),entered=hist.length>0;
   b.classList.toggle('wide',entered);
@@ -553,6 +563,7 @@ function updateProgress(no){
   else if(pct<100)msg='Victory in sight..';else msg='Victory!';
   b.textContent=msg+' '+pct+'%';
 }
+  
 function play(m){
   busy=true;hist.push({b:clone(board),t:turn});if(hist.length>300)hist.shift();
   sqs.forEach(s=>s.classList.remove('last'));sqs[m.from].classList.add('last');sqs[m.to].classList.add('last');
@@ -564,6 +575,7 @@ function play(m){
   },300);
 }
 function aiTurn(){busy=true;setTimeout(()=>{busy=false;const m=aiMove(board,'o',LV[lvl][1],LV[lvl][2]);if(m)play(m);else finish('b')},550)}
+  
 function finish(winner){
   over=true;clearInterval(tm);sel=null;moves=[];render();
   try{saveScore(winner)}catch(e){}
@@ -572,6 +584,7 @@ function finish(winner){
   $('#wintxt').textContent=(vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+'.';
   showWin(true,human);
 }
+  
 function undo(){
   if(busy||!hist.length)return;
   const was=over;over=false;
@@ -582,6 +595,7 @@ function undo(){
   if(was)startTimer();
   render();
 }
+  
 function resetGame(){
   if(!started())return;
   askConfirm('Reset this game?','The pieces go back to the start. Your timer keeps running.','Reset',ok=>{
@@ -618,6 +632,7 @@ boardEl.addEventListener('pointermove',ev=>{
   drag.e.style.left=((ev.clientX-l)/boardEl.clientWidth*100-6.25)+'%';
   drag.e.style.top=((ev.clientY-t)/boardEl.clientHeight*100-6.25)+'%';
 });
+  
 function endDrag(ev){
   if(!drag)return;const d=drag;drag=null;d.e.classList.remove('drag');
   if(d.moved){const m=moves.find(m=>m.to===cellAt(ev.clientX,ev.clientY));if(m)play(m);else{sel=null;moves=[];render()}}
@@ -632,6 +647,7 @@ function askConfirm(title,msg,yesText,cb){
   $('#confirmTitle').textContent=title;$('#confirmMsg').textContent=msg;$('#confirmYes').textContent=yesText;
   confirmDone=cb;$('#confirm').hidden=false;$('#confirmNo').focus();
 }
+  
 function closeConfirm(ok){$('#confirm').hidden=true;const f=confirmDone;confirmDone=null;if(f)f(ok)}
 $('#confirmYes').onclick=()=>closeConfirm(true);
 $('#confirmNo').onclick=()=>closeConfirm(false);
@@ -696,19 +712,23 @@ function bdraw(){
     e.setAttribute('aria-hidden',i===c?'false':'true');
   });
 }
+  
 function btick(t){
   const dt=blast?Math.min(t-blast,50):16;blast=t;
   const diff=bpos-bcur;
   if(breduce||Math.abs(diff)<.003){bcur=bpos;bdraw();braf=0;blast=0;return}
   bcur+=diff*(1-Math.exp(-dt/70));bdraw();braf=requestAnimationFrame(btick);
 }
+  
 const bsettle=()=>{if(!braf)braf=requestAnimationFrame(btick)};
 function bgo(s){bpos=Math.round(bpos)+s;bsettle();try{bEls[bmod(bpos)].focus({preventScroll:true})}catch(e){}}
+  
 function boardDialKey(e){
   if(e.key==='ArrowDown'||e.key==='ArrowRight'){bgo(1);return true}
   if(e.key==='ArrowUp'||e.key==='ArrowLeft'){bgo(-1);return true}
   return false;
 }
+  
 function bindDial(){
   const dial=$('#bdDial');let lastW=0,sy=null,start=0,moved=false;
   dial.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-lastW<90)return;lastW=n;bgo(e.deltaY>0?1:-1)},{passive:false});
@@ -726,6 +746,7 @@ function bindDial(){
   };
   dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
 }
+  
 function showBoards(open){
   const box=$('#boards');clearTimeout(boardsTimer);
   if(!open){if(box.hidden)return;box.classList.add('fade');boardsTimer=setTimeout(()=>{box.hidden=true},250);return}
@@ -784,6 +805,7 @@ function saveScore(winner){
     localStorage.setItem(SKEY,JSON.stringify(list.slice(0,100)));
   }catch(e){}
 }
+  
 function showScores(open){
   $('#scores').hidden=!open;if(!open)return;
   const list=getScores();
