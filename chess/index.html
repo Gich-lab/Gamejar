@@ -248,7 +248,7 @@
   }
 
   #levels .rules-card,
-  #promos .rules-card
+  #promos .rules-card,
   #confirm .rules-card{
     width: fit-content;
     min-width: 220px;
@@ -922,6 +922,16 @@
     background: rgba(0,0,0,.65) !important; background-image: none !important; color: #fff !important;
   }
 
+  /*win popup pug*/
+  #win {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #win .rules-card { max-width: 320px; text-align: center; overflow-y: auto }
+  #win img { display: block; flex: none; width: min(200px, 60%); height: auto; margin: 0 auto 12px; border-radius: 10px }
+  #again { height: 40px; margin-top: 12px; border-radius: 999px; font-weight: 600 }
+  
 </style>
 </head>
 <body data-theme="pink">
@@ -1180,6 +1190,15 @@
     <button type="button" class="close">Close</button>
   </div>
 </div>
+
+<div id="win" role="dialog" aria-modal="true" aria-label="Game won" hidden>
+  <div class="rules-card">
+    <img id="winImg" alt="">
+    <h2 id="winTitle">You win! 👌🏽</h2>
+    <button type="button" id="again">Play again</button>
+    <button type="button" class="close">Close</button>
+  </div>
+</div>  
   
 <div id="peek" hidden></div>
 
@@ -2349,7 +2368,7 @@ function updateTimerTint() {
 
 // Popup controls
 // theme.js adds/removes html.popup-open for these (see its "lock the page" block)
-const popups = ['rules', 'levels', 'promos', 'hints', 'confirm', 'scores'];
+const popups = ['rules', 'levels', 'promos', 'hints', 'confirm', 'scores', 'win'];
 
 const openPopup = id =>
   popups.forEach(p => {
@@ -2489,6 +2508,26 @@ $('replay').onclick = () => {
   step();
 };
 
+/*win popup pug animation play*/
+const WINS = ['dancing_pug', 'win_dancer', 'win_celebration', 'win_fireworks', 'win_panda'];
+
+function showWin(title) {
+  const img = $('winImg');
+  let shown = false;
+  const reveal = () => {
+    if (shown || !scoreSaved || !game.game_over()) return;   // undone or new game: skip
+    shown = true;
+    $('winTitle').textContent = title;
+    openPopup('win');
+  };
+  img.onload = () => { img.hidden = false; reveal(); };
+  img.onerror = () => { img.hidden = true; reveal(); };
+  img.src = `../${WINS[Math.random() * WINS.length | 0]}.webp?${Date.now()}`;
+  setTimeout(reveal, 1500);
+}
+
+$('again').onclick = () => { openPopup(); $('new').click(); };
+  
 // ---- Past scores (saved on this device) ----
 const SKEY = 'chess-scores-v1';
 const levelName = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 0: '2 players' };
@@ -2511,6 +2550,7 @@ function recordResult() {
   const a = loadScores();
   a.unshift({ r, m: levelName[mode], n: Math.ceil(game.history().length / 2), s: secs, t: Date.now() });
   saveScores(a);
+  if (r !== 'Draw' && r !== 'Lost') showWin(mode === '0' ? `${r}! 👌🏽` : 'You win! 👌🏽');
 }
 
 function showScores() {
