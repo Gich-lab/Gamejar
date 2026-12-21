@@ -1,7 +1,7 @@
 /* Draughts service worker.
    To ship an update: change VERSION below and upload. Players see the cyan "New game" button;
    tapping it starts a new game on the new version (same flow as sudoku). */
-const VERSION = 'draughts-v3.3';
+const VERSION = 'draughts-v3.4';
 const CORE = [
   './',
   'index.html',
@@ -18,7 +18,8 @@ self.addEventListener('install', event => {
   // no skipWaiting here: the new version waits until the player taps the cyan New game button
   event.waitUntil(
     caches.open(VERSION).then(cache =>
-      Promise.all(CORE.map(url => cache.add(url).catch(() => {})))
+      //Promise.all(CORE.map(url => cache.add(url).catch(() => {})))
+      Promise.all(CORE.map(url => cache.add(new Request(url, {cache: 'reload'})).catch(() => {})))
     )
   );
 });
@@ -49,11 +50,19 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // everything else (theme files, wallpapers, pug): cache first, fill the cache as they are used
+ /* // everything else (theme files, wallpapers, pug): cache first, fill the cache as they are used
   event.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }))
   );
-});
+});*/
+
+/*only read Draughts' own cache*/  
+event.respondWith(
+ caches.open(VERSION).then(cache => cache.match(req).then(hit => hit || fetch(req).then(res => {
+   if (res.ok) cache.put(req, res.clone());
+   return res;
+ })))
+);
