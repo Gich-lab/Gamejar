@@ -94,7 +94,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#boards,#win):not([hidden])) .sudok
 #win{transition:opacity .25s ease}#win.fade{opacity:0;pointer-events:none}
 #win:not([hidden]) .rules-card{animation:winPop .45s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes winPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-#win .pug{display:block;width:min(200px,60%);height:auto;aspect-ratio:260/354;margin:0 auto 12px;border-radius:10px;background:#000}
+#win .pug{display:block;width:min(200px,60%);height:auto;aspect-ratio:auto;margin:0 auto 12px;border-radius:10px;background:#000}
 
 /* wallpaper layer + wallpaper text */
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;min-height:100lvh;z-index:-1;background-color:var(--bg);background-image:var(--wall,none);background-size:cover;background-position:var(--wallpos,center);background-repeat:no-repeat}
@@ -797,28 +797,29 @@ document.addEventListener('keydown',e=>{
   }
 },true);
 
-/* ---- finished popup: the pug plays when you win ---- */
+/* ---- finished popup: a random animation plays when you win ---- */
 let winTimer,winToken=0;
 
-/* keep a copy of the pug so it plays offline */
-const PUG=ROOT+'dancing_pug.webp';
-let pugBlob=null,pugURL='';
+/* keep copies of the animations so they play offline */
+const PUGS=['dancing_pug','win_dancer','win_fireworks','win_panda'].map(n=>ROOT+n+'.webp');
+const blobs={};let pugURL='';
 async function loadPug(){
-  if(pugBlob)return;
   const good=r=>r&&r.ok&&!/text\/html/.test(r.headers.get('content-type')||'');
-  let res=null;
-  try{res=await caches.match(PUG,{ignoreSearch:true})}catch(e){}
-  try{
-    if(!good(res)){
-      res=await fetch(PUG);
-      if(good(res))try{await(await caches.open('draughts-pug')).put(PUG,res.clone())}catch(e){}
-    }
-    if(good(res))pugBlob=await res.blob();
-  }catch(e){}
+  for(const url of PUGS){
+    if(blobs[url])continue;
+    try{
+      let res=await caches.match(url,{ignoreSearch:true}).catch(()=>null);
+      if(!good(res)){
+        res=await fetch(url);
+        if(good(res))try{await(await caches.open('draughts-pug')).put(url,res.clone())}catch(e){}
+      }
+      if(good(res))blobs[url]=await res.blob();
+    }catch(e){}
+  }
 }
 loadPug();
 addEventListener('online',loadPug);
-  
+
 function showWin(open,pug){
   const box=$('#win');clearTimeout(winTimer);const tok=++winToken;
   if(!open){
@@ -832,8 +833,10 @@ function showWin(open,pug){
   img.onload=reveal;
   img.onerror=()=>{img.hidden=true;reveal()};   /* no broken-image box */
   if(pugURL)URL.revokeObjectURL(pugURL);
-  pugURL=pugBlob?URL.createObjectURL(pugBlob):'';
-  img.src=pugURL||PUG;  /* a new blob URL restarts the animation */
+  const saved=PUGS.filter(u=>blobs[u]),list=saved.length?saved:PUGS;
+  const pick=list[Math.random()*list.length|0];
+  pugURL=blobs[pick]?URL.createObjectURL(blobs[pick]):'';
+  img.src=pugURL||pick;                          /* a new blob URL restarts the animation */
   setTimeout(reveal,1500);
 }
 
