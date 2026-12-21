@@ -628,6 +628,7 @@ boardEl.addEventListener('pointercancel',()=>{if(drag){drag.e.classList.remove('
 
 /* ---- confirm popup ---- */
 function askConfirm(title,msg,yesText,cb){
+  if(updateReady&&yesText==='New game')title='Update and start a new game?';
   $('#confirmTitle').textContent=title;$('#confirmMsg').textContent=msg;$('#confirmYes').textContent=yesText;
   confirmDone=cb;$('#confirm').hidden=false;$('#confirmNo').focus();
 }
