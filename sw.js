@@ -1,7 +1,7 @@
 /* Sudoku service worker: this file is run by the browser in the background, separately from the game's page.
    It stores the page, pug and wallpapers on the first visit.
    Change VERSION whenever you add or rename files, or replace the pug or a wallpaper, so phones refresh the stored copy. */
-const VERSION = 'sudoku-v13.5';
+const VERSION = 'sudoku-v13.6';
 
 // true  = when the game is opened online, quietly fetch a newer copy of the page for next time
 // false = never touch the network once files are stored (page updates then arrive only when VERSION changes)
@@ -15,6 +15,9 @@ const PORTRAIT_COUNT  = 12;
 
 const WALLPAPERS = Array.from({ length: LANDSCAPE_COUNT }, (_, i) => 'sudoku_wallpapers/img' + (i + 1) + '.jpg')
   .concat(Array.from({ length: PORTRAIT_COUNT }, (_, i) => 'Sudoku_images_portrait/img' + (i + 1) + '.jpg'));
+
+// extra win animations
+const WINS = ['win_dancer', 'win_celebration', 'win_fireworks', 'win_panda'].map(n => n + '.webp');
 
 // the address without any ?query, so dancing_pug.webp?12345 and dancing_pug.webp are one file
 const keyFor = url => {
@@ -41,16 +44,16 @@ self.addEventListener('install', event => {
       await cache.put(keyFor(path), res);
     };
     await Promise.all(CORE.map(save));   // all must succeed
-    await Promise.all(WALLPAPERS.map(p => save(p).catch(() => {})));   // optional
+    await Promise.all(WALLPAPERS.concat(WINS).map(p => save(p).catch(() => {})));   // optional
     //self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    // delete stored copies from older versions
+    // delete stored copies from older sudoku versions only (leave chess and draughts alone)
     const names = await caches.keys();
-    await Promise.all(names.filter(n => n !== VERSION).map(n => caches.delete(n)));
+    await Promise.all(names.filter(n => n.startsWith('sudoku-') && n !== VERSION).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });
