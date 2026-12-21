@@ -2098,7 +2098,7 @@ function startNewGame() {
     updating = true;
     stopUpdateCycle();
     waitingWorker.postMessage({ type: 'SKIP_WAITING' });   // page reloads into a new game
-    setTimeout(() => { // give up if activation doesn't complete
+    setTimeout(() => {
       if (updating) { updating = false; updateReady = false; waitingWorker = null; }
     }, 10000);
     return;
@@ -2112,13 +2112,15 @@ function startNewGame() {
 }
 
 $('new').onclick = () => {
-  // Warn whenever a game is in progress, update or not
   if (game.history().length && !game.game_over()) {
+    document.querySelector('#confirm h2').textContent =
+      updateReady ? 'Update and start a new game?' : 'Start a new game?';
     openPopup('confirm');
     return;
   }
   startNewGame();
 };
+  
 $('confirmYes').onclick = () => { openPopup(); startNewGame(); };
 $('confirmNo').onclick = () => openPopup();
 
