@@ -446,7 +446,8 @@ button:disabled{
   to  {opacity:1;transform:scale(1)}
 }
 #win .pug{
-  display:block;width:min(200px,60%);height:auto;aspect-ratio:260/354;
+  /*display:block;width:min(200px,60%);height:auto;aspect-ratio:260/354;*/
+  display:block;width:min(200px,60%);height:auto;aspect-ratio:auto;
   margin:0 auto 12px;border-radius:10px;background:#000;
 }  
 
@@ -1423,7 +1424,9 @@ function showWin(open){
     // winTimer=setTimeout(()=>showWin(false),WIN_MS);
   };
   img.onload=reveal;img.onerror=reveal;
-  img.src='dancing_pug.webp?'+Date.now(); // fresh URL so it always restarts
+  //img.src='dancing_pug.webp?'+Date.now(); // fresh URL so it always restarts
+  const pics=['dancing_pug','win_dancer','win_fireworks','win_panda'];
+  img.src=pics[Math.random()*pics.length|0]+'.webp?'+Date.now(); // random pick, restarts each time
   setTimeout(reveal,1500); // fallback if the image is slow
 }
   
