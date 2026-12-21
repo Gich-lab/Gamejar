@@ -488,10 +488,21 @@ function initBoard(){
   sqs.forEach(s=>s.classList.remove('last'));
 }
 function startTimer(){clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000)}
+
+let flickTimer=null;
+function startFlick(){
+  if(flickTimer)return;
+  const b=$('#new');
+  b.textContent='Update';
+  flickTimer=setInterval(()=>{b.textContent=b.textContent==='Update'?'New game':'Update'},1000);
+}
+function stopFlick(){clearInterval(flickTimer);flickTimer=null;$('#new').textContent='New game'}
+  
 function newGame(){
   if(updateReady&&waitingWorker){
     try{sessionStorage.setItem('draughts-new',lvl);sessionStorage.setItem('draughts-wall',wallIdx)}catch(e){}
     $('#new').classList.remove('update-ready');
+    stopFlick();
     if(waitingWorker.state==='installed'){updating=true;waitingWorker.postMessage({type:'SKIP_WAITING'})}
     else location.reload();
     return;
@@ -800,7 +811,7 @@ document.addEventListener('keydown',e=>{
 /* ---- finished popup: a random animation plays when you win ---- */
 let winTimer,winToken=0;
 
-/* keep copies of the animations so they play offline */
+/* keep copies of the animations so they play offline - for draughts only*/
 const PUGS=['dancing_pug','win_dancer','win_fireworks','win_panda'].map(n=>ROOT+n+'.webp');
 const blobs={};let pugURL='';
 async function loadPug(){
@@ -808,11 +819,7 @@ async function loadPug(){
   for(const url of PUGS){
     if(blobs[url])continue;
     try{
-      let res=await caches.match(url,{ignoreSearch:true}).catch(()=>null);
-      if(!good(res)){
-        res=await fetch(url);
-        if(good(res))try{await(await caches.open('draughts-pug')).put(url,res.clone())}catch(e){}
-      }
+      const res=await fetch(url);   // served from Draughts' own cache by sw.js
       if(good(res))blobs[url]=await res.blob();
     }catch(e){}
   }
@@ -892,6 +899,7 @@ if('serviceWorker' in navigator){
     const offer=w=>{
       waitingWorker=w;updateReady=true;
       $('#new').classList.add('update-ready');
+      startFlick();
       $('#new').setAttribute('aria-label','New game, update available');
     };
     const watch=w=>{
