@@ -1012,3 +1012,33 @@ body main #new.glow:not(:active):not(.pressed):not([aria-pressed=true]):not(#_):
   from { background-position: 100% 0; }
   to   { background-position: 0 0; }
 }
+
+/* Sudoku number pad: hover colour rises from the bottom (desktop only) */
+@media (hover:hover) and (pointer:fine){
+  body:not([data-theme=wallpapers]) .pad button:not(:disabled):not(.flash):not(#_){
+    --slide:var(--on);
+    --slide-text:var(--onfg);
+    background-image:var(--shade),linear-gradient(var(--slide),var(--slide)) !important;
+    background-size:100% 100%,100% 0% !important;
+    background-position:left bottom !important;
+    background-repeat:no-repeat !important;
+    transition:background-size .4s ease-in-out,color .3s ease,transform .3s ease,box-shadow .3s ease;
+  }
+  body:is([data-theme=ocean],[data-theme=night],[data-theme=cyan],[data-theme=brown],[data-theme=eggplant])
+  .pad button:not(:disabled):not(.flash):not(#_){
+    --slide:color-mix(in srgb,var(--accent) 50%,#000);
+    --slide-text:#fff;
+  }
+  body:not([data-theme=wallpapers]) .pad button:not(:disabled):not(.flash):not(#_):hover{
+    background-size:100% 100%,100% 100% !important;
+    color:var(--slide-text);
+    transform:scale(1.05);
+    box-shadow:0 10px 20px rgba(0,0,0,.2);
+  }
+  body:not([data-theme=wallpapers]) .pad button:not(:disabled):not(.flash):not(#_):hover small{
+    color:var(--slide-text);
+  }
+  body:not([data-theme=wallpapers]) .pad button:not(:disabled):not(.flash):not(#_):active{
+    transform:scale(.96);
+  }
+}
