@@ -983,3 +983,13 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
     flex-shrink: 0;
   }
 }
+
+/*overrides hover effect if the new game button has a pending update*/
+body main #new.glow:hover,
+body main #new.glow:active,
+body main #new.glow:focus {
+  animation: none;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
