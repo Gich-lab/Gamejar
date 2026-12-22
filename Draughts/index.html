@@ -122,9 +122,9 @@ button:disabled{opacity:.6;box-shadow:none;transform:none;background-image:none;
   z-index:-1;
   pointer-events:none;
   opacity:0;
-  animation:updateFill 3s ease-in-out 2;
+  animation:updateFill 12s ease-in-out;
 }
-@keyframes updateFill{50%{opacity:1}}
+@keyframes updateFill{0%,100%{opacity:0}10%,90%{opacity:1}}
   
 .tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}
 #lvlBtn::after{content:"";display:inline-block;margin-left:8px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
@@ -989,23 +989,25 @@ if('serviceWorker' in navigator){
 })();
 </script>
 <script>
-/* while an update waits: every 30 s, "Update" shows with a slow inner glow */
+/* while an update waits: 12 s of "Update", 12 s of "New game", repeating */
 (function(){
   const b=document.getElementById('new');
-  const EVERY=30000, SHOW=6000;      // milliseconds
-  let repeat=null,back=null;
-  function rest(){b.classList.remove('glow');b.textContent='New game'}
+  const SHOW=12000, REST=12000;      // milliseconds
+  let timer=null,running=false;
+  function rest(){
+    b.classList.remove('glow');b.textContent='New game';
+    timer=setTimeout(glow,REST);
+  }
   function glow(){
-    b.textContent='Update';
-    b.classList.add('glow');
-    back=setTimeout(rest,SHOW);
+    b.textContent='Update';b.classList.add('glow');
+    timer=setTimeout(rest,SHOW);
   }
   function sync(){
     const waiting=b.classList.contains('update-ready');
-    if(waiting&&!repeat)repeat=setInterval(glow,EVERY);
-    else if(!waiting&&repeat){
-      clearInterval(repeat);clearTimeout(back);repeat=null;
-      rest();
+    if(waiting&&!running){running=true;glow()}
+    else if(!waiting&&running){
+      running=false;clearTimeout(timer);
+      b.classList.remove('glow');b.textContent='New game';
     }
   }
   new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});
