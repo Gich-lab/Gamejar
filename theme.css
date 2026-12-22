@@ -873,6 +873,8 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
    SHARED PREMIUM BUTTONS
    Chess, Sudoku and Draughts
    Desktop only, excluding Nature wallpapers
+   Theme colour at rest, white sliding hover
+   Subtle glossy 3D finish
    ========================================== */
 @media (hover: hover) and (pointer: fine) {
 
@@ -893,36 +895,57 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
     min-width: 0;
     line-height: 1.2;
 
-    /* Sliding theme-coloured background */
-    background-image: linear-gradient(
-      90deg,
-      var(--accent, #2563eb) 0%,
-      var(--on, #22d3ee) 50%,
-      var(--btn, #fff) 50%,
-      var(--btn, #fff) 100%
-    ) !important;
+    /* Transparent 3D gloss over sliding background */
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(255,255,255,.22) 0%,
+        rgba(255,255,255,.08) 35%,
+        transparent 50%,
+        rgba(0,0,0,.12) 100%
+      ),
+      linear-gradient(
+        90deg,
+        #ffffff 0%,
+        #e8e8e8 50%,
+        var(--on) 50%,
+        var(--on) 100%
+      ) !important;
 
-    background-size: 200% 100%;
-    background-position: right center;
+    background-size: 100% 100%, 200% 100%;
+    background-position: center, right center;
+    background-repeat: no-repeat;
+
+    /* Theme colours at rest */
+    background-color: var(--on);
+    color: var(--onfg);
+    border: 1px solid var(--on);
+
+    /* Raised 3D finish */
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.35),
+      inset 0 -2px 3px rgba(0,0,0,.15),
+      0 4px 8px rgba(0,0,0,.2);
 
     transition:
       background-position .4s ease-in-out,
       transform .3s ease,
       color .3s ease,
       box-shadow .3s ease;
-
-    box-shadow: 0 6px 10px rgba(0,0,0,.1);
   }
 
-  /* Hover animation */
+  /* Hover: glossy white slides across */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover {
 
-    background-position: left center;
-    color: var(--onfg, #fff);
+    background-position: center, left center;
+    color: #17243a;
     transform: scale(1.05);
 
-    box-shadow: 0 10px 20px rgba(0,0,0,.2);
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.9),
+      inset 0 -2px 3px rgba(0,0,0,.12),
+      0 10px 20px rgba(0,0,0,.2);
   }
 
   /* Press effect */
@@ -931,7 +954,7 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
     transform: scale(.96);
   }
 
-  /* Keep generated labels and arrows on one line */
+  /* Preserve generated labels and dropdown arrows */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button::before,
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
@@ -940,13 +963,25 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   }
 }
 
+/* ==========================================
+   NUMBERS LEFT / PIECES LEFT
+   Preserve their ON appearance
+   ========================================== */
 
-/* Numbers left: preserve its ON appearance */
 @media (hover: hover) and (pointer: fine) {
+
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   .tools > #counts[aria-pressed="true"] {
+
     background-image: none !important;
     background-color: var(--on);
     color: var(--onfg);
+    border-color: var(--on);
+
+    /* Subtle raised finish while ON */
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.22),
+      inset 0 -2px 3px rgba(0,0,0,.15),
+      0 4px 8px rgba(0,0,0,.2);
   }
 }
