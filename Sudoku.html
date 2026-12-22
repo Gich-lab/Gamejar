@@ -367,15 +367,15 @@ button:disabled{
   text-shadow:none;
 }
 
-/* Occurrence: dark fill wipes in from the centre when toggled on */
+/* Occurrence: dark fill wipes in from the centre when toggled on *//*
 #counts{
   position:relative;
   overflow:hidden;
-  isolation:isolate; /* keeps the circle behind the text, above the button face */
+  isolation:isolate; /* keeps the circle behind the text, above the button face 
   transition:transform .06s,box-shadow .06s,color .3s .1s,border-color .3s;
 }
 
-/* the circle (grows from 0 to cover the whole button, even when it is wide) */
+/* the circle (grows from 0 to cover the whole button, even when it is wide) 
 #counts::before{
   content:"";
   position:absolute;left:50%;top:50%;
@@ -383,7 +383,7 @@ button:disabled{
   border-radius:50%;
   background:var(--on);
   transform:translate(-50%,-50%) scale(0);
-  transition:transform 400ms cubic-bezier(.8,0,.2,1);   /* same easing as btn-121 */
+  transition:transform 400ms cubic-bezier(.8,0,.2,1);   /* same easing as btn-121 
   z-index:-1;
   pointer-events:none;
 }
@@ -391,7 +391,7 @@ button:disabled{
   transform:translate(-50%,-50%) scale(1);
 }
 
-/* the face stays light; the circle supplies the dark. Text colour follows the state. */
+/* the face stays light; the circle supplies the dark. Text colour follows the state. 
 #counts,
 #counts:active:not(:disabled){
   background-color:var(--btn);
@@ -404,7 +404,7 @@ button:disabled{
   background-image:var(--shade);
   color:var(--onfg);
   border-color:var(--on);
-}
+}*/
 
 /* confirm + finished popups sit above the Info/Close button */
 #confirm,#win{z-index:22}
