@@ -618,6 +618,13 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   main .pad{margin-top:8px}
 }
 
+/* touch screens held upright: bottom buttons stay two per row, however wide */
+@media (orientation:portrait) and (pointer:coarse){
+  main .tools,
+  main .side,
+  main .bottom{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}  
+  
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
