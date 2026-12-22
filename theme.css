@@ -868,6 +868,58 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   max-height:calc(100dvh - 180px);   /* 150px top padding + 16px bottom + a little room */
   overflow-y:auto;
 }
+
+/* Premium sliding-gradient buttons: desktop only */
+/* Preserves existing fonts, sizes and text styling */
+@media (hover: hover) and (pointer: fine) {
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 50px;
+    cursor: pointer;
+    transition:
+      transform .3s ease,
+      color .3s ease,
+      box-shadow .3s ease;
+  }
+
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-101%);
+    background: linear-gradient(
+      90deg,
+      var(--accent, #2563eb),
+      var(--on, #22d3ee)
+    );
+    transition: transform .4s ease-in-out;
+    border-radius: inherit;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover {
+    transform: scale(1.05);
+    color: var(--onfg, #fff);
+    box-shadow: 0 10px 20px rgba(0,0,0,.2);
+  }
+
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover::before {
+    transform: translateX(0);
+  }
+
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):active {
+    transform: scale(.96);
+  }
+}
+
 #themes .lvl-list{overflow-y:auto}
 
 @media (orientation:landscape) and (max-height:750px){
