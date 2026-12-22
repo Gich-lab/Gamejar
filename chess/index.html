@@ -779,6 +779,19 @@
     to{background-position:0 0}
   }
 
+  /*animate new game & update text*/
+  #new .ltr{
+    display:inline-block;
+    white-space:pre;
+    animation:letterIn .4s ease-out both;
+    animation-delay:var(--d);
+  }
+  @keyframes letterIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @media (prefers-reduced-motion:reduce){#new .ltr{animation:none}}
+  
   /* Mobile portrait: captured pieces in a strip above the board */
   #capBar {
     display: flex;
@@ -1112,6 +1125,7 @@
           <strong><span style="background:#22d3ee;color:#06232a;padding:0 5px;border-radius:4px">Glowing New game button?</span></strong><br>
           An update is ready. Tap it when you're ready to start a new game and enjoy the latest updates.
         </li>
+        <li>Feeling clever? This game has other plans! Wacha tuone!</li>
       </ul>
     </div>
 
@@ -2697,17 +2711,29 @@ scheduleWallpaperPrompt();
 })();
 </script>
 <script>
-/* while an update waits: 12 s of "Update", 12 s of "New game", repeating */
+/* while an update waits: 12 s of "Update", 12 s of "New game", letters sliding in */
 (function(){
   const b=document.getElementById('new');
   const SHOW=12000, REST=12000;
   let timer=null,running=false;
+  function setLabel(text){
+    const wrap=document.createElement('span');
+    [...text].forEach((ch,i)=>{
+      const s=document.createElement('span');
+      s.className='ltr';
+      s.textContent=ch;
+      s.style.setProperty('--d',i/20+'s');
+      wrap.appendChild(s);
+    });
+    b.textContent='';
+    b.appendChild(wrap);
+  }
   function rest(){
-    b.classList.remove('glow');b.textContent='New game';
+    b.classList.remove('glow');setLabel('New game');
     timer=setTimeout(glow,REST);
   }
   function glow(){
-    b.textContent='Update';b.classList.add('glow');
+    b.classList.add('glow');setLabel('Update');
     timer=setTimeout(rest,SHOW);
   }
   function sync(){
