@@ -109,15 +109,23 @@ button:disabled{opacity:.6;box-shadow:none;transform:none;background-image:none;
 /*#new.update-ready{background-color:#22d3ee!important;color:#000!important;border-color:#22d3ee!important;background-image:none!important;text-shadow:none!important}*/
 /*glowing update button*/
 #new.glow:not(:active):not(.pressed){
-  background-image:linear-gradient(100deg,transparent 30%,rgba(34,211,238,.7) 50%,transparent 70%) !important;
-  background-size:300% 100% !important;
-  background-repeat:no-repeat !important;
-  animation:updateSweep 6s ease-in-out;
+  position:relative;
+  isolation:isolate;
+  color:#06232a !important;
+  text-shadow:none !important;
 }
-@keyframes updateSweep{
-  from{background-position:100% 0}
-  to{background-position:0 0}
+#new.glow:not(:active):not(.pressed)::before{
+  content:"";
+  position:absolute;top:0;right:0;bottom:0;left:0;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#34d399,#22d3ee);
+  z-index:-1;
+  pointer-events:none;
+  opacity:0;
+  animation:updateFill 3s ease-in-out 2;
 }
+@keyframes updateFill{50%{opacity:1}}
+  
 .tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}
 #lvlBtn::after{content:"";display:inline-block;margin-left:8px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
 @keyframes hint-flip{0%{transform:perspective(600px) rotateX(0deg);animation-timing-function:ease-in}50%{transform:perspective(600px) rotateX(90deg);animation-timing-function:ease-out}100%{transform:perspective(600px) rotateX(0deg)}}
@@ -944,7 +952,7 @@ if('serviceWorker' in navigator){
     const offer=w=>{
       waitingWorker=w;updateReady=true;
       $('#new').classList.add('update-ready');
-      startFlick();
+      //startFlick();
       $('#new').setAttribute('aria-label','New game, update available');
     };
     const watch=w=>{
