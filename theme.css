@@ -869,59 +869,74 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   overflow-y:auto;
 }
 
-/* Premium sliding-gradient buttons: desktop only */
-/* Preserves existing fonts, sizes and text styling */
+/* ==========================================
+   SHARED PREMIUM BUTTONS
+   Chess, Sudoku and Draughts
+   Desktop only, excluding Nature wallpapers
+   ========================================== */
+
 @media (hover: hover) and (pointer: fine) {
+
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled) {
+
+    /* Preserve existing typography and dimensions */
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     border-radius: 50px;
     cursor: pointer;
+
+    /* Centre existing button content */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    min-width: 0;
+    line-height: 1.2;
+
+    /* Sliding theme-coloured background */
+    background-image: linear-gradient(
+      90deg,
+      var(--accent, #2563eb) 0%,
+      var(--on, #22d3ee) 50%,
+      var(--btn, #fff) 50%,
+      var(--btn, #fff) 100%
+    ) !important;
+
+    background-size: 200% 100%;
+    background-position: right center;
+
     transition:
+      background-position .4s ease-in-out,
       transform .3s ease,
       color .3s ease,
       box-shadow .3s ease;
+
+    box-shadow: 0 6px 10px rgba(0,0,0,.1);
   }
 
-  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
-  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-101%);
-    background: linear-gradient(
-      90deg,
-      var(--accent, #2563eb),
-      var(--on, #22d3ee)
-    );
-    transition: transform .4s ease-in-out;
-    border-radius: inherit;
-    z-index: -1;
-    pointer-events: none;
-  }
-
+  /* Hover animation */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover {
-    transform: scale(1.05);
+
+    background-position: left center;
     color: var(--onfg, #fff);
+    transform: scale(1.05);
+
     box-shadow: 0 10px 20px rgba(0,0,0,.2);
   }
 
-  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
-  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover::before {
-    transform: translateX(0);
-  }
-
+  /* Press effect */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):active {
     transform: scale(.96);
   }
-}
 
-#themes .lvl-list{overflow-y:auto}
-
-@media (orientation:landscape) and (max-height:750px){
-  #themes .rules-card{max-height:calc(100dvh - 24px)}   /* popup is centred here, so less to subtract */
+  /* Keep generated labels and arrows on one line */
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button::before,
+  body:not([data-theme="wallpapers"]):not([data-theme="nature"])
+  :is(.top, .side, .tools, .controls, .bottom) > button::after {
+    flex-shrink: 0;
+  }
 }
