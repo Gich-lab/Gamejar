@@ -1279,8 +1279,12 @@ new MutationObserver(() => {
   // Start the Update label cycle.
   function showChessUpdate(worker) {
     if (!worker || updating) return;
+    if (performance.now() < 15000) {
+      worker.postMessage({ type: 'SKIP_WAITING' });
+      return;
+    }
     waitingWorker = worker;
-    if (updateReady) return;          // cycle already running
+    if (updateReady) return; // cycle already running
     updateReady = true;
     $('new').classList.add('update-ready');
     const button = $('new');
