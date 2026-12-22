@@ -988,6 +988,22 @@ const fmt=s=>{
   return h ? h+':'+p2(m)+':'+p2(sec) : p2(m)+':'+p2(sec);
 };
 const snap=()=>{hist.push([cur.slice(),miss]);if(hist.length>200)hist.shift()};
+
+let flickTimer = null;
+function startFlick(){
+  if (flickTimer) return;
+  const b = $('#new');
+  b.textContent = 'Update';
+  flickTimer = setInterval(() => {
+    b.textContent = b.textContent === 'Update' ? 'New game' : 'Update';
+  }, 1000);
+}
+function stopFlick(){
+  clearInterval(flickTimer);
+  flickTimer = null;
+  $('#new').textContent = 'New game';
+}
+  
 function newGame(){
   if (updateReady && waitingWorker) {
     try { 
@@ -995,6 +1011,7 @@ function newGame(){
       sessionStorage.setItem('sudoku-wall', wallIdx);
     } catch (e) {}
     $('#new').classList.remove('update-ready'); // removes the cyan highlight immediately after the player chooses New game
+    stopFlick();
     if (waitingWorker.state === 'installed') {
       updating = true;
       waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -1545,6 +1562,7 @@ if ('serviceWorker' in navigator) {
       waitingWorker = w;
       updateReady = true;
       $('#new').classList.add('update-ready');
+      startFlick();
       $('#new').setAttribute(
         'aria-label',
         'New game, update available'
