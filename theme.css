@@ -870,21 +870,21 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
 }
 
 /* ==========================================
-   SHARED METALLIC BUTTONS
+   SHARED PREMIUM BUTTONS
    Chess, Sudoku and Draughts
-   Desktop only, excluding Nature
+   Desktop only, excluding Nature wallpapers
    ========================================== */
-
 @media (hover: hover) and (pointer: fine) {
 
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled) {
 
+    /* Preserve existing typography and dimensions */
     position: relative;
     border-radius: 50px;
     cursor: pointer;
 
-    /* Preserve existing text styling */
+    /* Centre existing button content */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -893,18 +893,30 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
     min-width: 0;
     line-height: 1.2;
 
-    /* Metallic silver at rest */
-    background-image: linear-gradient(
-      180deg,
-      #f8f8f8 0%,
-      #dedede 35%,
-      #b7b7b7 75%,
-      #eeeeee 100%
-    ) !important;
+    /* Sliding theme gradient over white 3D finish */
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--accent, #2563eb) 0%,
+        var(--on, #22d3ee) 50%,
+        transparent 50%,
+        transparent 100%
+      ),
+      linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #f8f8f8 35%,
+        #e3e3e3 75%,
+        #ffffff 100%
+      ) !important;
 
+    background-size: 200% 100%, 100% 100%;
+    background-position: right center, center;
+    background-repeat: no-repeat;
+
+    /* White 3D button details */
     color: #17243a;
-
-    border: 1px solid #aeb4bd;
+    border: 1px solid #c5c5c5;
 
     box-shadow:
       inset 0 2px 2px rgba(255,255,255,.9),
@@ -912,32 +924,26 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
       0 4px 8px rgba(0,0,0,.2);
 
     transition:
-      transform .25s ease,
+      background-position .4s ease-in-out,
+      transform .3s ease,
       color .3s ease,
-      box-shadow .3s ease,
-      background-position .4s ease;
+      box-shadow .3s ease;
   }
 
-  /* Theme-coloured gradient on hover */
+  /* Hover: slide in selected theme colours */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover {
 
-    background-image: linear-gradient(
-      90deg,
-      var(--accent, #2563eb),
-      var(--on, #22d3ee)
-    ) !important;
-
+    background-position: left center, center;
     color: var(--onfg, #fff);
-
     transform: scale(1.05);
 
     box-shadow:
       inset 0 1px 2px rgba(255,255,255,.5),
-      0 8px 16px rgba(0,0,0,.25);
+      0 10px 20px rgba(0,0,0,.2);
   }
 
-  /* Pressed effect */
+  /* Press effect */
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):active {
     transform: scale(.96);
