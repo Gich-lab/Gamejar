@@ -228,6 +228,14 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
   #erase{grid-column:1;grid-row:5}
   #boardBtn{grid-column:1;grid-row:3}
 }
+
+/* touch screens held upright: bottom buttons stay two per row, however wide */
+@media (orientation:portrait) and (pointer:coarse){
+  main .tools,
+  main .side,
+  main .bottom{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}  
+  
 </style>
 </head>
 <body data-theme="pink">
