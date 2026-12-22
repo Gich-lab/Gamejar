@@ -106,7 +106,11 @@ button{--shade:linear-gradient(to bottom,rgba(255,255,255,var(--hi)) 0,rgba(255,
 button:active:not(:disabled),.tools button:active,.tools button[aria-pressed=true],.controls [aria-pressed=true]{background-color:var(--on);background-image:none;color:var(--onfg);border-color:var(--on);transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 var(--edge);text-shadow:0 1px 0 rgba(0,0,0,.55)}
 @media(prefers-color-scheme:dark){button:active:not(:disabled),.tools button:active,.tools button[aria-pressed=true],.controls [aria-pressed=true]{text-shadow:0 1px 0 rgba(255,255,255,.4)}}
 button:disabled{opacity:.6;box-shadow:none;transform:none;background-image:none;text-shadow:none;cursor:default}
-#new.update-ready{background-color:#22d3ee!important;color:#000!important;border-color:#22d3ee!important;background-image:none!important;text-shadow:none!important}
+/*#new.update-ready{background-color:#22d3ee!important;color:#000!important;border-color:#22d3ee!important;background-image:none!important;text-shadow:none!important}*/
+#new.glow{animation:updateGlow 3s ease-in-out}
+@keyframes updateGlow{
+  50%{box-shadow:0 0 0 4px rgba(34,211,238,.95),0 0 20px 7px rgba(34,211,238,.7)}
+}
 .tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}
 #lvlBtn::after{content:"";display:inline-block;margin-left:8px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
 @keyframes hint-flip{0%{transform:perspective(600px) rotateX(0deg);animation-timing-function:ease-in}50%{transform:perspective(600px) rotateX(90deg);animation-timing-function:ease-out}100%{transform:perspective(600px) rotateX(0deg)}}
@@ -930,7 +934,7 @@ if('serviceWorker' in navigator){
     const offer=w=>{
       waitingWorker=w;updateReady=true;
       $('#new').classList.add('update-ready');
-      startFlick();
+      //startFlick();
       $('#new').setAttribute('aria-label','New game, update available');
     };
     const watch=w=>{
@@ -964,6 +968,28 @@ if('serviceWorker' in navigator){
   if(h)h.innerHTML='<span class="tap">'+(matchMedia('(pointer:coarse)').matches?'Touch a piece and slide it to a square.':'Drag a piece, or click it and then click a square.')+'</span><span class="kbd">On a keyboard: U to undo.</span>';
   if(!started())helpShine();
   addEventListener('load',()=>{if(!started())helpShine()});
+})();
+</script>
+<script>
+/* while an update waits: "Update" glows in, fades out, then "New game" returns */
+(function(){
+  const b=document.getElementById('new');
+  let repeat=null,back=null;
+  function glow(){
+    b.textContent='Update';
+    b.classList.add('glow');
+    back=setTimeout(()=>{b.classList.remove('glow');b.textContent='New game'},3000);
+  }
+  function sync(){
+    const waiting=b.classList.contains('update-ready');
+    if(waiting&&!repeat){glow();repeat=setInterval(glow,6000)}
+    else if(!waiting&&repeat){
+      clearInterval(repeat);clearTimeout(back);repeat=null;
+      b.classList.remove('glow');b.textContent='New game';
+    }
+  }
+  new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});
+  sync();
 })();
 </script>
 </body>
