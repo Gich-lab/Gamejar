@@ -874,7 +874,6 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
    Chess, Sudoku and Draughts
    Desktop only, excluding Nature wallpapers
    ========================================== */
-
 @media (hover: hover) and (pointer: fine) {
 
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
@@ -941,27 +940,13 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   }
 }
 
-/* Numbers left: match premium buttons when inactive */
+
+/* Numbers left: preserve its ON appearance */
 @media (hover: hover) and (pointer: fine) {
-
   body:not([data-theme="wallpapers"]):not([data-theme="nature"])
-  #counts:not([aria-pressed=true]) {
-
-    background-image: linear-gradient(
-      180deg,
-      #ffffff 0%,
-      #f8f8f8 35%,
-      #e3e3e3 75%,
-      #ffffff 100%
-    ) !important;
-
-    color: #17243a;
-
-    border: 1px solid #c5c5c5;
-
-    box-shadow:
-      inset 0 2px 2px rgba(255,255,255,.9),
-      inset 0 -2px 3px rgba(0,0,0,.12),
-      0 4px 8px rgba(0,0,0,.2);
+  .tools > #counts[aria-pressed="true"] {
+    background-image: none !important;
+    background-color: var(--on);
+    color: var(--onfg);
   }
 }
