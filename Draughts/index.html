@@ -342,30 +342,57 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
 
 /* Landscape: fit neatly beside the board */
 @media (orientation: landscape) and (max-height: 750px) {
+  body main #pad {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   #pad .chip {
     height: 100%;
     min-height: 0;
-    padding: 12px 8px;
-    gap: 10px;
-    border-radius: 24px;
+    padding: clamp(4px, 1.5dvh, 10px) 6px;
+    gap: clamp(4px, 1.5dvh, 10px);
+    border-radius: 20px;
   }
 
+  /* The two cards share the height equally */
   #pad .who {
-    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      "icon number"
+      "name name";
     justify-content: center;
-    padding: 10px 4px;
-    gap: 6px;
+    align-content: center;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    padding: 2px 4px;
+    border-radius: 12px;
   }
 
-  #pad .who span {
-    text-align: center;
-    font-size: .8rem;
+  #pad .who .cd {
+    grid-area: icon;
+    width: clamp(14px, 4.5dvh, 22px);
+    height: clamp(14px, 4.5dvh, 22px);
   }
 
   #pad .who b {
-    font-size: 1.5rem;
+    grid-area: number;
+    font-size: clamp(1rem, 5dvh, 1.5rem);
+    line-height: 1;
   }
-}  
+
+  #pad .who span {
+    grid-area: name;
+    text-align: center;
+    font-size: clamp(.65rem, 2.6dvh, .85rem);
+    line-height: 1.1;
+  }
+}
   
 </style>
 </head>
