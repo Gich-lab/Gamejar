@@ -983,3 +983,29 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
     flex-shrink: 0;
   }
 }
+
+/*New button glow effect*/
+#new {
+  background-image: linear-gradient(
+    90deg,
+    #22c55e,
+    #22d3ee,
+    #22c55e,
+    #22d3ee,
+    #22c55e
+  ) !important;
+  background-size: 200% 100% !important;
+  background-position: 100% 0 !important;
+  background-repeat: no-repeat;
+  animation: updateFlow 3s linear infinite !important;
+
+  box-shadow:
+    0 0 8px rgba(34, 211, 238, .45),
+    0 0 18px rgba(34, 197, 94, .30),
+    0 0 30px rgba(34, 211, 238, .18) !important;
+}
+
+@keyframes updateFlow {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
+}
