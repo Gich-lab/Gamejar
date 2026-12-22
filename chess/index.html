@@ -931,6 +931,13 @@
   #win .rules-card { max-width: 320px; text-align: center; overflow-y: auto }
   #win img { display: block; flex: none; width: min(200px, 60%); height: auto; margin: 0 auto 12px; border-radius: 10px }
   #again { height: 40px; margin-top: 12px; border-radius: 999px; font-weight: 600 }
+
+  /* touch screens held upright: bottom buttons stay two per row, however wide */
+  @media (orientation:portrait) and (pointer:coarse){
+    main .tools,
+    main .side,
+    main .bottom{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  }
   
 </style>
 </head>
