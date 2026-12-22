@@ -305,7 +305,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
         <li><strong>Fun fact: </strong>Arthur Samuel's checkers program coined the term &ldquo;machine learning&rdquo; in 1959.</li>
         <li><strong><span style="background:#22d3ee;color:#06232a;padding:0 5px;border-radius:4px">New game color?</span></strong><br>
         An update is ready. Tap it when you're ready to start a new game and enjoy the latest updates.</li>
-        <li>Karibu game! Ukikwama pumua pole pooole...tena uendelee. 😁</li>
+        <li>Karibu game! Ukikwama pumua pole pooole...tena uendelee. Easy! 😁</li>
       </ul>
     </div>
   </div>
@@ -405,11 +405,13 @@ function tintTimer(url){
   img.onload=()=>{for(const k in TINT_IMG)delete TINT_IMG[k];TINT_IMG[url]=img;go(img)};
   img.src=url;
 }
+  
 function updateTimerTint(){
   const el=$('#time'),th=document.body.dataset.theme;
   if((th&&th!=='wallpapers')||!landscape()||!isDesktop()){el.classList.remove('dark','white');return}
   const u=WALL_URL['L'+wallIdx];if(u)tintTimer(u);
 }
+  
 let tintT;addEventListener('resize',()=>{clearTimeout(tintT);tintT=setTimeout(updateTimerTint,200)});
 function setWallpaper(i,bad){
   bad=bad||[];const W=walls();if(!W.length)return;
@@ -497,6 +499,7 @@ for(let i=0;i<64;i++){
   if(r===7)d.innerHTML+='<span class="fl">'+'abcdefgh'[c]+'</span>';
   $('#board').appendChild(d);sqs.push(d);
 }
+  
 function initBoard(){
   board=Array(64).fill(null);let id=0;
   for(let i=0;i<64;i++){const r=i>>3,c=i&7;if((r+c)%2){if(r<3)board[i]={id:id++,c:'o',k:false};else if(r>4)board[i]={id:id++,c:'b',k:false}}}
