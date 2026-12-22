@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="../theme.css">
 
 <style>
+  /*don't load any theme until ready*/
+  html:not(.theme-ready) body {visibility: hidden;}
   :root {
     --bg:#bfe3c9;
     --panel:#fff;
@@ -2649,6 +2651,9 @@ renderer.setAnimationLoop(() =>
 <script src="../theme.js"></script>
 <script>
 applyTheme();
+
+// Reveal Chess only after its saved theme is restored.
+document.documentElement.classList.add('theme-ready');
 
 // The theme popup is built by theme.js: close any open Chess popup when it opens
 $('themeBtn').addEventListener('click', () => openPopup());
