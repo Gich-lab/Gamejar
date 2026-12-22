@@ -522,7 +522,7 @@ function initBoard(){
   turn='b';sel=null;moves=[];busy=false;
   sqs.forEach(s=>s.classList.remove('last'));
 }
-  
+/*game timer*/  
 function startTimer(){clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000)}
 
 let flickTimer=null;
