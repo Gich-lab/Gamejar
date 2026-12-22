@@ -1735,8 +1735,9 @@ function draw() {
         game.in_stalemate() ||
         game.in_threefold_repetition()
         ? 'Draw'
-        : (timer ? 'Computer is thinking' : `${side} to move`) +
-          (game.in_check() ? ', check' : '');
+        //: (timer ? 'Computer is thinking' : `${side} to move`) +
+        : (timer ? (document.body.classList.contains('desktop-layout') ? 'Computer is thinking' : 'Thinking…') 
+           : `${side} to move`) + (game.in_check() ? ', check' : '');
 }
 
 // Computer player: alpha-beta search
