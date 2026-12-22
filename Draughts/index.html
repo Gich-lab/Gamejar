@@ -945,6 +945,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
   navigator.serviceWorker.ready.then(reg=>{
     const offer=w=>{
+      if(performance.now()<15000){w.postMessage({type:'SKIP_WAITING'});return}
       waitingWorker=w;updateReady=true;
       $('#new').classList.add('update-ready');
       //startFlick();
