@@ -987,13 +987,15 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
 }
 
 /* ==========================================
-   PREMIUM BUTTON FIX
+   DARK THEME BUTTONS
    Ocean, Night, Green, Brown, Eggplant
+   Accent at rest, deeper theme shade slides on hover
    ========================================== */
 
 @media (hover: hover) and (pointer: fine) {
 
-  body:is(
+  /* The extra [data-theme] lets these rules override the shared ones */
+  body[data-theme]:is(
     [data-theme="ocean"],
     [data-theme="night"],
     [data-theme="cyan"],
@@ -1002,39 +1004,31 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   )
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled) {
 
-    /* Use the actual theme accent instead of pale --on */
     background-image:
       linear-gradient(
         180deg,
-        rgba(255,255,255,.12) 0%,
+        rgba(255,255,255,.14) 0%,
         rgba(255,255,255,.05) 35%,
         transparent 55%,
-        rgba(0,0,0,.04) 100%
+        rgba(0,0,0,.12) 100%
       ),
       linear-gradient(
         90deg,
-        #ffffff 0%,
-        #e8e8e8 50%,
+        color-mix(in srgb, var(--accent) 40%, #000) 0%,
+        color-mix(in srgb, var(--accent) 65%, #000) 50%,
         var(--accent) 50%,
         var(--accent) 100%
       ) !important;
 
     background-color: var(--accent);
-    color: var(--onacc);
-    border-color: var(--accent);
-
     background-size: 100% 100%, 200% 100%;
     background-position: center, right center !important;
-
-    transition:
-      background-position .4s ease-in-out,
-      transform .3s ease,
-      color .3s ease,
-      box-shadow .3s ease !important;
+    color: var(--onacc);
+    border-color: var(--accent);
   }
 
-  /* White slide on hover */
-  body:is(
+  /* Theme shade slides across */
+  body[data-theme]:is(
     [data-theme="ocean"],
     [data-theme="night"],
     [data-theme="cyan"],
@@ -1044,7 +1038,25 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):hover {
 
     background-position: center, left center !important;
-    color: #17243a;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.5);
     transform: scale(1.05);
+
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.25),
+      inset 0 -2px 3px rgba(0,0,0,.2),
+      0 10px 20px rgba(0,0,0,.35);
+  }
+
+  /* Keep the press effect */
+  body[data-theme]:is(
+    [data-theme="ocean"],
+    [data-theme="night"],
+    [data-theme="cyan"],
+    [data-theme="brown"],
+    [data-theme="eggplant"]
+  )
+  :is(.top, .side, .tools, .controls, .bottom) > button:not(:disabled):active {
+    transform: scale(.96);
   }
 }
