@@ -107,9 +107,15 @@ button:active:not(:disabled),.tools button:active,.tools button[aria-pressed=tru
 @media(prefers-color-scheme:dark){button:active:not(:disabled),.tools button:active,.tools button[aria-pressed=true],.controls [aria-pressed=true]{text-shadow:0 1px 0 rgba(255,255,255,.4)}}
 button:disabled{opacity:.6;box-shadow:none;transform:none;background-image:none;text-shadow:none;cursor:default}
 /*#new.update-ready{background-color:#22d3ee!important;color:#000!important;border-color:#22d3ee!important;background-image:none!important;text-shadow:none!important}*/
-#new.glow{animation:updateGlow 3s ease-in-out}
-@keyframes updateGlow{
-  50%{box-shadow:0 0 0 4px rgba(34,211,238,.95),0 0 20px 7px rgba(34,211,238,.7)}
+#new.glow:not(:active):not(.pressed){
+  background-image:linear-gradient(100deg,transparent 30%,rgba(34,211,238,.7) 50%,transparent 70%) !important;
+  background-size:300% 100% !important;
+  background-repeat:no-repeat !important;
+  animation:updateSweep 6s ease-in-out;
+}
+@keyframes updateSweep{
+  from{background-position:100% 0}
+  to{background-position:0 0}
 }
 .tools button:active{background:var(--on);color:var(--onfg);border-color:var(--on)}
 #lvlBtn::after{content:"";display:inline-block;margin-left:8px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
@@ -937,7 +943,7 @@ if('serviceWorker' in navigator){
     const offer=w=>{
       waitingWorker=w;updateReady=true;
       $('#new').classList.add('update-ready');
-      //startFlick();
+      startFlick();
       $('#new').setAttribute('aria-label','New game, update available');
     };
     const watch=w=>{
@@ -974,21 +980,23 @@ if('serviceWorker' in navigator){
 })();
 </script>
 <script>
-/* while an update waits: "Update" glows in, fades out, then "New game" returns */
+/* while an update waits: every 30 s, "Update" shows with a slow inner glow */
 (function(){
   const b=document.getElementById('new');
+  const EVERY=30000, SHOW=6000;      // milliseconds
   let repeat=null,back=null;
+  function rest(){b.classList.remove('glow');b.textContent='New game'}
   function glow(){
     b.textContent='Update';
     b.classList.add('glow');
-    back=setTimeout(()=>{b.classList.remove('glow');b.textContent='New game'},3000);
+    back=setTimeout(rest,SHOW);
   }
   function sync(){
     const waiting=b.classList.contains('update-ready');
-    if(waiting&&!repeat){glow();repeat=setInterval(glow,6000)}
+    if(waiting&&!repeat)repeat=setInterval(glow,EVERY);
     else if(!waiting&&repeat){
       clearInterval(repeat);clearTimeout(back);repeat=null;
-      b.classList.remove('glow');b.textContent='New game';
+      rest();
     }
   }
   new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});
