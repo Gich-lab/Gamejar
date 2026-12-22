@@ -2,7 +2,7 @@
    Changed the game?      change VERSION and upload.
    Changed an animation?  change PUG_VERSION AND VERSION, then upload.
    Players see the cyan "New game" button; tapping it starts a new game on the new version. */
-const VERSION = 'draughts-v5.9';
+const VERSION = 'draughts-v6.0';
 const PUG_VERSION = 'draughts-pugs-v1';   // animations are downloaded again only when this changes, update when new pugs are added
 
 const CORE = [
