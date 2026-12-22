@@ -393,6 +393,24 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
     line-height: 1.1;
   }
 }
+
+/* Rounder scoreboard: outer and inner lines */
+body main #pad .chip {
+  border-radius: 36px;
+}
+
+body main #pad .who {
+  border-radius: 28px;
+}
+
+/* Landscape: slightly smaller, to sit within the board's height */
+@media (orientation: landscape) and (max-height: 750px) {
+  body main #pad {
+    height: auto;
+    align-self: stretch;
+    margin: 4px 8px 6px;
+  }
+}
   
 </style>
 </head>
