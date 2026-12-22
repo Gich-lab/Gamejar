@@ -767,12 +767,16 @@
     }
   }
 
-  #new.update-ready {
-    background-color: #22d3ee !important;
-    color: #000 !important;
-    border-color: #22d3ee !important;
-    background-image: none !important;
-    text-shadow: none !important;
+  body main #new.glow:not(:active):not(.pressed):not([aria-pressed=true]){
+    background-image:linear-gradient(90deg,#22c55e,#22d3ee,#22c55e,#22d3ee,#22c55e) !important;
+    background-size:200% 100% !important;
+    color:#06232a !important;
+    text-shadow:none !important;
+    animation:updateFlow 3s linear infinite;
+  }
+  @keyframes updateFlow{
+    from{background-position:100% 0}
+    to{background-position:0 0}
   }
 
   /* Mobile portrait: captured pieces in a strip above the board */
@@ -1282,7 +1286,7 @@ new MutationObserver(() => {
     const button = $('new');
     button.setAttribute('aria-label', 'New game — update available');
     button.title = 'A Chess update is ready. Click to install it.';
-    startUpdateCycle();
+    //startUpdateCycle();
     console.log('Chess update is ready.');
   }
 
@@ -2688,6 +2692,31 @@ scheduleWallpaperPrompt();
   sync();
 })();
 </script>
-
+<script>
+/* while an update waits: 12 s of "Update", 12 s of "New game", repeating */
+(function(){
+  const b=document.getElementById('new');
+  const SHOW=12000, REST=12000;
+  let timer=null,running=false;
+  function rest(){
+    b.classList.remove('glow');b.textContent='New game';
+    timer=setTimeout(glow,REST);
+  }
+  function glow(){
+    b.textContent='Update';b.classList.add('glow');
+    timer=setTimeout(rest,SHOW);
+  }
+  function sync(){
+    const waiting=b.classList.contains('update-ready');
+    if(waiting&&!running){running=true;glow()}
+    else if(!waiting&&running){
+      running=false;clearTimeout(timer);
+      b.classList.remove('glow');b.textContent='New game';
+    }
+  }
+  new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
 </body>
 </html>
