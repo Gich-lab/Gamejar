@@ -984,25 +984,28 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win,#themes):not([hidden])) .help 
   }
 }
 
-/*New button glow effect*/
-#new {
-  background-image: linear-gradient(
-    90deg,
-    #22c55e,
-    #22d3ee,
-    #22c55e,
-    #22d3ee,
-    #22c55e
-  ) !important;
-  background-size: 200% 100% !important;
-  background-position: 100% 0 !important;
-  background-repeat: no-repeat;
-  animation: updateFlow 3s linear infinite !important;
-
-  box-shadow:
-    0 0 8px rgba(34, 211, 238, .45),
-    0 0 18px rgba(34, 197, 94, .30),
-    0 0 30px rgba(34, 211, 238, .18) !important;
+/* New game button while "Update" shows: flowing green-cyan with a soft backlight.
+   Drawn on its own layer, so the other button styles can't override it. */
+body main #new.glow:not(:active):not(.pressed):not([aria-pressed=true]):not(#_){
+  position:relative;
+  isolation:isolate;
+  color:#06232a !important;
+  text-shadow:none !important;
+  box-shadow:0 0 8px rgba(34,211,238,.55),0 0 18px rgba(34,197,94,.45),0 0 30px rgba(34,211,238,.25) !important;
+}
+body main #new.glow:not(:active):not(.pressed):not([aria-pressed=true]):not(#_)::before{
+  content:"";
+  position:absolute;top:0;right:0;bottom:0;left:0;
+  border-radius:inherit;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(90deg,#22c55e,#22d3ee,#22c55e,#22d3ee,#22c55e);
+  background-size:200% 100%;
+  animation:updateFlow 3s linear infinite;
+}
+@keyframes updateFlow{
+  from{background-position:100% 0}
+  to{background-position:0 0}
 }
 
 @keyframes updateFlow {
