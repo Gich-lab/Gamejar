@@ -1041,7 +1041,7 @@
 
   <div class="side" id="side">
     <button id="undo">Undo</button>
-    <button id="dim">2D view</button>
+    <button id="dim">3D view</button> 
     <button id="promoBtn" type="button">Queen</button>
 
     <select id="promo" hidden>
@@ -2652,12 +2652,24 @@ function resize() {
 
 new ResizeObserver(resize).observe($('stage'));
 
+// Start every game in 2D mode
+$('flat').style.display = 'grid';
+el.style.visibility = 'hidden';
+$('view').hidden = true;
+$('dragTip').hidden = true;
+$('dim').textContent = '3D view';
+
+// Position Replay correctly for the default 2D view
+placeActions();
+
 resize();
 draw();
 
-renderer.setAnimationLoop(() =>
-  renderer.render(scene, camera)
-);
+renderer.setAnimationLoop(() => {
+  if ($('flat').style.display !== 'grid') {
+    renderer.render(scene, camera);
+  }
+});
 </script>
 
 <script src="chess-polish.js?v=3"></script>
