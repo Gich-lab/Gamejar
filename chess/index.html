@@ -1888,13 +1888,13 @@ function computerMove() {
   draw();
 }
 
-function maybeReply() {
+function maybeReply(delay = 250) {
   if (
     $('mode').value !== '0' &&
     game.turn() === 'b' &&
     !game.game_over()
   ) {
-    timer = setTimeout(computerMove, 250);
+    timer = setTimeout(computerMove, delay); //delay to allow confetti play 
   }
 
   draw();
@@ -1922,7 +1922,8 @@ function pick(square) {
   if (m) {
     selected = null;
     const good = m.captured || m.promotion || game.in_check();
-    maybeReply();
+    //maybeReply();
+    maybeReply(good ? 1200 : 250);
     if (good && !game.game_over()) launchSmall(squareSpot(square));
     return;
   }
