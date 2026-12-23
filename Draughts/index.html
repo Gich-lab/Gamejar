@@ -519,6 +519,7 @@ body main #pad .who {
     </div>
   </div>
 </main>
+<script src="../confetti.js"></script>
 <script>
 /* stop double-tap zoom (iOS Safari), without losing fast taps */
 let lastTouch=0;
@@ -750,23 +751,30 @@ function updateProgress(no){
   else if(pct<100)msg='Victory in sight..';else msg='Victory!';
   b.textContent=msg+' '+pct+'%';
 }
-  
+
+ /*lauch confetti splash*/ 
 function play(m){
   busy=true;hist.push({b:clone(board),t:turn});if(hist.length>300)hist.shift();
+  const piece=board[m.from];                                   
+  const human=!vsAI()||turn==='b';                             
+  const crowned=!piece.k&&(m.to>>3)===kingRow(piece.c);        
   sqs.forEach(s=>s.classList.remove('last'));sqs[m.from].classList.add('last');sqs[m.to].classList.add('last');
   sel=null;moves=[];apply(board,m);turn=opp(turn);render();
+  if(human&&(m.caps.length||crowned))launchSmall(sqs[m.to]);   
   setTimeout(()=>{
     busy=false;
     if(!legal(board,turn).length){finish(opp(turn));return}
     render();if(vsAI()&&turn==='o')aiTurn();
   },300);
 }
+  
 function aiTurn(){busy=true;setTimeout(()=>{busy=false;const m=aiMove(board,'o',LV[lvl][1],LV[lvl][2]);if(m)play(m);else finish('b')},550)}
   
 function finish(winner){
   over=true;clearInterval(tm);sel=null;moves=[];render();
   try{saveScore(winner)}catch(e){}
   const human=!vsAI()||winner==='b';
+  if(human)launchConfetti();
   $('#winTitle').textContent=vsAI()?(winner==='b'?'You win! 👌🏽':'Computer wins'):(winner==='b'?'Player 1 wins! 👌🏽':'Player 2 wins! 👌🏽');
   $('#wintxt').textContent=(vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+'.';
   showWin(true,human);
