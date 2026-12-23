@@ -87,3 +87,44 @@
   new MutationObserver(() => { flat.dataset.ply = game.history().length % 2; })
     .observe(flat, { childList: true, subtree: true });
 })();
+
+/* Winning message: a slow colour glimmer, left to right.
+   3 s flow, 3 s rest, 4 times. It ends as soon as the message changes (new game or undo). */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `
+    .glim {
+      background-image: linear-gradient(100deg, currentColor 0 34%,
+        #ff9f1c 40%, #ff4d8d 45%, #8b5cf6 50%, #06b6d4 55%, #22c55e 60%, currentColor 66% 100%);
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      animation: glimFlow 6s linear 4;
+    }
+    @keyframes glimFlow {
+      0% { background-position: 100% 0 }
+      50%, 100% { background-position: 0 0 }
+    }
+    @media (prefers-reduced-motion: reduce) { .glim { animation: none } }
+  `;
+  document.head.append(css);
+
+  ['status'].forEach(id => {
+    const el = document.getElementById(id);
+    const wrap = () => {
+      const text = el.textContent;
+      if (el.querySelector('.glim') || !/\bwins?\b/i.test(text)) return;
+      // the whole message glimmers; emoji stay outside so they keep their own colours
+      const [, words, emoji = ''] = text.match(/^(.*?)(\s*\p{Extended_Pictographic}.*)?$/u);
+      const span = document.createElement('span');
+      span.className = 'glim';
+      span.textContent = words;
+      el.replaceChildren(span, emoji);
+    };
+    new MutationObserver(wrap).observe(el, { childList: true });
+    wrap();
+  });
+})();
