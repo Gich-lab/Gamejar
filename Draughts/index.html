@@ -760,7 +760,7 @@ function play(m){
   const crowned=!piece.k&&(m.to>>3)===kingRow(piece.c);        
   sqs.forEach(s=>s.classList.remove('last'));sqs[m.from].classList.add('last');sqs[m.to].classList.add('last');
   sel=null;moves=[];apply(board,m);turn=opp(turn);render();
-  if(human&&(m.caps.length||crowned))launchSmall(sqs[m.to]);   
+  if(human&&(m.caps.length||crowned))launchSmall(sqs[m.caps.length?m.caps[m.caps.length-1]:m.to]);
   setTimeout(()=>{
     busy=false;
     if(!legal(board,turn).length){finish(opp(turn));return}
