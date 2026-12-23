@@ -1067,7 +1067,7 @@ function place(n){
   snap();cur[sel]=n;
   // if(n!==sol[sel])miss++;
   // if(n!==sol[sel]){miss++;fresh=sel}else fresh=-1;
-  if(n!==sol[sel]){miss++;fresh=sel}else{fresh=-1;launchSmall(document.querySelector('#pad button[data-n="'+n+'"]'))} //confetti trigger
+  if(n!==sol[sel]){miss++;fresh=sel}else{fresh=-1;launchSmall(document.querySelector('.c[data-i="'+sel+'"]'))} //confetti trigger on correct cell
   render();check();
 }
 
