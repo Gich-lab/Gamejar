@@ -1931,7 +1931,8 @@ function pick(square) {
   }
 
   const p = game.get(square);
-  selected = p && p.color === game.turn() ? square : null;
+  //selected = p && p.color === game.turn() ? square : null;
+  selected = square !== selected && p && p.color === game.turn() ? square : null;
   draw();
 }
 
