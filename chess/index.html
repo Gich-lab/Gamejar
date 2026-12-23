@@ -918,7 +918,7 @@
 
   /* ---- No background shift while any popup is open ---- */
   html { scrollbar-gutter: stable }                 /* page width stays the same if a scrollbar appears/disappears */
-  body::before { right: auto; width: 100vw }        /* wallpaper size no longer depends on the scrollbar */
+  /*body::before { right: auto; width: 100vw } */       /* wallpaper size no longer depends on the scrollbar */
   html.popup-open, html.popup-open body { overflow: hidden; overscroll-behavior: none }
   html.popup-open body { position: static !important; top: auto !important }
 
@@ -1000,7 +1000,7 @@
   
 </style>
 </head>
-<body data-theme="pink">
+<body data-theme="silver">
 
 <main id="game">
   <h1>Chess<span id="clock">00:00</span></h1>
@@ -1337,10 +1337,6 @@ new MutationObserver(() => {
   // Start the Update label cycle.
   function showChessUpdate(worker) {
     if (!worker || updating) return;
-    if (performance.now() < 15000) {
-      worker.postMessage({ type: 'SKIP_WAITING' });
-      return;
-    }
     waitingWorker = worker;
     if (updateReady) return; // cycle already running
     updateReady = true;
@@ -2329,42 +2325,107 @@ function tintText() {
 let tintT;
 addEventListener('resize', () => { clearTimeout(tintT); tintT = setTimeout(tintText, 200); });
 
+let wallpaperRequest = 0;
+let wallpaperLoading = false;
+
 function clearWallpaper() {
+  wallpaperRequest++;
+  wallpaperLoading = false;
+
   document.documentElement.style.removeProperty('--wall');
   document.body.classList.remove('wall');
+
   wallImg = null;
   tintText();
 }
 
-function setWallpaper(i, bad) {
-  bad = bad || [];
-  if (!wallpaperAllowed()) { clearWallpaper(); return; }
+function setWallpaper(i, bad = []) {
+  if (!wallpaperAllowed()) {
+    clearWallpaper();
+    return;
+  }
+
+  const request = ++wallpaperRequest;
+  wallpaperLoading = true;
 
   let n = i;
-  if (n === undefined || n < 0 || n >= WALLS.length || bad.includes(n)) {
-    const pool = WALLS.map((_, k) => k).filter(k => !bad.includes(k) && k !== wallIdx);
-    if (!pool.length) { clearWallpaper(); return; }
+
+  if (
+    n === undefined ||
+    n < 0 ||
+    n >= WALLS.length ||
+    bad.includes(n)
+  ) {
+    const pool = WALLS.map((_, k) => k).filter(
+      k => !bad.includes(k) && k !== wallIdx
+    );
+
+    if (!pool.length) {
+      clearWallpaper();
+      return;
+    }
+
     n = pool[Math.random() * pool.length | 0];
   }
 
   wallIdx = n;
+
   const img = new Image();
+
   img.onload = () => {
-    if (wallIdx !== n || !wallpaperAllowed()) return;
-    document.documentElement.style.setProperty('--wall', `url("${img.src}")`);
-    document.documentElement.style.setProperty('--wallpos', WALLPOS[n + 1] || 'center');
+    if (
+      request !== wallpaperRequest ||
+      !wallpaperAllowed()
+    ) return;
+
+    wallpaperLoading = false;
+
+    document.documentElement.style.setProperty(
+      '--wall',
+      `url("${img.src}")`
+    );
+
+    document.documentElement.style.setProperty(
+      '--wallpos',
+      WALLPOS[n + 1] || 'center'
+    );
+
     document.body.classList.add('wall');
+
     wallImg = img;
     tintText();
   };
-  img.onerror = () => setWallpaper(undefined, bad.concat(n));
+
+  img.onerror = () => {
+    if (request !== wallpaperRequest) return;
+
+    wallpaperLoading = false;
+    setWallpaper(undefined, bad.concat(n));
+  };
+
   img.src = WALLS[n];
 }
 
 function syncWallpaper() {
-  if (!wallpaperAllowed()) clearWallpaper();
-  else if (!document.body.classList.contains('wall')) setWallpaper(wallIdx);
+  if (!wallpaperAllowed()) {
+    if (
+      wallpaperLoading ||
+      wallImg ||
+      document.body.classList.contains('wall')
+    ) {
+      clearWallpaper();
+    }
+    return;
+  }
+
+  if (
+    !wallpaperLoading &&
+    !document.body.classList.contains('wall')
+  ) {
+    setWallpaper(wallIdx);
+  }
 }
+
 matchMedia('(orientation: landscape)').addEventListener('change', syncWallpaper);
 
 function applyTheme() {
