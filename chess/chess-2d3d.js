@@ -1,0 +1,89 @@
+/* 3D-looking pieces on the flat 2D board.
+   Load after chess-polish.js. The board itself never tilts or moves. */
+(function () {
+  // Shading shared by every piece: light from the upper left, darker to the right
+  const grad = (id, stops) =>
+    `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".35">` +
+    stops.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('') +
+    `</linearGradient>`;
+
+  document.body.insertAdjacentHTML('beforeend',
+    `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` +
+    grad('pc3dW', [[0, '#e8d9b5'], [.3, '#fffdf6'], [.65, '#e9d6a8'], [1, '#a88a55']]) +
+    grad('pc3dB', [[0, '#35343d'], [.3, '#85838f'], [.65, '#34333b'], [1, '#0b0b0e']]) +
+    grad('pc3dO', [[0, '#ff8a1f'], [.3, '#ffd08a'], [.65, '#ff7a00'], [1, '#a84300']]) +
+    `</defs></svg>`);
+
+  const css = document.createElement('style');
+  css.textContent = `
+    #flat button span { position: relative }
+
+    /* contact shadow where the piece stands */
+    #flat button span::before {
+      content: "";
+      position: absolute;
+      left: 14%; right: 8%; bottom: 3%; height: 20%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent);
+    }
+
+    #flat button span svg {
+      position: relative;
+      height: 94%;
+      transform: translateY(-4%);
+      stroke-width: 1;
+    }
+
+    /* stacked shadows give each piece a solid side edge */
+    #flat .w svg {
+      fill: url(#pc3dW);
+      stroke: #5c4522;
+      filter: drop-shadow(1px 1px 0 #9c7f4c) drop-shadow(1px 1px 0 #76592c)
+              drop-shadow(2px 4px 3px rgba(0,0,0,.4));
+    }
+    #flat .b svg {
+      fill: url(#pc3dB);
+      stroke: #b9b7c6;
+      filter: drop-shadow(1px 1px 0 #1b1a20) drop-shadow(1px 1px 0 #050506)
+              drop-shadow(2px 4px 3px rgba(0,0,0,.45));
+    }
+
+    /* last move: a rounded ring sweeps once around each square, then fades */
+    @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    #flat button.last { animation: none; box-shadow: none }
+    #flat button.last:not(.target)::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      padding: 4px;
+      border-radius: 24%;
+      pointer-events: none;
+      background: conic-gradient(from var(--sweep),
+        transparent 0 30%, rgba(255,196,40,.35) 55%, #ffc92e 88%, #fff6c8 97%, transparent);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: sweepA .9s cubic-bezier(.4,0,.2,1) both;
+    }
+    /* same motion under a second name, so it restarts on a recapture */
+    #flat[data-ply="1"] button.last:not(.target)::before { animation-name: sweepB }
+    @keyframes sweepA { 0% { --sweep: 0deg; opacity: 1 } 70% { opacity: 1 } 100% { --sweep: 360deg; opacity: 0 } }
+    @keyframes sweepB { 0% { --sweep: 0deg; opacity: 1 } 70% { opacity: 1 } 100% { --sweep: 360deg; opacity: 0 } }
+
+    /* the chosen piece is picked up; the board stays put */
+    #flat button.sel::after { display: none }   /* no ring */
+    #flat button.sel span svg {
+      fill: url(#pc3dO);
+      stroke: #5a2300;
+      transform: translateY(-11%);
+      filter: drop-shadow(0 0 3px #ffb347) drop-shadow(0 0 8px #ff7a00);
+    }
+
+  `;
+  document.head.append(css);
+
+  // tell the styles whether an odd or even number of moves has been played
+  const flat = document.getElementById('flat');
+  new MutationObserver(() => { flat.dataset.ply = game.history().length % 2; })
+    .observe(flat, { childList: true, subtree: true });
+})();
