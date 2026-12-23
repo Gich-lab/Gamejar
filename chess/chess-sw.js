@@ -8,7 +8,7 @@
  */
 
 // Change VERSION for every release. Replaced an animation? Change PUG_VERSION and VERSION.
-const VERSION = 'chess-3d-v9.3';
+const VERSION = 'chess-3d-v9.4';
 const CACHE_NAME = `chess-3d-${VERSION}`;
 const PUG_CACHE = 'chess-3d-pugs-v1';   // this is the PUG_VERSION - change when new pugs are added
 
@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './chess.ico',
   '../theme.js',
   '../theme.css',
+  '../chess-2d3d.js',
   '../confetti.js',
   '../sudoku_email_icon.png'
 ];
