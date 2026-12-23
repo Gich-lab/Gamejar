@@ -2,7 +2,7 @@
    It stores the page, animations and wallpapers on the first visit.
    Changed the game, theme files or a wallpaper?  change VERSION.
    Changed an animation?  change PUG_VERSION AND VERSION. */
-const VERSION = 'sudoku-v16.1';
+const VERSION = 'sudoku-v16.2';
 const PUG_VERSION = 'sudoku-pugs-v1';   // animations are downloaded again only when this changes, update it when new pugs are added
 
 // true  = when the game is opened online, quietly fetch a newer copy of the page for next time
