@@ -1067,7 +1067,7 @@ function place(n){
   snap();cur[sel]=n;
   // if(n!==sol[sel])miss++;
   // if(n!==sol[sel]){miss++;fresh=sel}else fresh=-1;
-  if(n!==sol[sel]){miss++;fresh=sel}else{fresh=-1;launchConfetti()} //confetti trigger
+  if(n!==sol[sel]){miss++;fresh=sel}else{fresh=-1;launchSmall(document.querySelector('#pad button[data-n="'+n+'"]'))} //confetti trigger
   render();check();
 }
 
@@ -1128,6 +1128,7 @@ function hint(){
 function check(){
   if(cur.every((v,i)=>v===sol[i])){
     over=true;clearInterval(tm);
+    launchConfetti(); // full-screen celebration
     // saveScore(); // record this finished game (device + Google Sheet)
     try{saveScore()}catch(e){console.error(e)}   // a save problem must never stop the pug
     $('#wintxt').textContent='Solved in '+fmt(secs)+' minutes with '+miss+(miss===1?' mistake':' mistakes')+' and '+hints+(hints===1?' hint.':' hints.');
