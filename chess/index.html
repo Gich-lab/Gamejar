@@ -1924,7 +1924,8 @@ function pick(square) {
     selected = null;
     const good = m.captured || m.promotion || game.in_check();
     //maybeReply();
-    maybeReply(good ? 1200 : 250);
+    //maybeReply(good ? 1200 : 250);
+    maybeReply(good ? 1200 : $('flat').style.display === 'grid' ? 1000 : 250);
     if (good && !game.game_over()) launchSmall(squareSpot(square));
     return;
   }
