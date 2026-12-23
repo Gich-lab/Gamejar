@@ -2769,7 +2769,7 @@ scheduleWallpaperPrompt();
   addEventListener('resize', sync);
   sync();
 })();
-</script>
+</script> 
 <script>
 /* while an update waits: 12 s of "Update", 12 s of "New game", letters sliding in */
 (function(){
@@ -2808,5 +2808,93 @@ scheduleWallpaperPrompt();
   sync();
 })();
 </script>
+<script>
+/* Chess "Finished games" popup, matching Sudoku. Load just before </body>. */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `
+    #scores, #clearAsk {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 150px 16px 16px; background: rgba(0,0,0,.45);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    #clearAsk { z-index: 22 }
+    #scores .rules-card, #clearAsk .rules-card {
+      display: block; width: 100%; max-width: 420px; max-height: calc(100vh - 170px);
+      overflow: auto; padding: 18px 20px; border-radius: 48px;
+    }
+    #clearAsk .rules-card { max-width: 340px }
+    #scores h2, #clearAsk h2 { margin: 0 0 10px; font-size: 1.2rem; text-align: center }
+    #scores h2 { font-size: 1.5rem }
+    #scores .body { overflow: visible; line-height: normal }
+    #clearAsk p { margin: 0 0 4px; line-height: 1.5; text-align: center }
+    #scores .sc-none { text-align: center }
+    .score-row { padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums }
+    .score-row b { font-size: 1.05rem }
+    .score-row small { display: block; color: var(--mute); margin-top: 2px }
+    .score-actions { display: flex; gap: 8px; margin-top: 14px }
+    #scores .score-actions button, #clearAsk .score-actions button {
+      flex: 1; height: 44px; margin: 0; padding: 0 8px 3px;
+      font-size: 1rem; font-weight: 600; border-radius: 999px;
+    }
+    /* short screens: keep the card in view */
+    @media (max-height: 600px) {
+      #scores, #clearAsk { padding-top: 40px }
+      #scores .rules-card, #clearAsk .rules-card { max-height: calc(100dvh - 60px) }
+    }
+  `;
+  document.head.append(css);
+
+  const box = document.getElementById('scores');
+  box.setAttribute('aria-label', 'Finished games');
+  box.querySelector('.rules-card').innerHTML =
+    '<h2>Finished games</h2><div class="body" id="scoresBody"></div>' +
+    '<div class="score-actions"><button type="button" id="scoresClear">Clear scores</button>' +
+    '<button type="button" class="close">Close</button></div>';
+
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="clearAsk" role="alertdialog" aria-modal="true" aria-label="Clear scores" hidden>' +
+    '<div class="rules-card"><h2>Clear scores?</h2>' +
+    '<p>All saved scores on this device will be deleted.</p>' +
+    '<div class="score-actions"><button type="button" data-no>Cancel</button>' +
+    '<button type="button" data-yes>Clear</button></div></div></div>');
+
+  const when = t => {
+    const d = new Date(t);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' +
+           d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  };
+  const two = n => String(n).padStart(2, '0');
+  const time = s => (s >= 3600
+    ? `${s / 3600 | 0}:${two((s % 3600) / 60 | 0)}:${two(s % 60)} hrs`
+    : `${two(s / 60 | 0)}:${two(s % 60)} min`);
+
+  // replaces the page's own showScores()
+  window.showScores = function () {
+    const list = loadScores();
+    document.getElementById('scoresBody').innerHTML = list.length
+      ? list.map(x =>
+          '<div class="score-row">' +
+          `<div>Time taken: <b>${time(+x.s)}</b></div>` +
+          `<div>Level: <b>${esc(x.m)}</b></div>` +
+          `<small>Result: ${esc(x.r)} · Moves: ${+x.n}</small>` +
+          `<small>${when(+x.t)}</small></div>`).join('')
+      : '<p class="sc-none">No finished games yet.</p>';
+  };
+
+  const ask = document.getElementById('clearAsk');
+  document.getElementById('scoresClear').onclick = () => { ask.hidden = false; };
+  ask.onclick = e => {
+    if (e.target.hasAttribute('data-yes')) {
+      saveScores([]);
+      showScores();
+      ask.hidden = true;
+    } else if (e.target === ask || e.target.hasAttribute('data-no')) {
+      ask.hidden = true;
+    }
+  };
+})();
+</script>    
 </body>
 </html>
