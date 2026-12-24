@@ -128,3 +128,115 @@
     wrap();
   });
 })();
+
+/* Waits for the game's own scripts, which load after this file */
+document.addEventListener('DOMContentLoaded', function () {
+/* Hints on/off, idle piece glow, steadier wallpaper. Part of chess-2d3d.js. */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `
+    /* keep the wallpaper on its own layer so animations above don't repaint it */
+    body.wall::before { transform: translateZ(0); backface-visibility: hidden }
+
+    /* no bottom text or hover tip unless hints are on */
+    html:not(.hints-on) :is(#tip, #dragTip) { visibility: hidden }
+    html:not(.hints-on) #peek { display: none }
+
+    #flat button.gl span svg {
+      fill: url(#pc3dO); stroke: #5a2300; transform: translateY(-11%);
+      filter: drop-shadow(0 0 3px #ffb347) drop-shadow(0 0 8px #ff7a00);
+    }
+  `;
+  document.head.append(css);
+
+  /* ---- Hints switch (no popup) ---- */
+  const btn = $('hintBtn');
+  let on = false;
+  try { on = localStorage.getItem('chess-hints') === '1'; } catch (e) {}
+
+  function showInfo() {
+    document.documentElement.classList.toggle('hints-on', on);
+    btn.textContent = on ? 'Hints on' : 'Hints off';
+    btn.setAttribute('aria-pressed', on);
+    const o = on && selected && outlook(selected);
+    if (o) $('tip').textContent = tips[game.get(selected).type] + ' ' + peekText(o, false);
+  }
+
+  btn.onclick = () => {
+    on = !on;
+    try { localStorage.setItem('chess-hints', on ? '1' : '0'); } catch (e) {}
+    draw();
+  };
+
+  /* ---- Glow: your pieces light up one by one, bottom to top ---- */
+  const STEP = 120;      // milliseconds per piece
+  const IDLE = 60000;    // repeat after a minute without a click
+  const orange = new THREE.MeshStandardMaterial({
+    color: 0xff7a00, emissive: 0xff7a00, emissiveIntensity: .8
+  });
+  let stepTimer = null, idleTimer = null, undoLast = () => {};
+
+  function light(square) {
+    undoLast();
+    const cell = cells.find(c => c.dataset.square === square);
+    cell.classList.add('gl');
+    const meshes = [];
+    const piece = pieces.children.find(p => p.userData.square === square);
+    if (piece) piece.traverse(m => {
+      if (m.isMesh) { meshes.push([m, m.material]); m.material = orange; }
+    });
+    undoLast = () => {
+      cell.classList.remove('gl');
+      meshes.forEach(([m, old]) => { m.material = old; });
+      undoLast = () => {};
+    };
+  }
+
+  function stopGlow() {
+    clearTimeout(stepTimer);
+    undoLast();
+  }
+
+  function runGlow() {
+    stopGlow();
+    wait(IDLE);
+    const ready = $('mode').value !== '0' && game.turn() === 'w' && !game.game_over() &&
+      !selected && !replaying && !document.hidden &&
+      !popups.some(p => !$(p).hidden);
+    if (!ready) return;
+
+    // rank 1 first, left to right, then upwards
+    const queue = [];
+    for (let r = 1; r <= 8; r++) {
+      for (const f of 'abcdefgh') {
+        const p = game.get(f + r);
+        if (p && p.color === 'w') queue.push(f + r);
+      }
+    }
+    (function next() {
+      if (!queue.length) { undoLast(); return; }
+      light(queue.shift());
+      stepTimer = setTimeout(next, STEP);
+    })();
+  }
+
+  function wait(ms) {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(runGlow, ms);
+  }
+
+  // any click or key press stops the glow and restarts the minute
+  ['pointerdown', 'keydown'].forEach(type =>
+    document.addEventListener(type, () => { stopGlow(); wait(IDLE); }, true));
+
+  const drawBefore = draw;
+  draw = function () {
+    stopGlow();
+    drawBefore();
+    showInfo();
+  };
+
+  draw();
+  wait(3000);   // first run shortly after the game opens
+})();
+});
