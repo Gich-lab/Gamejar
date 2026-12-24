@@ -6,29 +6,43 @@
 
 <title>Gichuki's Board Games</title>
 
-<meta name="description" content="Play Chess, Sudoku and Draughts in Gichuki's Board Games collection.">
+<meta name="description"
+      content="Play Chess, Sudoku and Draughts in Gichuki's Board Games collection.">
 
 <meta property="og:title" content="Gichuki's Board Games">
-<meta property="og:description" content="Check out my collection of Chess, Sudoku and Draughts games.">
+<meta property="og:description"
+      content="Check out my collection of Chess, Sudoku and Draughts games.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gich-lab.github.io/Gamejar/play/">
 
 <link rel="canonical" href="https://gich-lab.github.io/Gamejar/play/">
 
+<!-- Preload the correct wallpaper -->
+<link rel="preload"
+      as="image"
+      href="img1.webp"
+      media="(orientation: portrait)"
+      fetchpriority="high">
+
+<link rel="preload"
+      as="image"
+      href="img2.webp"
+      media="(orientation: landscape)"
+      fetchpriority="high">
+
 <style>
   :root {
-    --ink: #17243a;
-    --glass: rgba(255,255,255,.30);
-    --glass-border: rgba(255,255,255,.65);
-    --glass-shine: rgba(255,255,255,.75);
+    --ink: #ffffff;
+    --glass: rgba(255,255,255,.16);
+    --glass-border: rgba(255,255,255,.42);
+    --glass-shine: rgba(255,255,255,.55);
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --ink: #e6ecf6;
       --glass: rgba(255,255,255,.12);
       --glass-border: rgba(255,255,255,.30);
-      --glass-shine: rgba(255,255,255,.25);
+      --glass-shine: rgba(255,255,255,.35);
     }
   }
 
@@ -49,19 +63,18 @@
     font-family: system-ui, -apple-system, sans-serif;
     color: var(--ink);
 
-    /* Portrait background */
-    background-color: #10291c;
-    background-image: url("img1.jpg");
+    /* Portrait wallpaper */
+    background-color: #080612;
+    background-image: url("img1.webp");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    background-attachment: fixed;
   }
 
-  /* Landscape background */
+  /* Landscape wallpaper */
   @media (orientation: landscape) {
     body {
-      background-image: url("img2.jpg");
+      background-image: url("img2.webp");
     }
   }
 
@@ -69,6 +82,14 @@
     width: min(340px, 100%);
     text-align: center;
     margin: auto;
+
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+
+  /* Reveal buttons once wallpaper loads */
+  body.ready main {
+    opacity: 1;
   }
 
   h1 {
@@ -78,14 +99,14 @@
     letter-spacing: -.4px;
     margin: 0 0 30px;
 
-    color: #fff;
+    color: #ffffff;
 
     text-shadow:
       0 2px 8px rgba(0,0,0,.65),
       0 4px 20px rgba(0,0,0,.35);
   }
 
-  /* iPhone-inspired glass buttons */
+  /* iPhone-inspired liquid glass buttons */
   .game {
     position: relative;
 
@@ -103,7 +124,7 @@
     border-radius: 999px;
 
     background: var(--glass);
-    color: #fff;
+    color: #ffffff;
     text-decoration: none;
 
     font-size: 1.2rem;
@@ -153,6 +174,7 @@
     pointer-events: none;
   }
 
+  /* Game icons */
   .icon {
     font-size: 1.5rem;
     line-height: 1;
@@ -161,6 +183,7 @@
     flex-shrink: 0;
   }
 
+  /* Game labels */
   .label {
     min-width: 90px;
     text-align: left;
@@ -170,18 +193,18 @@
   @media (hover: hover) {
     .game:hover {
       transform: translateY(-3px);
-      background: rgba(255,255,255,.38);
+      background: rgba(255,255,255,.30);
 
       box-shadow:
         0 12px 28px rgba(0,0,0,.25),
-        inset 0 1px 2px rgba(255,255,255,.8);
+        inset 0 1px 2px rgba(255,255,255,.65);
     }
   }
 
   /* Mobile and desktop press effect */
   .game:active {
     transform: scale(.96);
-    background: rgba(255,255,255,.48);
+    background: rgba(255,255,255,.40);
 
     box-shadow:
       0 3px 10px rgba(0,0,0,.12),
@@ -196,6 +219,7 @@
 
   /* Reduced motion support */
   @media (prefers-reduced-motion: reduce) {
+    main,
     .game {
       transition: none;
     }
@@ -231,6 +255,45 @@
   </a>
 
 </main>
+
+<script>
+(() => {
+  const portrait = window.matchMedia("(orientation: portrait)");
+  let requestId = 0;
+
+  function loadWallpaper() {
+    const currentRequest = ++requestId;
+    const wallpaper = new Image();
+
+    document.body.classList.remove("ready");
+
+    const reveal = () => {
+      if (currentRequest === requestId) {
+        document.body.classList.add("ready");
+      }
+    };
+
+    wallpaper.onload = reveal;
+    wallpaper.onerror = reveal;
+
+    wallpaper.src = portrait.matches
+      ? "img1.webp"
+      : "img2.webp";
+
+    if (wallpaper.complete) {
+      reveal();
+    }
+  }
+
+  loadWallpaper();
+
+  if (portrait.addEventListener) {
+    portrait.addEventListener("change", loadWallpaper);
+  } else {
+    portrait.addListener(loadWallpaper);
+  }
+})();
+</script>
 
 </body>
 </html>
