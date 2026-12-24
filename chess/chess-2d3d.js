@@ -135,8 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   const css = document.createElement('style');
   css.textContent = `
-    /* keep the wallpaper on its own layer so animations above don't repaint it */
-    body.wall::before { transform: translateZ(0); backface-visibility: hidden }
 
     /* no bottom text or hover tip unless hints are on */
     html:not(.hints-on) :is(#tip, #dragTip) { visibility: hidden }
@@ -169,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   /* ---- Glow: your pieces light up one by one, bottom to top ---- */
-  const STEP = 200;      // glow animation transition in milliseconds per piece
+  const STEP = 200;      // glow animation in milliseconds per piece
   const IDLE = 30000;    // repeat after 30 seconds without a click
   const orange = new THREE.MeshStandardMaterial({
     color: 0xff7a00, emissive: 0xff7a00, emissiveIntensity: .8
