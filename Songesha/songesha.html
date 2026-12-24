@@ -156,7 +156,9 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   padding: 150px 16px 16px;
   transition: opacity .25s ease;
   overscroll-behavior: contain;
-  touch-action: none;
+  touch-action: pan-y;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #boards.fade { opacity: 0; pointer-events: none; }
 #boards .rules-card {
@@ -169,6 +171,7 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   box-shadow: 0 10px 30px rgba(0,0,0,.35);
   touch-action: pan-y;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 #boards h2 {
   font-size: 1.05rem;
@@ -195,8 +198,9 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
 
 /* Multicolour edge shimmer for Select color after starting a new game. */
 body #themeBtn.songesha-theme-prompt {
-  position: relative;
+  position: relative !important;
   isolation: isolate;
+  overflow: visible !important;
   animation: songeshaThemeGlow 2.8s ease-in-out infinite !important;
 }
 body #themeBtn.songesha-theme-prompt::before {
@@ -210,7 +214,7 @@ body #themeBtn.songesha-theme-prompt::before {
     #00e5ff, #2979ff, #d500f9, #ff1744
   );
   pointer-events: none;
-  z-index: -1;
+  z-index: 2;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -343,8 +347,10 @@ function draw(){
  }
  put('songesha-save',{P,start,cur,hist,best,lvl});
 }
+let themePromptPending=false;
 function newGame(){
  if(busy)return;
+ themePromptPending=true;
  if(window.songeshaStartThemePrompt)window.songeshaStartThemePrompt();
  busy=true;$('moves').textContent='Setting up the blocks…';
  setTimeout(()=>{const f=generate();start=cur=f.s;best=f.d;hist=[];over=false;busy=false;build()},30);
@@ -517,6 +523,8 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
     const button = document.getElementById('themeBtn');
     if (button) button.classList.add('songesha-theme-prompt');
   };
+  /* The first game is created before theme.js inserts Select color. */
+  if (themePromptPending) window.songeshaStartThemePrompt();
 
   /* theme.js writes this key when a theme is selected. Intercept the write
      rather than a click, so opening or rotating the theme picker won't stop it. */
@@ -526,6 +534,7 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
       const result = originalSetItem.call(this, key, value);
       if (this === localStorage && key === 'sudoku-theme-v2') {
         document.getElementById('themeBtn')?.classList.remove('songesha-theme-prompt');
+        themePromptPending = false;
       }
       return result;
     };
