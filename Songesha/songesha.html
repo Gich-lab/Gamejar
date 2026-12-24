@@ -17,7 +17,6 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid va
 .tools{grid-template-columns:repeat(2,1fr);margin-top:12px}
 .controls>*,.tools button{height:44px;font-weight:600}
 .stats{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;font-size:.9rem}
-#hintBtn{font-size:.85rem;padding:4px 12px;background:transparent;color:inherit;border:1px solid currentColor;box-shadow:none}
 /* tray, exit and blocks */
 #tray{padding:10px 12px 10px 10px;border-radius:16px;background:linear-gradient(145deg,#b9762f,#5a2a0c 45%,#3a1705);box-shadow:inset 0 2px 2px rgba(255,220,160,.6),0 10px 22px rgba(0,0,0,.4)}
 #board{position:relative;aspect-ratio:1;border-radius:6px;touch-action:none;background-color:var(--floor,#2b140a);background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);background-size:16.666% 16.666%;box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
@@ -63,32 +62,29 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
  #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
 
-/* Match Chess: Hint sits centered in the stats row */
-.stats {
-  position: relative;
-  justify-content: flex-start;
+/* Statistics row: Best moves | Select color | Hints off.
+   theme.css supplies the three-column grid; keep Hints off in the right cell. */
+.stats #info {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
 }
 
- /*rules for the tips popup*/
+/* Rules popup text */
 #rules .body,
-#rules .body ul {font-weight:400}
- 
+#rules .body ul {
+  font-weight: 400;
+}
+
 #hintBtn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  position: static;
+  transform: none;
   margin: 0;
   box-sizing: border-box;
   line-height: 1;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  box-shadow: none;
-  text-shadow: none;
 }
 
+/* Update becomes visibly animated when a new service worker is waiting. */
 #new.glow {
   background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
   background-size: 200% 100% !important;
@@ -100,7 +96,8 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
 }
 
 @keyframes updateFlow {
-  to { background-position: 0 0; }
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
 }
 </style>
 <link rel="stylesheet" href="../theme.css">
@@ -270,16 +267,16 @@ $('undo').onclick=()=>{if(hist.length&&!over&&!busy){cur=hist.pop();draw()}};
 $('erase').onclick=()=>{if(!busy)ask('Reset this puzzle?',()=>{cur=start;hist=[];over=false;draw()})};
 
 $('new').onclick=()=>{
- if(updateReady&&waitingWorker){
+ if(updateReady && waitingWorker){
+  if(waitingWorker.state !== 'installed') return;
+
   updating=true;
   $('new').textContent='Updating…';
   $('new').classList.remove('glow');
+  $('new').disabled=true;
 
-  if(waitingWorker.state==='installed'){
-   waitingWorker.postMessage({type:'SKIP_WAITING'});
-  }else{
-   location.reload();
-  }
+  /* The new worker takes control; controllerchange reloads the page. */
+  waitingWorker.postMessage({type:'SKIP_WAITING'});
   return;
  }
  ask('Start a new game?',newGame);
@@ -302,65 +299,65 @@ function setWallpaper(i){
 }
 function updateTimerTint(){}
 
-/* ---- service-worker updates: only the New game button activates an update ---- */
-let updateReady=false;
-let waitingWorker=null;
-let updating=false;
+/* ---- service-worker updates: New game is the user's update control ---- */
+let updateReady = false;
+let waitingWorker = null;
+let updating = false;
+let songeshaRegistration = null;
 
-if('serviceWorker' in navigator){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(updating)location.reload();
- });
-
- navigator.serviceWorker.ready.then(registration=>{
-  const offerUpdate=worker=>{
-   if(!worker)return;
-
-   waitingWorker=worker;
-   updateReady=true;
-   $('new').textContent='New game';
-   $('new').classList.add('glow');
-   $('new').setAttribute('aria-label','New game, update available');
-  };
-
-  const watch=worker=>{
-   if(!worker)return;
-
-   const check=()=>{
-    if(worker.state==='installed'&&navigator.serviceWorker.controller){
-     offerUpdate(worker);
-    }
-   };
-
-   check();
-   worker.addEventListener('statechange',check);
-  };
-
-  if(registration.waiting)offerUpdate(registration.waiting);
-  watch(registration.installing);
-
-  registration.addEventListener('updatefound',()=>{
-   watch(registration.installing);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updating) location.reload();
   });
- }).catch(()=>{});
 
- const checkForUpdate=()=>{
-  navigator.serviceWorker.ready
-   .then(registration=>registration.update())
-   .catch(()=>{});
- };
+  const offerUpdate = worker => {
+    if (!worker || worker.state !== 'installed') return;
+    if (!navigator.serviceWorker.controller) return; // Ignore first installation.
 
- document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)checkForUpdate();
- });
+    waitingWorker = worker;
+    updateReady = true;
+    $('new').disabled = false;
+    $('new').textContent = 'Update';
+    $('new').classList.add('glow');
+    $('new').setAttribute('aria-label', 'Update available');
+    $('new').title = 'A new version is ready. Tap to update.';
+  };
 
- setInterval(()=>{
-  if(!document.hidden&&navigator.onLine)checkForUpdate();
- },2*60*1000);
+  const watchInstalling = worker => {
+    if (!worker) return;
 
- addEventListener('load',()=>{
-  navigator.serviceWorker.register('songesha_sw.js').catch(()=>{});
- });
+    const checkState = () => {
+      if (worker.state === 'installed') offerUpdate(worker);
+    };
+
+    checkState();
+    worker.addEventListener('statechange', checkState);
+  };
+
+  const checkForUpdate = () => {
+    if (!songeshaRegistration || document.hidden || !navigator.onLine) return;
+    songeshaRegistration.update().catch(() => {});
+  };
+
+  /* Register immediately; do not wait for the window load event. */
+  navigator.serviceWorker.register('./songesha_sw.js')
+    .then(registration => {
+      songeshaRegistration = registration;
+
+      if (registration.waiting) offerUpdate(registration.waiting);
+      watchInstalling(registration.installing);
+
+      registration.addEventListener('updatefound', () => {
+        watchInstalling(registration.installing);
+      });
+
+      checkForUpdate();
+    })
+    .catch(err => console.error('Songesha service-worker registration failed:', err));
+
+  document.addEventListener('visibilitychange', checkForUpdate);
+  window.addEventListener('online', checkForUpdate);
+  setInterval(checkForUpdate, 2 * 60 * 1000);
 }
 
 /* ---- start ---- */
@@ -380,22 +377,59 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
 <script>
 (() => {
   const hint = document.getElementById('hintBtn');
-  const theme = document.getElementById('themeBtn');
-  if (!hint || !theme) return;
+  if (!hint) return;
+
+  let theme = null;
+  let resizeObserver = null;
 
   function syncHintButton() {
+    theme = document.getElementById('themeBtn');
+    if (!theme) return;
+
     const style = getComputedStyle(theme);
     const rect = theme.getBoundingClientRect();
+    const properties = [
+      'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+      'lineHeight', 'letterSpacing', 'textTransform',
+      'color', 'backgroundColor', 'backgroundImage',
+      'backgroundPosition', 'backgroundSize', 'backgroundRepeat',
+      'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
+      'borderRadius', 'boxShadow', 'textShadow', 'paddingTop',
+      'paddingRight', 'paddingBottom', 'paddingLeft'
+    ];
 
-    hint.style.fontSize = style.fontSize;
-    hint.style.padding = style.padding;
+    properties.forEach(property => {
+      const cssName = property.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+      hint.style.setProperty(cssName, style[property]);
+    });
+
     hint.style.setProperty('width', `${Math.round(rect.width)}px`, 'important');
     hint.style.setProperty('height', `${Math.round(rect.height)}px`, 'important');
   }
 
-  new ResizeObserver(syncHintButton).observe(theme);
+  function attachThemeObserver() {
+    const currentTheme = document.getElementById('themeBtn');
+    if (!currentTheme) return false;
+
+    theme = currentTheme;
+    if (resizeObserver) resizeObserver.disconnect();
+    resizeObserver = new ResizeObserver(syncHintButton);
+    resizeObserver.observe(theme);
+    syncHintButton();
+    return true;
+  }
+
+  if (!attachThemeObserver()) {
+    const observer = new MutationObserver(() => {
+      if (attachThemeObserver()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   window.addEventListener('resize', syncHintButton);
-  syncHintButton();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHintButton);
+  }
 })();
 </script>
 </body>
