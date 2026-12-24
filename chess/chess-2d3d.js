@@ -169,8 +169,8 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   /* ---- Glow: your pieces light up one by one, bottom to top ---- */
-  const STEP = 120;      // milliseconds per piece
-  const IDLE = 60000;    // repeat after a minute without a click
+  const STEP = 140;      // milliseconds per piece
+  const IDLE = 30000;    // repeat after 30 seconds without a click
   const orange = new THREE.MeshStandardMaterial({
     color: 0xff7a00, emissive: 0xff7a00, emissiveIntensity: .8
   });
