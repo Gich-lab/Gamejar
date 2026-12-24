@@ -62,22 +62,6 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
  #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
 
-#new.glow {
-  background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
-  background-size: 200% 100% !important;
-  animation: updateFlow 3s linear infinite;
-  box-shadow:
-    0 0 8px rgba(34, 211, 238, .45),
-    0 0 18px rgba(34, 197, 94, .30),
-    0 0 30px rgba(34, 211, 238, .18) !important;
-}
-
-@keyframes updateFlow {
-  to { background-position: 0 0; }
-} 
- 
-</style>
-<link rel="stylesheet" href="../theme.css">
 /* Match Hints to Select color */
 #hintBtn,
 #themeBtn {
@@ -95,6 +79,23 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+ 
+#new.glow {
+  background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
+  background-size: 200% 100% !important;
+  animation: updateFlow 3s linear infinite;
+  box-shadow:
+    0 0 8px rgba(34, 211, 238, .45),
+    0 0 18px rgba(34, 197, 94, .30),
+    0 0 30px rgba(34, 211, 238, .18) !important;
+}
+
+@keyframes updateFlow {
+  to { background-position: 0 0; }
+} 
+ 
+</style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body data-theme="brown">
 <p id="only">📱 Songesha is made for phones. Please open it on your phone and hold it upright.</p>
