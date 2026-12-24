@@ -668,7 +668,8 @@
     // Update legal destination indicators.
     updateMoveIndicators(t);
 
-    renderer.render(scene, camera);
+    //renderer.render(scene, camera);
+    if ($('flat').style.display !== 'grid') renderer.render(scene, camera);
   });
 
 })();
