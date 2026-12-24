@@ -69,21 +69,21 @@ body main[data-board] #board{
 body main[data-board] #exit{background:#ffd45e;box-shadow:0 0 6px 1px rgba(255,200,60,.65);animation:exitGlow 1.6s ease-in-out infinite alternate}
 @keyframes exitGlow{from{filter:brightness(1)}to{filter:brightness(1.15)}}
 @media (prefers-reduced-motion:reduce){body main[data-board] #exit{animation:none}}
-/* graystone (0) and bamboo (9): frame, floor, blocks and page share one material */
+/* walnut (0) and cherry (9): frame, floor, blocks and page share one material */
 body main[data-board="0"] #tray{background:linear-gradient(145deg,rgba(255,255,255,.45),transparent 40%,rgba(0,0,0,.3)),var(--tex-h);box-shadow:inset 0 2px 2px rgba(255,255,255,.6),0 10px 22px rgba(0,0,0,.3)}
 body main[data-board="0"] #board{background:linear-gradient(rgba(0,0,0,.52),rgba(0,0,0,.44)),var(--tex-h)}
 body main[data-board="0"] .blk i{background:linear-gradient(135deg,rgba(255,255,255,.4),transparent 40%,rgba(0,0,0,.22)),var(--tex-h) center/cover;box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset -3px -3px 5px rgba(0,0,0,.3),0 5px 0 var(--side),0 9px 11px rgba(0,0,0,.45)}
 body main[data-board="0"] .blk.tall i{background:linear-gradient(135deg,rgba(255,255,255,.4),transparent 40%,rgba(0,0,0,.22)),var(--tex-v) center/cover}
-body.mat0[data-theme]{--bg:#d9dbde;--ink:#1e2127;--mute:#4a4f58;--btn:#fffdf8;--on:#1e2127;--onfg:#fff}
-html body.mat0[data-theme]::before{background:linear-gradient(160deg,rgba(255,255,255,.6),transparent 60%),#d9dbde}
+body.mat0[data-theme]{--bg:#e6d3c4;--ink:#2e1c10;--mute:#5e4332;--btn:#fffdf8;--on:#2e1c10;--onfg:#fff}
+html body.mat0[data-theme]::before{background:linear-gradient(160deg,rgba(255,255,255,.6),transparent 60%),#e6d3c4}
 body main[data-board="9"] #tray{background:linear-gradient(145deg,rgba(255,255,255,.45),transparent 40%,rgba(0,0,0,.3)),var(--tex-h);box-shadow:inset 0 2px 2px rgba(255,255,255,.6),0 10px 22px rgba(0,0,0,.3)}
 body main[data-board="9"] #board{background:linear-gradient(rgba(0,0,0,.52),rgba(0,0,0,.44)),var(--tex-h)}
 body main[data-board="9"] .blk i{background:linear-gradient(135deg,rgba(255,255,255,.4),transparent 40%,rgba(0,0,0,.22)),var(--tex-h) center/cover;box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset -3px -3px 5px rgba(0,0,0,.3),0 5px 0 var(--side),0 9px 11px rgba(0,0,0,.45)}
 body main[data-board="9"] .blk.tall i{background:linear-gradient(135deg,rgba(255,255,255,.4),transparent 40%,rgba(0,0,0,.22)),var(--tex-v) center/cover}
-body.mat9[data-theme]{--bg:#f3e6c4;--ink:#3a2c0c;--mute:#6e5a2a;--btn:#fffdf8;--on:#3a2c0c;--onfg:#fff}
-html body.mat9[data-theme]::before{background:linear-gradient(160deg,rgba(255,255,255,.6),transparent 60%),#f3e6c4}
-main[data-board="0"]{--side:#55585e}
-main[data-board="9"]{--side:#8a6424}
+body.mat9[data-theme]{--bg:#f7e3cf;--ink:#4a2208;--mute:#7a4a26;--btn:#fffdf8;--on:#4a2208;--onfg:#fff}
+html body.mat9[data-theme]::before{background:linear-gradient(160deg,rgba(255,255,255,.6),transparent 60%),#f7e3cf}
+main[data-board="0"]{--side:#523526}
+main[data-board="9"]{--side:#8a4a20}
 /* phones in portrait only */
 #only{display:none}
 @media not all and (orientation:portrait) and (pointer:coarse){
@@ -133,7 +133,7 @@ const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LEVELS={easy:['Easy',4,7,7],medium:['Medium',8,13,10],hard:['Hard',14,30,12]};
-const BOARDS=['Natural graystone','Maple','Emerald felt','Sapphire','Marble','Slate','Sandalwood','Turquoise','Royal plum','Bamboo'];
+const BOARDS=['Striped walnut','Maple','Emerald felt','Sapphire','Marble','Slate','Sandalwood','Turquoise','Royal plum','Golden cherry'];
 let lvl=get('songesha-lvl','medium'),P,start,cur,hist,best,over,hints=false,busy=false;
 
 /* ---- puzzle engine. P[i]={v,len,line}; a state is a string of positions ---- */
@@ -358,7 +358,7 @@ body #boards .rules-card { width: fit-content; max-width: 260px; overflow: hidde
   paint();
 
   /* ---- Board dial ---- */
-  const COLOURS = ['#8d9096', '#8a5a1c', '#06502a', '#0a2a6b', '#56616b', '#1d232b', '#7a3f0c', '#00606a', '#4c0d63', '#cfa85a'];
+  const COLOURS = ['#916950', '#8a5a1c', '#06502a', '#0a2a6b', '#56616b', '#1d232b', '#7a3f0c', '#00606a', '#4c0d63', '#c98c60'];
   const N = BOARDS.length, STEP = 360 / 19, R = 150;
   let at = 0, items = [], startY = null, from = 0, dragged = false, wheeled = 0;
   const wrap = n => ((n % N) + N) % N;
@@ -439,47 +439,30 @@ body #boards .rules-card { width: fit-content; max-width: 260px; overflow: hidde
 })();
 </script>
 <script>
-/* paints the stone and bamboo textures once, then reuses them */
+/* paints the two wood textures once, using colour bands sampled from the reference pictures */
 (() => {
   const S = 360;
+  const BANDS = {
+    walnut: '7f5b4388644c8c674e7d573f8a644b90694f9c755b997257936b509e755aa77e62a37a5ea47b609a7157855c439269529269528b634c8a624c815943865e46916950936b509e755aa57c5f997156966e5499715791694f9c745aa0785e9169508c644a9169509f775ea0785f9d755c8a634a8a644c926c5587614a845e488f695286604a845e47825c46865f49946e579670598f6952946e5797715a9a745d9c765f8b654e7d57408e6851926c55825d458661498c674f946f589e7a6295715986644c8e6c53967258',
+    cherry: 'c3875ecb8f66cc9067cb8f66ca8f65ce9166cc9065c88b5fc98c60cf9366d19669cf966ace966bd19b71d7a47bddab84dead87dcad87ddae89e0b18cdfaf8adaab86dcab85daa882dba881d9a57dd7a179dba37ac0865cae7247b17447b97a4bbd7d4cc07f4dbe7d4abb7846ba7846bc7b49bf7e4cbf804ec0804ebf804dbd7e4bbd7d4abc7d49be7d4abe7d49be7c49bf7c49be7b49bd7b49be7d4bc18152c88b5dcd9467d19b70d4a177d8a87ed8a983daac86daad86d7aa83dbab84d4a37aba865db27c51c1875cc5885cc48659c58659c38355c38356c28356bf8155bf8255c18559'
+  };
   function paint(kind, tall) {
     const c = document.createElement('canvas');
     c.width = c.height = S;
     const x = c.getContext('2d');
     if (tall) { x.translate(S, 0); x.rotate(Math.PI / 2); }
-    const r = Math.random;
-    if (kind === 'stone') {
-      x.fillStyle = '#979a9f';
-      x.fillRect(0, 0, S, S);
-      for (let i = 0; i < 90; i++) {                 // soft cloudy patches
-        const px = r() * S, py = r() * S, size = 25 + r() * 70, tone = r() < .5 ? '255,255,255' : '50,52,58';
-        const g = x.createRadialGradient(px, py, 0, px, py, size);
-        g.addColorStop(0, `rgba(${tone},.14)`);
-        g.addColorStop(1, `rgba(${tone},0)`);
-        x.fillStyle = g;
-        x.fillRect(px - size, py - size, size * 2, size * 2);
-      }
-      for (let i = 0; i < 9000; i++) {               // fine mineral grain
-        x.fillStyle = r() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(40,40,45,.2)';
-        x.fillRect(r() * S, r() * S, 1.3, 1.3);
-      }
-    } else {
-      for (let y = 0; y < S; y += 45) {              // rounded bamboo strips
-        const g = x.createLinearGradient(0, y, 0, y + 45);
-        [[0, '#a27a32'], [.2, '#d9b367'], [.42, '#f0d593'], [.75, '#d2a957'], [1, '#93692a']]
-          .forEach(([at, col]) => g.addColorStop(at, col));
-        x.fillStyle = g;
-        x.fillRect(0, y, S, 45);
-        for (let i = 0; i < 45; i++) {               // fibres
-          x.fillStyle = 'rgba(110,75,20,.18)';
-          x.fillRect(r() * S, y + r() * 44, 20 + r() * 90, .8);
-        }
-        const node = 50 + r() * 260;                 // the joint
-        x.fillStyle = 'rgba(105,70,22,.55)';
-        x.fillRect(node, y, 3, 45);
-        x.fillStyle = 'rgba(255,238,185,.6)';
-        x.fillRect(node + 3, y, 2, 45);
-      }
+
+    // smooth blend from band to band, along the grain
+    const cols = BANDS[kind].match(/.{6}/g);
+    const g = x.createLinearGradient(0, 0, 0, S);
+    cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), '#' + col));
+    x.fillStyle = g;
+    x.fillRect(0, 0, S, S);
+
+    // fine, faint fibres
+    for (let i = 0; i < 1400; i++) {
+      x.fillStyle = Math.random() < .5 ? 'rgba(60,30,10,.09)' : 'rgba(255,225,190,.1)';
+      x.fillRect(Math.random() * S - 40, Math.random() * S, 30 + Math.random() * 130, .7);
     }
     return `url(${c.toDataURL()})`;
   }
@@ -491,7 +474,7 @@ body #boards .rules-card { width: fit-content; max-width: 260px; overflow: hidde
     document.body.classList.toggle('mat0', i === 0);
     document.body.classList.toggle('mat9', i === 9);
     if (i !== 0 && i !== 9) return;
-    const kind = i ? 'bamboo' : 'stone';
+    const kind = i ? 'cherry' : 'walnut';
     made[kind] = made[kind] || [paint(kind, false), paint(kind, true)];
     main.style.setProperty('--tex-h', made[kind][0]);
     main.style.setProperty('--tex-v', made[kind][1]);
