@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   /* ---- Glow: your pieces light up one by one, bottom to top ---- */
-  const STEP = 200;      // pieces animation speed in milliseconds per piece
+  const STEP = 200;      // glow animation transition in milliseconds per piece
   const IDLE = 30000;    // repeat after 30 seconds without a click
   const orange = new THREE.MeshStandardMaterial({
     color: 0xff7a00, emissive: 0xff7a00, emissiveIntensity: .8
@@ -338,4 +338,39 @@ document.addEventListener('DOMContentLoaded', function () {
     if (now && now !== wall && nature()) pickBoard();
     if (now) wall = now;
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+});
+
+/* Finished games popup: same values theme.css gives Sudoku */
+document.addEventListener('DOMContentLoaded', function () {
+  const css = document.createElement('style');
+  css.textContent = `
+    #scores, #clearAsk { align-items: center; padding: 16px }
+
+    #scores .rules-card {
+      display: flex; flex-direction: column; overflow: hidden;
+      width: min(300px, calc(100vw - 48px)); min-width: 0;
+      max-height: calc(100dvh - 150px);
+      padding: 18px 20px 14px; border-radius: 32px; text-align: center;
+    }
+    #scores h2 { flex: none }
+    /* only the list scrolls; the buttons stay at the bottom */
+    #scores .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+
+    #scores .score-actions { flex-shrink: 0; gap: 10px; margin-top: 12px }
+    #scores .score-actions button {
+      height: 34px; padding: 0 10px 2px; font-size: .9rem; white-space: nowrap;
+    }
+
+    #clearAsk .rules-card { max-width: 340px; border-radius: 32px; text-align: center }
+  `;
+  document.head.append(css);
+
+  // Esc closes the popup, as in Sudoku
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const ask = document.getElementById('clearAsk');
+    const scores = document.getElementById('scores');
+    if (ask && !ask.hidden) ask.hidden = true;
+    else if (!scores.hidden) scores.hidden = true;
+  });
 });
