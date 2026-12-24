@@ -1,5 +1,6 @@
 /* Songesha service worker. Change VERSION for every release. */
-const VERSION = 'songesha-v1.8';
+const VERSION = 'songesha-v2';
+const CACHE_PREFIX = 'songesha-';
 const FILES = [
   './songesha.html',
   '../theme.css',
@@ -10,49 +11,51 @@ const FILES = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(VERSION).then(cache =>
-      cache.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))
-    )
+    caches.open(VERSION)
+      .then(cache => cache.addAll(FILES.map(path => new Request(path, { cache: 'reload' }))))
+    // Deliberately do not call skipWaiting here. The Update button does that.
   );
 });
 
-/* The New game (Update) button decides when the new version takes over. */
 self.addEventListener('message', event => {
-  if (event.data?.type === 'SKIP_WAITING') {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(names =>
-      Promise.all(
-        names
-          .filter(name => name.startsWith('songesha-') && name !== VERSION)
-          .map(name => caches.delete(name))
-      )
-    )
-    // Deliberately no clients.claim(): existing pages keep their current
-    // controller until they navigate or reload.
+    caches.keys()
+      .then(names => Promise.all(
+        names.filter(name => name.startsWith(CACHE_PREFIX) && name !== VERSION)
+             .map(name => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-/* Serve this release's cached files first; use the network as a fallback. */
+/* Cache-first keeps the currently installed version in use until activation.
+   The newly installed worker has its own separate versioned cache. */
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(cached => {
-      if (cached) return cached;
+    caches.open(VERSION).then(cache =>
+      cache.match(request, { ignoreSearch: true }).then(cached => {
+        if (cached) return cached;
 
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(VERSION).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
+        return fetch(request).then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            cache.put(request, copy).catch(() => {});
+          }
+          return response;
+        });
+      })
+    )
   );
 });
