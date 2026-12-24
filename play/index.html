@@ -18,17 +18,10 @@
 <link rel="canonical" href="https://gich-lab.github.io/Gamejar/play/">
 
 <!-- Preload the wallpaper matching the screen orientation -->
-<link rel="preload"
-      as="image"
-      href="img1.webp"
-      media="(orientation: portrait)"
-      fetchpriority="high">
-
-<link rel="preload"
-      as="image"
-      href="img2.webp"
-      media="(orientation: landscape)"
-      fetchpriority="high">
+<link rel="preload" as="image" href="img1.webp"
+      media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="img2.webp"
+      media="(orientation: landscape)" fetchpriority="high">
 
 <style>
   :root {
@@ -38,6 +31,11 @@
 
   * {
     box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background: #080612;
   }
 
   body {
@@ -58,8 +56,26 @@
     color: var(--ink);
 
     background-color: #080612;
+    position: relative;
+    isolation: isolate;
+  }
 
-    /* Portrait wallpaper */
+  /* Fixed wallpaper layer covering the entire viewport */
+  body::before {
+    content: "";
+    position: fixed;
+
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    min-height: 100vh;
+    min-height: 100lvh;
+
+    z-index: -1;
+
+    background-color: #080612;
     background-image: url("img1.webp");
     background-position: center;
     background-size: cover;
@@ -68,8 +84,10 @@
 
   /* Landscape wallpaper */
   @media (orientation: landscape) {
-    body {
+    body::before {
       background-image: url("img2.webp");
+      background-position: center;
+      background-size: cover;
     }
   }
 
@@ -77,7 +95,6 @@
     width: min(340px, 100%);
     text-align: center;
     margin: auto;
-    opacity: 1;
   }
 
   h1 {
@@ -97,12 +114,10 @@
   /* Soft rounded metallic glass buttons */
   .game {
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-
     overflow: hidden;
 
     width: 100%;
@@ -156,10 +171,8 @@
   .game::before {
     content: "";
     position: absolute;
-
     top: 1px;
     left: 5%;
-
     width: 90%;
     height: 48%;
 
@@ -193,7 +206,6 @@
   /* Soft metallic silver-blue hover */
   @media (hover: hover) {
     .game:hover:not(:active):not(.pressed) {
-
       background: linear-gradient(
         160deg,
         rgba(205,225,245,.92) 0%,
@@ -202,9 +214,7 @@
       );
 
       color: #10213c;
-
       border-color: rgba(235,245,255,.90);
-
       transform: translateY(-2px);
 
       box-shadow:
@@ -221,7 +231,6 @@
   /* Metallic pressed appearance */
   .game:active,
   .game.pressed {
-
     background: linear-gradient(
       160deg,
       rgba(180,205,230,.95) 0%,
@@ -230,9 +239,7 @@
     );
 
     color: #10213c;
-
     border-color: rgba(220,240,255,.95);
-
     transform: translateY(2px);
 
     box-shadow:
@@ -262,7 +269,6 @@
 <body>
 
 <main>
-
   <h1>Check out my game collection.</h1>
 
   <!-- Chess -->
@@ -285,7 +291,6 @@
     <span class="icon" aria-hidden="true">⛀</span>
     <span class="label">Draughts</span>
   </a>
-
 </main>
 
 <script>
