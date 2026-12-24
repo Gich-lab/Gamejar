@@ -37,6 +37,8 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid va
 .rules-card{width:100%;max-width:340px;max-height:calc(100dvh - 60px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:32px;padding:18px 20px;text-align:center}
 .rules-card h2{margin:0 0 10px;font-size:1.2rem}
 .rules-card ul{text-align:left;line-height:1.5;padding-left:1.2em}
+#rules .body,
+#rules .body ul {font-weight: 400;}
 .lvl-list{display:flex;flex-direction:column;gap:8px}
 .lvl-list button,.score-actions button{height:40px;font-weight:600}
 .lvl-list button.on{background:var(--on);color:var(--onfg)}
@@ -116,9 +118,25 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
  <footer>© 2026 Ken Gichuki. All rights reserved.<a href="mailto:kenngich@proton.me"><img src="../sudoku_email_icon.png" alt="Email"></a></footer>
 </main>
 
-<div id="rules" hidden><div class="rules-card"><h2>Tips</h2><button id="rulesClose" class="x">Close</button>
- <ul><li>Slide the ★ block out through the glowing exit on the right.</li><li>Wide blocks move sideways. Tall blocks move up and down.</li><li>One slide counts as one move, however far it goes.</li><li>Hints on shows the next best block and its direction.</li><li>Start by asking what stands between the ★ block and the exit.</li></ul></div></div>
-<div id="levels" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="lvl-list" id="lvlList"></div></div></div>
+<!-- How to play popup -->
+<div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden>
+  <div class="rules-card">
+    <h2>How to play</h2>
+
+    <div class="body">
+      <ul>
+        <li>Slide the ★ block out through the glowing exit on the right.</li>
+        <li>Wide blocks move sideways. Tall blocks move up and down.</li>
+        <li>One slide counts as one move, however far it goes.</li>
+        <li>Hints on shows the next best block and its direction.</li>
+        <li>Start by asking what stands between the ★ block and the exit.</li>
+      </ul>
+    </div>
+    <button type="button" id="rulesClose" class="x">Close</button>
+  </div>
+</div>
+ 
+ <div id="levels" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="lvl-list" id="lvlList"></div></div></div>
 <div id="boards" hidden><div class="rules-card"><h2>Choose board</h2><div class="lvl-list" id="boardList"></div></div></div>
 <div id="scores" hidden><div class="rules-card"><h2>Finished games</h2><div id="scoreList"></div><div class="score-actions"><button id="scoresClear">Clear scores</button><button class="x">Close</button></div></div></div>
 <div id="confirm" hidden><div class="rules-card"><h2 id="askTitle"></h2><p>Your current progress will be lost.</p><div class="score-actions"><button class="x">Cancel</button><button id="yes">Yes</button></div></div></div>
