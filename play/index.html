@@ -2,38 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>Gichuki's Board Games</title>
 
-<meta name="description" content="Play Chess, Sudoku and Draughts in Gichuki's Board Games collection.">
+<meta name="description"
+      content="Play Chess, Sudoku and Draughts in Gichuki's Board Games collection.">
 
 <meta property="og:title" content="Gichuki's Board Games">
-<meta property="og:description" content="Check out my collection of Chess, Sudoku and Draughts games.">
+<meta property="og:description"
+      content="Check out my collection of Chess, Sudoku and Draughts games.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gich-lab.github.io/Gamejar/play/">
 
 <link rel="canonical" href="https://gich-lab.github.io/Gamejar/play/">
 
+<!-- Preload the wallpaper matching the screen orientation -->
+<link rel="preload" as="image" href="img1.webp"
+      media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="img2.webp"
+      media="(orientation: landscape)" fetchpriority="high">
+
 <style>
   :root {
-    --ink: #17243a;
-    --glass: rgba(255,255,255,.30);
-    --glass-border: rgba(255,255,255,.65);
-    --glass-shine: rgba(255,255,255,.75);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #e6ecf6;
-      --glass: rgba(255,255,255,.12);
-      --glass-border: rgba(255,255,255,.30);
-      --glass-shine: rgba(255,255,255,.25);
-    }
+    --ink: #ffffff;
+    --edge: #06152e;
   }
 
   * {
     box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background: #080612;
   }
 
   body {
@@ -44,24 +46,48 @@
     display: grid;
     place-items: center;
 
-    padding: 24px;
+    padding:
+      max(24px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
 
     font-family: system-ui, -apple-system, sans-serif;
     color: var(--ink);
 
-    /* Portrait background */
-    background-color: #10291c;
-    background-image: url("img1.jpg");
+    background-color: #080612;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Fixed wallpaper layer covering the entire viewport */
+  body::before {
+    content: "";
+    position: fixed;
+
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    min-height: 100vh;
+    min-height: 100lvh;
+
+    z-index: -1;
+
+    background-color: #080612;
+    background-image: url("img1.webp");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    background-attachment: fixed;
   }
 
-  /* Landscape background */
+  /* Landscape wallpaper */
   @media (orientation: landscape) {
-    body {
-      background-image: url("img2.jpg");
+    body::before {
+      background-image: url("img2.webp");
+      background-position: center;
+      background-size: cover;
     }
   }
 
@@ -78,81 +104,91 @@
     letter-spacing: -.4px;
     margin: 0 0 30px;
 
-    color: #fff;
+    color: #ffffff;
 
     text-shadow:
       0 2px 8px rgba(0,0,0,.65),
       0 4px 20px rgba(0,0,0,.35);
   }
 
-  /* iPhone-inspired glass buttons */
+  /* Soft rounded metallic glass buttons */
   .game {
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-
     overflow: hidden;
 
     width: 100%;
     margin: 16px 0;
-    padding: 17px 20px;
+    padding: 18px 22px;
 
     border-radius: 999px;
 
-    background: var(--glass);
-    color: #fff;
+    /* Dark blue glass */
+    background: linear-gradient(
+      160deg,
+      rgba(28,65,112,.82) 0%,
+      rgba(8,28,68,.86) 55%,
+      rgba(4,18,48,.90) 100%
+    );
+
+    color: #ffffff;
     text-decoration: none;
 
     font-size: 1.2rem;
     font-weight: 650;
     letter-spacing: .2px;
 
-    border: 1px solid var(--glass-border);
+    border: 1px solid rgba(175,205,240,.45);
 
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
 
+    /* Soft 3D metallic depth */
     box-shadow:
-      0 8px 24px rgba(0,0,0,.20),
-      inset 0 1px 1px var(--glass-shine),
-      inset 0 -1px 2px rgba(255,255,255,.12);
+      inset 0 2px 2px rgba(255,255,255,.35),
+      inset 0 -3px 5px rgba(0,0,0,.30),
+      0 4px 0 rgba(3,12,35,.75),
+      0 10px 22px rgba(0,0,0,.25);
 
-    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    text-shadow: 0 1px 2px rgba(0,0,0,.65);
 
     transition:
-      transform .18s ease,
+      transform .12s ease,
       background .18s ease,
-      box-shadow .18s ease;
+      border-color .18s ease,
+      box-shadow .18s ease,
+      color .18s ease;
 
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+    cursor: pointer;
   }
 
-  /* Glass reflection */
+  /* Curved glass reflection */
   .game::before {
     content: "";
     position: absolute;
+    top: 1px;
+    left: 5%;
+    width: 90%;
+    height: 48%;
 
-    top: 0;
-    left: 8%;
-
-    width: 84%;
-    height: 45%;
-
-    border-radius: 0 0 50% 50%;
+    border-radius: 999px 999px 55% 55%;
 
     background: linear-gradient(
       to bottom,
-      rgba(255,255,255,.30),
-      rgba(255,255,255,0)
+      rgba(255,255,255,.32),
+      rgba(255,255,255,.10) 55%,
+      transparent
     );
 
     pointer-events: none;
   }
 
+  /* Game icons */
   .icon {
     font-size: 1.5rem;
     line-height: 1;
@@ -161,37 +197,64 @@
     flex-shrink: 0;
   }
 
+  /* Game labels */
   .label {
     min-width: 90px;
     text-align: left;
   }
 
-  /* Desktop hover effect */
+  /* Soft metallic silver-blue hover */
   @media (hover: hover) {
-    .game:hover {
-      transform: translateY(-3px);
-      background: rgba(255,255,255,.38);
+    .game:hover:not(:active):not(.pressed) {
+      background: linear-gradient(
+        160deg,
+        rgba(205,225,245,.92) 0%,
+        rgba(135,165,200,.88) 48%,
+        rgba(75,110,155,.92) 100%
+      );
+
+      color: #10213c;
+      border-color: rgba(235,245,255,.90);
+      transform: translateY(-2px);
 
       box-shadow:
-        0 12px 28px rgba(0,0,0,.25),
-        inset 0 1px 2px rgba(255,255,255,.8);
+        inset 0 2px 3px rgba(255,255,255,.85),
+        inset 0 -3px 5px rgba(35,65,105,.30),
+        0 4px 0 rgba(45,70,105,.65),
+        0 0 16px rgba(155,195,235,.35),
+        0 12px 25px rgba(0,0,0,.25);
+
+      text-shadow: 0 1px 0 rgba(255,255,255,.45);
     }
   }
 
-  /* Mobile and desktop press effect */
-  .game:active {
-    transform: scale(.96);
-    background: rgba(255,255,255,.48);
+  /* Metallic pressed appearance */
+  .game:active,
+  .game.pressed {
+    background: linear-gradient(
+      160deg,
+      rgba(180,205,230,.95) 0%,
+      rgba(115,150,190,.92) 50%,
+      rgba(65,100,145,.95) 100%
+    );
+
+    color: #10213c;
+    border-color: rgba(220,240,255,.95);
+    transform: translateY(2px);
 
     box-shadow:
-      0 3px 10px rgba(0,0,0,.12),
-      inset 0 2px 5px rgba(0,0,0,.08);
+      inset 0 3px 6px rgba(25,50,85,.30),
+      inset 0 -1px 2px rgba(255,255,255,.55),
+      0 1px 0 rgba(35,60,95,.65),
+      0 0 12px rgba(150,190,230,.25);
+
+    text-shadow: 0 1px 0 rgba(255,255,255,.45);
   }
 
   /* Keyboard accessibility */
   .game:focus-visible {
-    outline: 3px solid #2dd4bf;
-    outline-offset: 4px;
+    outline: 3px solid #b7d8ff;
+    outline-offset: 5px;
   }
 
   /* Reduced motion support */
@@ -206,7 +269,6 @@
 <body>
 
 <main>
-
   <h1>Check out my game collection here:</h1>
 
   <!-- Chess -->
@@ -229,8 +291,46 @@
     <span class="icon" aria-hidden="true">⛀</span>
     <span class="label">Draughts</span>
   </a>
-
 </main>
+
+<script>
+(() => {
+  /* Sudoku-style touch feedback */
+  const buttons = document.querySelectorAll(".game");
+
+  buttons.forEach(button => {
+    const press = () => button.classList.add("pressed");
+    const release = () => button.classList.remove("pressed");
+
+    button.addEventListener("pointerdown", press);
+
+    [
+      "pointerup",
+      "pointercancel",
+      "pointerleave",
+      "blur"
+    ].forEach(event => {
+      button.addEventListener(event, release);
+    });
+  });
+
+  /* Release immediately, including on mobile */
+  const releaseAll = () => {
+    buttons.forEach(button => button.classList.remove("pressed"));
+  };
+
+  [
+    "pointerup",
+    "pointercancel",
+    "touchend",
+    "touchcancel"
+  ].forEach(event => {
+    document.addEventListener(event, releaseAll, true);
+  });
+
+  window.addEventListener("pageshow", releaseAll);
+})();
+</script>
 
 </body>
 </html>
