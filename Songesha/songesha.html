@@ -99,6 +99,53 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   from { background-position: 100% 0; }
   to   { background-position: 0 0; }
 }
+
+/* Songesha Tips popup — match the Chess Tips layout */
+#rules .rules-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 8px;
+  text-align: left;
+}
+
+#rules .rules-card h2 {
+  flex: none;
+  margin: 14px 0 10px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+#rules .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.5;
+}
+
+#rules .body ul {
+  margin: 0;
+  padding: 0 6px 0 1.2em;
+  text-align: left;
+}
+
+#rulesClose {
+  position: static !important;
+  flex: none;
+  align-self: center;
+  width: auto !important;
+  height: 32px;
+  margin: 8px 0 0 !important;
+  padding: 0 16px 2px;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 999px !important;
+  transform: none !important;
+}
+ 
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
