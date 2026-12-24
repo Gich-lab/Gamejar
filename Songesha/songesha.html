@@ -20,7 +20,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid va
 #hintBtn{font-size:.85rem;padding:4px 12px;background:transparent;color:inherit;border:1px solid currentColor;box-shadow:none}
 /* tray, exit and blocks */
 #tray{padding:10px 12px 10px 10px;border-radius:16px;background:linear-gradient(145deg,#b9762f,#5a2a0c 45%,#3a1705);box-shadow:inset 0 2px 2px rgba(255,220,160,.6),0 10px 22px rgba(0,0,0,.4)}
-#board{position:relative;aspect-ratio:1;border-radius:6px;touch-action:none;background-color:var(--floor,#2b140a);background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);background-size:16.666% 16.666%;box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
+#board{position:relative;aspect-ratio:1;border-radius:6px;touch-action:none;background-color:var(--floor,#35120a);background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);background-size:16.666% 16.666%;box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
 #exit{position:absolute;right:-12px;top:33.333%;width:12px;height:16.666%;background:#ffd45e;box-shadow:0 0 12px #ffd45e}
 .blk{position:absolute;padding:2px 2px 7px;touch-action:none;transition:left .15s,top .15s}
 .blk.drag{transition:none}
@@ -46,35 +46,30 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid va
 footer{text-align:center;margin-top:22px;font-size:.82rem}
 footer img{height:1.2em;vertical-align:-.15em;margin-left:6px}
 /* boards: floor + grid line */
-main[data-board="1"]{--floor:#e9d3a4;--grid:rgba(90,50,10,.22)}
-main[data-board="2"]{--floor:#1f5a3a;--grid:rgba(255,255,255,.14)}
-main[data-board="3"]{--floor:#17304f;--grid:rgba(160,210,255,.2)}
-main[data-board="4"]{--floor:#d9d9d4;--grid:rgba(60,70,80,.2)}
-main[data-board="5"]{--floor:#3a3f46}
-main[data-board="6"]{--floor:#e6c08a;--grid:rgba(120,60,10,.2)}
-main[data-board="7"]{--floor:#0d98a0;--grid:rgba(255,255,255,.22)}
-main[data-board="8"]{--floor:#4a2450}
-main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
+main[data-board="1"]{--floor:#8a5a1c;--grid:rgba(255,255,255,.14)}
+main[data-board="2"]{--floor:#06502a;--grid:rgba(255,255,255,.14)}
+main[data-board="3"]{--floor:#0a2a6b;--grid:rgba(255,255,255,.14)}
+main[data-board="4"]{--floor:#56616b;--grid:rgba(255,255,255,.14)}
+main[data-board="5"]{--floor:#1d232b;--grid:rgba(255,255,255,.14)}
+main[data-board="6"]{--floor:#7a3f0c;--grid:rgba(255,255,255,.14)}
+main[data-board="7"]{--floor:#00606a;--grid:rgba(255,255,255,.14)}
+main[data-board="8"]{--floor:#4c0d63;--grid:rgba(255,255,255,.14)}
+main[data-board="9"]{--floor:#050826;--grid:rgba(255,255,255,.14)}
 /* outranks theme.css's #board background, so the chosen board shows */
 body main[data-board] #board{
- background-color:var(--floor,#2b140a);
+ background-color:var(--floor,#35120a);
  background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);
  background-size:16.666% 16.666%;
  border-radius:6px;
  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 
-/* the chosen board also colours its own frame; the page keeps Select color */
-#tray{background:linear-gradient(145deg,var(--f1,#b9762f),var(--f2,#5a2a0c) 70%)}
-main[data-board="1"]{--f1:#f0d29a;--f2:#a87a3e}
-main[data-board="2"]{--f1:#3f8f62;--f2:#0f3522}
-main[data-board="3"]{--f1:#3d66a0;--f2:#0c1d36}
-main[data-board="4"]{--f1:#f4f4f0;--f2:#9a9a94}
-main[data-board="5"]{--f1:#7b828c;--f2:#262a30}
-main[data-board="6"]{--f1:#f3d3a0;--f2:#a8702f}
-main[data-board="7"]{--f1:#2fc4cc;--f2:#065a60}
-main[data-board="8"]{--f1:#8a4a94;--f2:#2a1030}
-main[data-board="9"]{--f1:#333a66;--f2:#05070f}
+/* mahogany frame, matching the blocks */
+#tray{background:linear-gradient(135deg,rgba(255,230,200,.35),transparent 38%,rgba(0,0,0,.28)),repeating-linear-gradient(2deg,transparent 0 5px,rgba(30,0,0,.28) 6px 7px,transparent 8px 13px),#7b2a18}
+/* brighter, pulsing exit */
+body main[data-board] #exit{background:#ffe27a;box-shadow:0 0 8px 3px #fff3b0,0 0 20px 8px #ffc21f,0 0 38px 14px rgba(255,150,0,.6);animation:exitGlow 1.2s ease-in-out infinite alternate}
+@keyframes exitGlow{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@media (prefers-reduced-motion:reduce){body main[data-board] #exit{animation:none}}
 /* phones in portrait only */
 #only{display:none}
 @media not all and (orientation:portrait) and (pointer:coarse){
@@ -349,7 +344,7 @@ body #boards .rules-card { width: fit-content; max-width: 260px; overflow: hidde
   paint();
 
   /* ---- Board dial ---- */
-  const COLOURS = ['#2b140a', '#e9d3a4', '#1f5a3a', '#17304f', '#d9d9d4', '#3a3f46', '#e6c08a', '#0d98a0', '#4a2450', '#0b0e1a'];
+  const COLOURS = ['#35120a', '#8a5a1c', '#06502a', '#0a2a6b', '#56616b', '#1d232b', '#7a3f0c', '#00606a', '#4c0d63', '#050826'];
   const N = BOARDS.length, STEP = 360 / 19, R = 150;
   let at = 0, items = [], startY = null, from = 0, dragged = false, wheeled = 0;
   const wrap = n => ((n % N) + N) % N;
