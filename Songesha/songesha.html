@@ -4,649 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Songesha</title>
-
 <style>
-:root {
-  --bg:#bfe3c9;
-  --panel:#fff;
-  --ink:#17243a;
-  --mute:#6b7a90;
-  --line:#b8c3d1;
-  --btn:#fff;
-  --on:#17243a;
-  --onfg:#fff;
-  --user:#2563d6;
-  --edge:#aab3c0;
+:root{--bg:#bfe3c9;--panel:#fff;--ink:#17243a;--mute:#6b7a90;--line:#b8c3d1;--btn:#fff;--on:#17243a;--onfg:#fff;--user:#2563d6;--edge:#aab3c0}
+*{box-sizing:border-box;touch-action:manipulation}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:var(--bg) var(--wall,none) center/cover}
+main{width:100%;max-width:480px}
+h1{margin:0 0 10px;font-size:1.95rem;font-weight:800;text-align:center}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid var(--line);border-radius:999px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 var(--edge),0 5px 7px rgba(0,0,0,.2)}
+.controls,.tools{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.tools{grid-template-columns:repeat(2,1fr);margin-top:12px}
+.controls>*,.tools button{height:44px;font-weight:600}
+.stats{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;font-size:.9rem}
+/* tray, exit and blocks */
+#tray{padding:10px 12px 10px 10px;border-radius:16px;background:linear-gradient(145deg,#b9762f,#5a2a0c 45%,#3a1705);box-shadow:inset 0 2px 2px rgba(255,220,160,.6),0 10px 22px rgba(0,0,0,.4)}
+#board{position:relative;aspect-ratio:1;border-radius:6px;touch-action:none;background-color:var(--floor,#2b140a);background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);background-size:16.666% 16.666%;box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
+#exit{position:absolute;right:-12px;top:33.333%;width:12px;height:16.666%;background:#ffd45e;box-shadow:0 0 12px #ffd45e}
+.blk{position:absolute;padding:2px 2px 7px;touch-action:none;transition:left .15s,top .15s}
+.blk.drag{transition:none}
+.blk i{display:block;height:100%;border-radius:8px;position:relative;
+ background:linear-gradient(135deg,rgba(255,230,200,.35),transparent 38%,rgba(0,0,0,.28)),repeating-linear-gradient(var(--a),transparent 0 5px,rgba(30,0,0,.28) 6px 7px,transparent 8px 13px),repeating-linear-gradient(var(--a),rgba(255,150,100,.1) 0 2px,transparent 3px 19px),#7b2a18;
+ box-shadow:inset 0 2px 1px rgba(255,210,180,.65),inset 2px 0 1px rgba(255,200,170,.35),inset -3px -3px 4px rgba(0,0,0,.5),0 5px 0 #3d0f07,0 9px 10px rgba(0,0,0,.55)}
+.blk.key i::after{content:"★";position:absolute;inset:18% 12%;display:grid;place-items:center;border-radius:6px;font-style:normal;font-size:1.3rem;color:#4a2300;background:linear-gradient(160deg,#fff0ad,#d8a228 55%,#9b6a0c);box-shadow:inset 0 1px 1px #fff,0 2px 3px rgba(0,0,0,.5)}
+.blk.hint i{animation:glow .9s ease-in-out infinite alternate}
+.blk.hint i::before{content:attr(data-arrow);position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:1.8rem;color:#fff;text-shadow:0 0 6px #000;z-index:1}
+@keyframes glow{to{filter:brightness(1.6) drop-shadow(0 0 9px #ffb02e)}}
+#moves{text-align:center;font-weight:700;margin:14px 0 0}
+/* popups */
+#rules,#levels,#boards,#scores,#confirm,#win{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rules-card{width:100%;max-width:340px;max-height:calc(100dvh - 60px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:32px;padding:18px 20px;text-align:center}
+.rules-card h2{margin:0 0 10px;font-size:1.2rem}
+.rules-card ul{text-align:left;line-height:1.5;padding-left:1.2em}
+
+.lvl-list{display:flex;flex-direction:column;gap:8px}
+.lvl-list button,.score-actions button{height:40px;font-weight:600}
+.lvl-list button.on{background:var(--on);color:var(--onfg)}
+.score-actions{display:flex;gap:8px;margin-top:14px}
+.score-actions button{flex:1}
+.score-row{padding:8px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;margin-top:22px;font-size:.82rem}
+footer img{height:1.2em;vertical-align:-.15em;margin-left:6px}
+/* boards: floor + grid line */
+main[data-board="1"]{--floor:#e9d3a4;--grid:rgba(90,50,10,.22)}
+main[data-board="2"]{--floor:#1f5a3a;--grid:rgba(255,255,255,.14)}
+main[data-board="3"]{--floor:#17304f;--grid:rgba(160,210,255,.2)}
+main[data-board="4"]{--floor:#d9d9d4;--grid:rgba(60,70,80,.2)}
+main[data-board="5"]{--floor:#3a3f46}
+main[data-board="6"]{--floor:#e6c08a;--grid:rgba(120,60,10,.2)}
+main[data-board="7"]{--floor:#0d98a0;--grid:rgba(255,255,255,.22)}
+main[data-board="8"]{--floor:#4a2450}
+main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
+/* phones in portrait only */
+#only{display:none}
+@media not all and (orientation:portrait) and (pointer:coarse){
+ body>*:not(#only){display:none!important}
+ #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
 
-* {
-  box-sizing:border-box;
-  touch-action:manipulation;
+/* Statistics row: Best moves | Select color | Hints off.
+   theme.css supplies the three-column grid; keep Hints off in the right cell. */
+.stats #info {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
 }
 
-[hidden] {
-  display:none!important;
-}
-
-body {
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
-  background:var(--bg);
-  color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-user-select:none;
-  user-select:none;
-}
-
-body::before {
-  content:"";
-  position:fixed;
-  top:0;
-  right:0;
-  bottom:0;
-  left:0;
-  z-index:-1;
-  background:var(--bg) var(--wall,none) center/cover;
-}
-
-main {
-  width:100%;
-  max-width:480px;
-}
-
-h1 {
-  margin:0 0 10px;
-  font-size:1.95rem;
-  font-weight:800;
-  text-align:center;
-}
-
-button {
-  font:inherit;
-  color:var(--ink);
-  background:var(--btn);
-  border:1.5px solid var(--line);
-  border-radius:999px;
-  cursor:pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.8),
-    0 3px 0 var(--edge),
-    0 5px 7px rgba(0,0,0,.2);
-}
-
-.controls,
-.tools {
-  display:grid;
-  gap:8px;
-  grid-template-columns:repeat(3,1fr);
-}
-
-.tools {
-  grid-template-columns:repeat(2,1fr);
-  margin-top:12px;
-}
-
-.controls>*,
-.tools button {
-  height:44px;
-  font-weight:600;
-}
-
-.stats {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:14px 0 10px;
-  font-size:.9rem;
-}
-
-#hintBtn {
-  font-size:.85rem;
-  padding:4px 12px;
-  background:transparent;
-  color:inherit;
-  border:1px solid currentColor;
-  box-shadow:none;
-}
-
-/* =========================================================
-   TRAY, BOARD, EXIT AND BLOCKS
-   ========================================================= */
-
-#tray {
-  padding:10px 12px 10px 10px;
-  border-radius:16px;
-  background:linear-gradient(145deg,#b9762f,#5a2a0c 45%,#3a1705);
-  box-shadow:
-    inset 0 2px 2px rgba(255,220,160,.6),
-    0 10px 22px rgba(0,0,0,.4);
-}
-
-#board {
-  position:relative;
-  aspect-ratio:1;
-  border-radius:6px;
-  touch-action:none;
-  background-color:var(--floor,#2b140a);
-  background-image:
-    linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),
-    linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);
-  background-size:16.666% 16.666%;
-  box-shadow:inset 0 6px 14px rgba(0,0,0,.6);
-}
-
-/* Rotating rainbow border: the outline stays stationary */
-@property --songesha-angle {
-  syntax:"<angle>";
-  inherits:false;
-  initial-value:0deg;
-}
-
-#board::after {
-  content:"";
-  position:absolute;
-  inset:-3px;
-  z-index:10;
-  padding:3px;
-  border-radius:9px;
-  pointer-events:none;
-
-  background:conic-gradient(
-    from var(--songesha-angle),
-    #ff1744,
-    #ff9100,
-    #ffee00,
-    #00e676,
-    #00e5ff,
-    #2979ff,
-    #d500f9,
-    #ff1744
-  );
-
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite:exclude;
-
-  animation:songeshaRainbowTurn 12s linear infinite;
-}
-
-@keyframes songeshaRainbowTurn {
-  to {
-    --songesha-angle:360deg;
-  }
-}
-
-#exit {
-  position:absolute;
-  right:-12px;
-  top:33.333%;
-  width:12px;
-  height:16.666%;
-  background:#ffd45e;
-  box-shadow:0 0 12px #ffd45e;
-}
-
-.blk {
-  position:absolute;
-  padding:2px 2px 7px;
-  touch-action:none;
-  transition:left .15s,top .15s;
-}
-
-.blk.drag {
-  transition:none;
-}
-
-.blk i {
-  display:block;
-  height:100%;
-  border-radius:8px;
-  position:relative;
-  background:
-    linear-gradient(135deg,rgba(255,230,200,.35),transparent 38%,rgba(0,0,0,.28)),
-    repeating-linear-gradient(var(--a),transparent 0 5px,rgba(30,0,0,.28) 6px 7px,transparent 8px 13px),
-    repeating-linear-gradient(var(--a),rgba(255,150,100,.1) 0 2px,transparent 3px 19px),
-    #7b2a18;
-  box-shadow:
-    inset 0 2px 1px rgba(255,210,180,.65),
-    inset 2px 0 1px rgba(255,200,170,.35),
-    inset -3px -3px 4px rgba(0,0,0,.5),
-    0 5px 0 #3d0f07,
-    0 9px 10px rgba(0,0,0,.55);
-}
-
-.blk.key i::after {
-  content:"★";
-  position:absolute;
-  inset:18% 12%;
-  display:grid;
-  place-items:center;
-  border-radius:6px;
-  font-style:normal;
-  font-size:1.3rem;
-  color:#4a2300;
-  background:linear-gradient(160deg,#fff0ad,#d8a228 55%,#9b6a0c);
-  box-shadow:inset 0 1px 1px #fff,0 2px 3px rgba(0,0,0,.5);
-}
-
-.blk.hint i {
-  animation:glow .9s ease-in-out infinite alternate;
-}
-
-.blk.hint i::before {
-  content:attr(data-arrow);
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  font-style:normal;
-  font-size:1.8rem;
-  color:#fff;
-  text-shadow:0 0 6px #000;
-  z-index:1;
-}
-
-@keyframes glow {
-  to {
-    filter:brightness(1.6) drop-shadow(0 0 9px #ffb02e);
-  }
-}
-
-#moves {
-  text-align:center;
-  font-weight:700;
-  margin:14px 0 0;
-}
-
-/* =========================================================
-   POPUPS
-   ========================================================= */
-
-#rules,
-#levels,
-#boards,
-#scores,
-#confirm,
-#win {
-  position:fixed;
-  top:0;
-  right:0;
-  bottom:0;
-  left:0;
-  z-index:20;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  background:rgba(0,0,0,.45);
-  -webkit-backdrop-filter:blur(6px);
-  backdrop-filter:blur(6px);
-}
-
-.rules-card {
-  width:100%;
-  max-width:340px;
-  max-height:calc(100dvh - 60px);
-  overflow:auto;
-  background:var(--panel);
-  color:var(--ink);
-  border-radius:32px;
-  padding:18px 20px;
-  text-align:center;
-}
-
-.rules-card h2 {
-  margin:0 0 10px;
-  font-size:1.2rem;
-}
-
-.rules-card ul {
-  text-align:left;
-  line-height:1.5;
-  padding-left:1.2em;
-}
-
+/* Rules popup text */
 #rules .body,
 #rules .body ul {
-  font-weight:400;
-}
-
-.lvl-list {
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-
-.lvl-list button,
-.score-actions button {
-  height:40px;
-  font-weight:600;
-}
-
-.lvl-list button.on {
-  background:var(--on);
-  color:var(--onfg);
-}
-
-.score-actions {
-  display:flex;
-  gap:8px;
-  margin-top:14px;
-}
-
-.score-actions button {
-  flex:1;
-}
-
-.score-row {
-  padding:8px 0;
-  border-bottom:1px solid var(--line);
-}
-
-/* =========================================================
-   BOARD COLOUR PICKER — ROTATING DIAL
-   ========================================================= */
-
-.board-card {
-  width:100%;
-  max-width:300px;
-  overflow:hidden;
-}
-
-.board-dial {
-  position:relative;
-  height:176px;
-  width:100%;
-  max-width:240px;
-  margin:0 auto;
-  perspective:600px;
-  overflow:hidden;
-  cursor:grab;
-  touch-action:pan-y;
-  -webkit-mask-image:linear-gradient(
-    transparent,#000 25%,#000 75%,transparent
-  );
-  mask-image:linear-gradient(
-    transparent,#000 25%,#000 75%,transparent
-  );
-}
-
-.board-wheel {
-  position:absolute;
-  left:0;
-  top:66px;
-  width:100%;
-  height:44px;
-  transform-style:preserve-3d;
-}
-
-.board-dial-item {
-  position:absolute;
-  top:0;
-  left:0;
-  width:100%;
-  height:44px;
-  margin:0;
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:12px;
-  padding:0 14px;
-  border-radius:999px;
-  backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;
-  transition:none;
-  will-change:transform,opacity;
-}
-
-.board-dial-item.cur {
-  background:var(--ink);
-  color:var(--panel);
-  box-shadow:0 3px 12px rgba(0,0,0,.25);
-}
-
-.board-swatch {
-  flex:none;
-  width:25px;
-  height:25px;
-  border-radius:7px;
-  background:var(--swatch);
-  border:1px solid rgba(128,128,128,.6);
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.4),
-    0 1px 3px rgba(0,0,0,.25);
-}
-
-.board-dial-item span:last-child {
-  font-weight:600;
-}
-
-.board-card .dial-hint {
-  margin:5px 0 10px;
-  text-align:center;
-  font-size:.8rem;
-  opacity:.8;
-}
-
-footer {
-  text-align:center;
-  margin-top:22px;
-  font-size:.82rem;
-}
-
-footer img {
-  height:1.2em;
-  vertical-align:-.15em;
-  margin-left:6px;
-}
-
-/* =========================================================
-   BOARD COLOURS
-   ========================================================= */
-
-main[data-board="1"] {
-  --floor:#e9d3a4;
-  --grid:rgba(90,50,10,.22);
-}
-
-main[data-board="2"] {
-  --floor:#1f5a3a;
-  --grid:rgba(255,255,255,.14);
-}
-
-main[data-board="3"] {
-  --floor:#17304f;
-  --grid:rgba(160,210,255,.2);
-}
-
-main[data-board="4"] {
-  --floor:#d9d9d4;
-  --grid:rgba(60,70,80,.2);
-}
-
-main[data-board="5"] {
-  --floor:#3a3f46;
-}
-
-main[data-board="6"] {
-  --floor:#e6c08a;
-  --grid:rgba(120,60,10,.2);
-}
-
-main[data-board="7"] {
-  --floor:#0d98a0;
-  --grid:rgba(255,255,255,.22);
-}
-
-main[data-board="8"] {
-  --floor:#4a2450;
-}
-
-main[data-board="9"] {
-  --floor:#0b0e1a;
-  --grid:rgba(120,140,255,.22);
-}
-
-/* Phones in portrait only */
-#only {
-  display:none;
-}
-
-@media not all and (orientation:portrait) and (pointer:coarse) {
-  body>*:not(#only) {
-    display:none!important;
-  }
-
-  #only {
-    display:block;
-    margin:auto;
-    text-align:center;
-    font-weight:700;
-  }
-}
-
-/* Hints button aligned with Select color */
-.stats {
-  position:relative;
-  justify-content:flex-start;
+  font-weight: 400;
 }
 
 #hintBtn {
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  margin:0;
-  box-sizing:border-box;
-  line-height:1;
-  color:inherit;
-  background:transparent;
-  border:1px solid currentColor;
-  border-radius:999px;
-  box-shadow:none;
-  text-shadow:none;
+  position: static;
+  transform: none;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 1;
 }
 
-/* New game service-worker update indicator */
+/* Update becomes visibly animated when a new service worker is waiting. */
 #new.glow {
-  background-image:linear-gradient(
-    90deg,#22c55e,#22d3ee,#22c55e
-  )!important;
-  background-size:200% 100%!important;
-  animation:updateFlow 3s linear infinite;
+  background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
+  background-size: 200% 100% !important;
+  animation: updateFlow 3s linear infinite;
   box-shadow:
-    0 0 8px rgba(34,211,238,.45),
-    0 0 18px rgba(34,197,94,.30),
-    0 0 30px rgba(34,211,238,.18)!important;
+    0 0 8px rgba(34, 211, 238, .45),
+    0 0 18px rgba(34, 197, 94, .30),
+    0 0 30px rgba(34, 211, 238, .18) !important;
 }
 
 @keyframes updateFlow {
-  from {background-position:100% 0}
-  to {background-position:0 0}
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
 }
 
-/* =========================================================
-   SELECT COLOUR — CHESS-STYLE RAINBOW GLOW
-   ========================================================= */
-
-@keyframes songeshaThemeGlow {
-  0%,100% {
-    filter:
-      drop-shadow(0 0 3px rgba(255,0,90,.65))
-      drop-shadow(0 0 7px rgba(255,150,0,.45));
-  }
-
-  25% {
-    filter:
-      drop-shadow(0 0 5px rgba(255,220,0,.8))
-      drop-shadow(0 0 11px rgba(100,255,0,.5));
-  }
-
-  50% {
-    filter:
-      drop-shadow(0 0 5px rgba(0,220,255,.8))
-      drop-shadow(0 0 11px rgba(0,100,255,.5));
-  }
-
-  75% {
-    filter:
-      drop-shadow(0 0 5px rgba(180,0,255,.8))
-      drop-shadow(0 0 11px rgba(255,0,180,.5));
-  }
+/* Songesha Tips popup — match the Chess Tips layout */
+#rules .rules-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 8px;
+  text-align: left;
 }
 
-body #themeBtn.songesha-theme-prompt {
-  position:relative;
-  isolation:isolate;
-  animation:songeshaThemeGlow 2.8s ease-in-out infinite!important;
+#rules .rules-card h2 {
+  flex: none;
+  margin: 14px 0 10px;
+  text-align: center;
+  font-size: 1.2rem;
 }
 
-@media (prefers-reduced-motion:reduce) {
-  #board::after,
-  #themeBtn.songesha-theme-prompt {
-    animation:none!important;
-  }
+#rules .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.5;
 }
+
+#rules .body ul {
+  margin: 0;
+  padding: 0 6px 0 1.2em;
+  text-align: left;
+}
+
+#rulesClose {
+  position: static !important;
+  flex: none;
+  align-self: center;
+  width: auto !important;
+  height: 32px;
+  margin: 8px 0 0 !important;
+  padding: 0 16px 2px;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 999px !important;
+  transform: none !important;
+}
+ 
 </style>
-
 <link rel="stylesheet" href="../theme.css">
 </head>
-
 <body data-theme="brown">
-
-<p id="only">
-  📱 Songesha is made for phones. Please open it on your phone and hold it upright.
-</p>
-
+<p id="only">📱 Songesha is made for phones. Please open it on your phone and hold it upright.</p>
 <main data-board="0">
-
-  <h1>Songesha</h1>
-
-  <div class="controls">
-    <button id="rulesBtn">Tips</button>
-    <button id="boardBtn">Board</button>
-    <button id="lvlBtn">Medium</button>
-  </div>
-
-  <div class="stats">
-    <span>Best moves <b id="best">–</b></span>
-    <span id="info"><button id="hintBtn">Hints off</button></span>
-  </div>
-
-  <div id="tray">
-    <div id="board" class="songesha-board" aria-label="Songesha board">
-      <div id="exit"></div>
-    </div>
-  </div>
-
-  <p id="moves">Executed moves: 0</p>
-
-  <div class="tools">
-    <button id="undo">Undo</button>
-    <button id="new">New game</button>
-    <button id="erase">Reset</button>
-    <button id="pastBtn">Past scores</button>
-  </div>
-
-  <footer>
-    © 2026 Ken Gichuki. All rights reserved.
-    <a href="mailto:kenngich@proton.me">
-      <img src="../sudoku_email_icon.png" alt="Email">
-    </a>
-  </footer>
-
+ <h1>Songesha</h1>
+ <div class="controls">
+  <button id="rulesBtn">Tips</button><button id="boardBtn">Board</button><button id="lvlBtn">Medium</button>
+ </div>
+ <div class="stats"><span>Best moves <b id="best">–</b></span><span id="info"><button id="hintBtn">Hints off</button></span></div>
+ <div id="tray"><div id="board" class="songesha-board" aria-label="Songesha board"><div id="exit"></div></div></div>
+ <p id="moves">Executed moves: 0</p>
+ <div class="tools">
+  <button id="undo">Undo</button><button id="new">New game</button><button id="erase">Reset</button><button id="pastBtn">Past scores</button>
+ </div>
+ <footer>© 2026 Ken Gichuki. All rights reserved.<a href="mailto:kenngich@proton.me"><img src="../sudoku_email_icon.png" alt="Email"></a></footer>
 </main>
 
-<!-- HOW TO PLAY -->
+<!-- How to play popup -->
 <div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden>
   <div class="rules-card">
     <h2>How to play</h2>
@@ -660,979 +179,305 @@ body #themeBtn.songesha-theme-prompt {
         <li>Start by asking what stands between the ★ block and the exit.</li>
       </ul>
     </div>
-
     <button type="button" id="rulesClose" class="x">Close</button>
   </div>
 </div>
-
-<!-- DIFFICULTY -->
-<div id="levels" hidden>
-  <div class="rules-card">
-    <h2>Choose difficulty</h2>
-    <div class="lvl-list" id="lvlList"></div>
-  </div>
-</div>
-
-<!-- BOARD COLOUR DIAL -->
-<div id="boards" hidden>
-  <div class="rules-card board-card">
-    <h2>Choose board</h2>
-
-    <div
-      class="board-dial"
-      id="boardDial"
-      tabindex="0"
-      aria-label="Rotate to choose a board colour"
-    >
-      <div class="board-wheel" id="boardWheel"></div>
-    </div>
-
-    <p class="dial-hint">Swipe or scroll to rotate the boards.</p>
-
-    <div class="score-actions">
-      <button class="x">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- SCORES -->
-<div id="scores" hidden>
-  <div class="rules-card">
-    <h2>Finished games</h2>
-    <div id="scoreList"></div>
-
-    <div class="score-actions">
-      <button id="scoresClear">Clear scores</button>
-      <button class="x">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- CONFIRMATION -->
-<div id="confirm" hidden>
-  <div class="rules-card">
-    <h2 id="askTitle"></h2>
-    <p>Your current progress will be lost.</p>
-
-    <div class="score-actions">
-      <button class="x">Cancel</button>
-      <button id="yes">Yes</button>
-    </div>
-  </div>
-</div>
-
-<!-- WIN -->
-<div id="win" hidden>
-  <div class="rules-card">
-    <h2>You win! 👌🏽</h2>
-    <p id="wintxt"></p>
-
-    <div class="score-actions">
-      <button class="x">Close</button>
-      <button id="again">Play again</button>
-    </div>
-  </div>
-</div>
+ 
+ <div id="levels" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="lvl-list" id="lvlList"></div></div></div>
+<div id="boards" hidden><div class="rules-card"><h2>Choose board</h2><div class="lvl-list" id="boardList"></div></div></div>
+<div id="scores" hidden><div class="rules-card"><h2>Finished games</h2><div id="scoreList"></div><div class="score-actions"><button id="scoresClear">Clear scores</button><button class="x">Close</button></div></div></div>
+<div id="confirm" hidden><div class="rules-card"><h2 id="askTitle"></h2><p>Your current progress will be lost.</p><div class="score-actions"><button class="x">Cancel</button><button id="yes">Yes</button></div></div></div>
+<div id="win" hidden><div class="rules-card"><h2>You win! 👌🏽</h2><p id="wintxt"></p><div class="score-actions"><button class="x">Close</button><button id="again">Play again</button></div></div></div>
 
 <script src="../confetti.js"></script>
-
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LEVELS={easy:['Easy',4,7,7],medium:['Medium',8,13,10],hard:['Hard',14,30,12]};
+const BOARDS=['Mahogany','Maple','Emerald felt','Sapphire','Marble','Slate','Sandalwood','Turquoise','Royal plum','Midnight'];
+let lvl=get('songesha-lvl','medium'),P,start,cur,hist,best,over,hints=false,busy=false;
 
-const get = (k,d) => {
-  try {
-    return JSON.parse(localStorage.getItem(k)) ?? d;
-  } catch(e) {
-    return d;
+/* ---- puzzle engine. P[i]={v,len,line}; a state is a string of positions ---- */
+function moves(s){
+ const g=Array(36).fill(0),out=[];
+ P.forEach((p,i)=>{for(let k=0;k<p.len;k++){const a=+s[i]+k;g[p.v?a*6+p.line:p.line*6+a]=1}});
+ P.forEach((p,i)=>{for(const d of[-1,1]){let a=+s[i];for(;;){
+  const n=d<0?a-1:a+p.len;if(n<0||n>5||g[p.v?n*6+p.line:p.line*6+n])break;
+  a+=d;out.push(s.slice(0,i)+a+s.slice(i+1))}}});
+ return out;
+}
+/* distance from every reachable state to the nearest solved one */
+function solve(s){
+ const all=[s],seen=new Map([[s,null]]);
+ for(let h=0;h<all.length;h++){
+  const nx=moves(all[h]);seen.set(all[h],nx);
+  for(const n of nx)if(!seen.has(n)){seen.set(n,null);all.push(n)}
+  if(all.length>40000)return null;
+ }
+ const dist=new Map(),q=all.filter(x=>x[0]==='4');q.forEach(x=>dist.set(x,0));
+ for(let h=0;h<q.length;h++)for(const n of seen.get(q[h]))if(!dist.has(n)){dist.set(n,dist.get(q[h])+1);q.push(n)}
+ return dist;
+}
+const rnd=n=>Math.random()*n|0;
+function generate(){
+ const[,min,max,count]=LEVELS[lvl],t0=Date.now();let found=null;
+ while(!found||(found.d<min&&Date.now()-t0<4000)){
+  const pieces=[{v:false,len:2,line:2}],g=Array(36).fill(0);let s='0';g[12]=g[13]=1;
+  for(let t=0;t<200&&pieces.length<count;t++){
+   const v=Math.random()<.55,len=Math.random()<.25?3:2,line=rnd(6),a=rnd(7-len);
+   if(!v&&line===2)continue;
+   const c=[...Array(len)].map((_,k)=>v?(a+k)*6+line:line*6+a+k);
+   if(c.some(x=>g[x]))continue;
+   c.forEach(x=>g[x]=1);pieces.push({v,len,line});s+=a;
   }
-};
-
-const put = (k,v) => {
-  try {
-    localStorage.setItem(k,JSON.stringify(v));
-  } catch(e) {}
-};
-
-const LEVELS = {
-  easy:['Easy',4,7,7],
-  medium:['Medium',8,13,10],
-  hard:['Hard',14,30,12]
-};
-
-const BOARDS = [
-  'Mahogany',
-  'Maple',
-  'Emerald felt',
-  'Sapphire',
-  'Marble',
-  'Slate',
-  'Sandalwood',
-  'Turquoise',
-  'Royal plum',
-  'Midnight'
-];
-
-const BOARD_SWATCHES = [
-  '#2b140a',
-  '#e9d3a4',
-  '#1f5a3a',
-  '#17304f',
-  '#d9d9d4',
-  '#3a3f46',
-  '#e6c08a',
-  '#0d98a0',
-  '#4a2450',
-  '#0b0e1a'
-];
-
-let lvl = get('songesha-lvl','medium');
-let P,start,cur,hist,best,over,hints=false,busy=false;
-
-/* =========================================================
-   PUZZLE ENGINE
-   P[i]={v,len,line}; a state is a string of positions
-   ========================================================= */
-
-function moves(s) {
-  const g = Array(36).fill(0),out=[];
-
-  P.forEach((p,i) => {
-    for(let k=0;k<p.len;k++) {
-      const a=+s[i]+k;
-      g[p.v?a*6+p.line:p.line*6+a]=1;
-    }
-  });
-
-  P.forEach((p,i) => {
-    for(const d of [-1,1]) {
-      let a=+s[i];
-
-      for(;;) {
-        const n=d<0?a-1:a+p.len;
-
-        if(n<0||n>5||g[p.v?n*6+p.line:p.line*6+n]) break;
-
-        a+=d;
-        out.push(s.slice(0,i)+a+s.slice(i+1));
-      }
-    }
-  });
-
-  return out;
+  P=pieces;const dist=solve(s);if(!dist)continue;
+  let d=0;for(const x of dist.values())if(x>d&&x<=max)d=x;
+  if(!d||(found&&d<=found.d))continue;
+  const pool=[...dist.keys()].filter(k=>dist.get(k)===d);
+  found={P:pieces,s:pool[rnd(pool.length)],d};
+ }
+ P=found.P;return found;
 }
 
-/* Distance from every reachable state to the nearest solved one */
-function solve(s) {
-  const all=[s],seen=new Map([[s,null]]);
-
-  for(let h=0;h<all.length;h++) {
-    const nx=moves(all[h]);
-    seen.set(all[h],nx);
-
-    for(const n of nx) {
-      if(!seen.has(n)) {
-        seen.set(n,null);
-        all.push(n);
-      }
-    }
-
-    if(all.length>40000) return null;
-  }
-
-  const dist=new Map();
-  const q=all.filter(x=>x[0]==='4');
-
-  q.forEach(x=>dist.set(x,0));
-
-  for(let h=0;h<q.length;h++) {
-    for(const n of seen.get(q[h])) {
-      if(!dist.has(n)) {
-        dist.set(n,dist.get(q[h])+1);
-        q.push(n);
-      }
-    }
-  }
-
-  return dist;
+/* ---- drawing ---- */
+const board=$('board');let els=[];
+function place(el,p,a){el.style.left=(p.v?p.line:a)*100/6+'%';el.style.top=(p.v?a:p.line)*100/6+'%'}
+function build(){
+ els.forEach(e=>e.remove());
+ els=P.map((p,i)=>{const el=document.createElement('div');el.className='blk'+(i?'':' key');el.dataset.i=i;
+  el.style.width=(p.v?1:p.len)*100/6+'%';el.style.height=(p.v?p.len:1)*100/6+'%';
+  el.style.setProperty('--a',p.v?'91deg':'2deg');el.innerHTML='<i></i>';board.appendChild(el);return el});
+ draw();
+}
+function draw(){
+ P.forEach((p,i)=>{place(els[i],p,+cur[i]);els[i].classList.remove('hint')});
+ $('moves').textContent='Executed moves: '+hist.length;
+ $('hintBtn').textContent=hints?'Hints on':'Hints off';
+ $('lvlBtn').textContent=LEVELS[lvl][0];$('best').textContent=best;
+ if(hints&&!over){
+  const dist=solve(cur),next=dist&&moves(cur).find(n=>dist.get(n)===dist.get(cur)-1);
+  if(next){const i=[...next].findIndex((c,k)=>c!==cur[k]),up=next[i]>cur[i];
+   els[i].classList.add('hint');els[i].firstChild.dataset.arrow=P[i].v?(up?'↓':'↑'):(up?'→':'←')}
+ }
+ put('songesha-save',{P,start,cur,hist,best,lvl});
+}
+function newGame(){
+ if(busy)return;busy=true;$('moves').textContent='Setting up the blocks…';
+ setTimeout(()=>{const f=generate();start=cur=f.s;best=f.d;hist=[];over=false;busy=false;build()},30);
+}
+function win(){
+ over=true;draw();
+ const list=get('songesha-scores',[]);list.unshift({m:hist.length,b:best,l:LEVELS[lvl][0],t:Date.now()});put('songesha-scores',list.slice(0,50));
+ put('songesha-save',null);
+ els[0].style.left='110%';
+ setTimeout(()=>{if(window.launchConfetti)launchConfetti();$('wintxt').textContent=`Solved in ${hist.length} moves. Best is ${best}.`;$('win').hidden=false},350);
 }
 
-const rnd = n => Math.random()*n|0;
-
-function generate() {
-  const [,min,max,count]=LEVELS[lvl];
-  const t0=Date.now();
-  let found=null;
-
-  while(!found||(found.d<min&&Date.now()-t0<4000)) {
-    const pieces=[{v:false,len:2,line:2}];
-    const g=Array(36).fill(0);
-
-    let s='0';
-    g[12]=g[13]=1;
-
-    for(let t=0;t<200&&pieces.length<count;t++) {
-      const v=Math.random()<.55;
-      const len=Math.random()<.25?3:2;
-      const line=rnd(6);
-      const a=rnd(7-len);
-
-      if(!v&&line===2) continue;
-
-      const c=[...Array(len)].map((_,k)=>
-        v?(a+k)*6+line:line*6+a+k
-      );
-
-      if(c.some(x=>g[x])) continue;
-
-      c.forEach(x=>g[x]=1);
-      pieces.push({v,len,line});
-      s+=a;
-    }
-
-    P=pieces;
-
-    const dist=solve(s);
-    if(!dist) continue;
-
-    let d=0;
-
-    for(const x of dist.values()) {
-      if(x>d&&x<=max) d=x;
-    }
-
-    if(!d||(found&&d<=found.d)) continue;
-
-    const pool=[...dist.keys()].filter(k=>dist.get(k)===d);
-
-    found={
-      P:pieces,
-      s:pool[rnd(pool.length)],
-      d
-    };
-  }
-
-  P=found.P;
-  return found;
-}
-
-/* =========================================================
-   DRAWING
-   ========================================================= */
-
-const board=$('board');
-let els=[];
-
-function place(el,p,a) {
-  el.style.left=(p.v?p.line:a)*100/6+'%';
-  el.style.top=(p.v?a:p.line)*100/6+'%';
-}
-
-function build() {
-  els.forEach(e=>e.remove());
-
-  els=P.map((p,i) => {
-    const el=document.createElement('div');
-
-    el.className='blk'+(i?'':' key');
-    el.dataset.i=i;
-
-    el.style.width=(p.v?1:p.len)*100/6+'%';
-    el.style.height=(p.v?p.len:1)*100/6+'%';
-    el.style.setProperty('--a',p.v?'91deg':'2deg');
-    el.innerHTML='<i></i>';
-
-    board.appendChild(el);
-    return el;
-  });
-
-  draw();
-}
-
-function draw() {
-  P.forEach((p,i) => {
-    place(els[i],p,+cur[i]);
-    els[i].classList.remove('hint');
-  });
-
-  $('moves').textContent='Executed moves: '+hist.length;
-  $('hintBtn').textContent=hints?'Hints on':'Hints off';
-  $('lvlBtn').textContent=LEVELS[lvl][0];
-  $('best').textContent=best;
-
-  if(hints&&!over) {
-    const dist=solve(cur);
-    const next=dist&&moves(cur).find(
-      n=>dist.get(n)===dist.get(cur)-1
-    );
-
-    if(next) {
-      const i=[...next].findIndex((c,k)=>c!==cur[k]);
-      const up=next[i]>cur[i];
-
-      els[i].classList.add('hint');
-
-      els[i].firstChild.dataset.arrow=P[i].v
-        ?(up?'↓':'↑')
-        :(up?'→':'←');
-    }
-  }
-
-  put('songesha-save',{P,start,cur,hist,best,lvl});
-}
-
-/* =========================================================
-   NEW GAME
-   ========================================================= */
-
-function newGame() {
-  if(busy) return;
-
-  /* Restart the Select color rainbow prompt */
-  if(window.songeshaStartThemePrompt) {
-    window.songeshaStartThemePrompt();
-  }
-
-  busy=true;
-  $('moves').textContent='Setting up the blocks…';
-
-  setTimeout(() => {
-    const f=generate();
-
-    start=cur=f.s;
-    best=f.d;
-    hist=[];
-    over=false;
-    busy=false;
-
-    build();
-  },30);
-}
-
-function win() {
-  over=true;
-  draw();
-
-  const list=get('songesha-scores',[]);
-
-  list.unshift({
-    m:hist.length,
-    b:best,
-    l:LEVELS[lvl][0],
-    t:Date.now()
-  });
-
-  put('songesha-scores',list.slice(0,50));
-  put('songesha-save',null);
-
-  els[0].style.left='110%';
-
-  setTimeout(() => {
-    if(window.launchConfetti) launchConfetti();
-
-    $('wintxt').textContent=
-      `Solved in ${hist.length} moves. Best is ${best}.`;
-
-    $('win').hidden=false;
-  },350);
-}
-
-/* =========================================================
-   SLIDING
-   ========================================================= */
-
+/* ---- sliding ---- */
 let drag=null;
-
-board.addEventListener('pointerdown',e => {
-  const el=e.target.closest('.blk');
-
-  if(!el||over||busy||drag) return;
-
-  const i=+el.dataset.i;
-  const at=+cur[i];
-
-  const reach=moves(cur)
-    .filter(n=>n[i]!==cur[i])
-    .map(n=>+n[i])
-    .concat(at);
-
-  drag={
-    el,
-    i,
-    at,
-    to:at,
-    lo:Math.min(...reach),
-    hi:Math.max(...reach),
-    x:e.clientX,
-    y:e.clientY
-  };
-
-  el.classList.add('drag');
-  board.setPointerCapture(e.pointerId);
+board.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.blk');if(!el||over||busy||drag)return;
+ const i=+el.dataset.i,at=+cur[i],reach=moves(cur).filter(n=>n[i]!==cur[i]).map(n=>+n[i]).concat(at);
+ drag={el,i,at,to:at,lo:Math.min(...reach),hi:Math.max(...reach),x:e.clientX,y:e.clientY};
+ el.classList.add('drag');board.setPointerCapture(e.pointerId);
 });
-
-board.addEventListener('pointermove',e => {
-  if(!drag) return;
-
-  const p=P[drag.i];
-
-  const d=(p.v?e.clientY-drag.y:e.clientX-drag.x)/
-    (board.clientWidth/6);
-
-  drag.to=Math.max(
-    drag.lo,
-    Math.min(drag.hi,drag.at+d)
-  );
-
-  place(drag.el,p,drag.to);
+board.addEventListener('pointermove',e=>{
+ if(!drag)return;const p=P[drag.i],d=(p.v?e.clientY-drag.y:e.clientX-drag.x)/(board.clientWidth/6);
+ drag.to=Math.max(drag.lo,Math.min(drag.hi,drag.at+d));place(drag.el,p,drag.to);
 });
-
-function drop() {
-  if(!drag) return;
-
-  const {el,i,at,to}=drag;
-
-  drag=null;
-  el.classList.remove('drag');
-
-  const n=Math.round(to);
-
-  if(n===at) {
-    draw();
-    return;
-  }
-
-  hist.push(cur);
-  cur=cur.slice(0,i)+n+cur.slice(i+1);
-
-  if(cur[0]==='4') win();
-  else draw();
+function drop(){
+ if(!drag)return;const{el,i,at,to}=drag,n=Math.round(to);drag=null;el.classList.remove('drag');
+ if(n===at){draw();return}
+ hist.push(cur);cur=cur.slice(0,i)+n+cur.slice(i+1);
+ if(cur[0]==='4')win();else draw();
 }
+board.addEventListener('pointerup',drop);board.addEventListener('pointercancel',drop);
 
-board.addEventListener('pointerup',drop);
-board.addEventListener('pointercancel',drop);
-
-/* =========================================================
-   POPUPS AND BUTTONS
-   ========================================================= */
-
-const POPS=[
-  'rules',
-  'levels',
-  'boards',
-  'scores',
-  'confirm',
-  'win'
-];
-
-const open=id => {
-  POPS.forEach(p => {
-    $(p).hidden=p!==id;
-  });
-};
-
-POPS.forEach(p => {
-  $(p).onclick=e => {
-    if(e.target.id===p||e.target.classList.contains('x')) {
-      open();
-    }
-  };
-});
-
+/* ---- popups and buttons ---- */
+const POPS=['rules','levels','boards','scores','confirm','win'];
+const open=id=>POPS.forEach(p=>$(p).hidden=p!==id);
+POPS.forEach(p=>$(p).onclick=e=>{if(e.target.id===p||e.target.classList.contains('x'))open()});
 let pending;
-
-const ask=(title,fn) => {
-  if(!hist||!hist.length||over) {
-    fn();
-    return;
-  }
-
-  pending=fn;
-  $('askTitle').textContent=title;
-  open('confirm');
-};
-
-$('yes').onclick=() => {
-  open();
-  pending();
-};
-
-function list(id,items,on,pick) {
-  $(id).innerHTML='';
-
-  items.forEach(([k,name]) => {
-    const b=document.createElement('button');
-
-    b.textContent=name+(k===on?' ✓':'');
-    b.className=k===on?'on':'';
-
-    b.onclick=() => {
-      open();
-      pick(k);
-    };
-
-    $(id).appendChild(b);
-  });
+const ask=(title,fn)=>{if(!hist||!hist.length||over){fn();return}pending=fn;$('askTitle').textContent=title;open('confirm')};
+$('yes').onclick=()=>{open();pending()};
+function list(id,items,on,pick){
+ $(id).innerHTML='';
+ items.forEach(([k,name])=>{const b=document.createElement('button');b.textContent=name+(k===on?' ✓':'');b.className=k===on?'on':'';b.onclick=()=>{open();pick(k)};$(id).appendChild(b)});
 }
+const setBoard=i=>{document.querySelector('main').dataset.board=i;put('songesha-board',i)};
+$('rulesBtn').onclick=()=>open('rules');
+$('boardBtn').onclick=()=>{list('boardList',BOARDS.map((n,i)=>[i,n]),get('songesha-board',0),setBoard);open('boards')};
+$('lvlBtn').onclick=()=>{list('lvlList',Object.entries(LEVELS).map(([k,v])=>[k,v[0]]),lvl,k=>{if(k!==lvl)ask('Change difficulty?',()=>{lvl=k;put('songesha-lvl',k);newGame()})});open('levels')};
+$('hintBtn').onclick=()=>{hints=!hints;if(!busy)draw()};
+$('undo').onclick=()=>{if(hist.length&&!over&&!busy){cur=hist.pop();draw()}};
+$('erase').onclick=()=>{if(!busy)ask('Reset this puzzle?',()=>{cur=start;hist=[];over=false;draw()})};
 
-/* =========================================================
-   BOARD SELECTION AND ROTATING DIAL
-   ========================================================= */
+$('new').onclick=()=>{
+ if(updateReady && waitingWorker){
+  if(waitingWorker.state !== 'installed') return;
 
-const setBoard=i => {
-  document.querySelector('main').dataset.board=i;
-  put('songesha-board',i);
+  updating=true;
+  $('new').textContent='Updating…';
+  $('new').classList.remove('glow');
+  $('new').disabled=true;
+
+  /* The new worker takes control; controllerchange reloads the page. */
+  waitingWorker.postMessage({type:'SKIP_WAITING'});
+  return;
+ }
+ ask('Start a new game?',newGame);
 };
 
-let boardPick=Number(get('songesha-board',0));
-let boardDragY=null;
-
-function renderBoardDial() {
-  const wheel=$('boardWheel');
-
-  wheel.innerHTML='';
-
-  BOARDS.forEach((name,i) => {
-    let offset=(i-boardPick+BOARDS.length)%BOARDS.length;
-
-    if(offset>BOARDS.length/2) {
-      offset-=BOARDS.length;
-    }
-
-    const button=document.createElement('button');
-
-    button.type='button';
-    button.className=
-      'board-dial-item'+(offset===0?' cur':'');
-
-    const swatch=document.createElement('span');
-    swatch.className='board-swatch';
-    swatch.style.setProperty('--swatch',BOARD_SWATCHES[i]);
-
-    const label=document.createElement('span');
-    label.textContent=name;
-
-    button.append(swatch,label);
-
-    button.style.transform=
-      `translateY(${offset*42}px) rotateX(${-offset*28}deg) scale(${offset===0?1:.92})`;
-
-    button.style.opacity=
-      Math.abs(offset)>2?'0':
-      Math.abs(offset)===2?'.45':
-      Math.abs(offset)===1?'.75':'1';
-
-    button.style.pointerEvents=
-      Math.abs(offset)>2?'none':'auto';
-
-    button.setAttribute(
-      'aria-label',
-      `Select ${name} board`
-    );
-
-    button.onclick=() => {
-      boardPick=i;
-      setBoard(i);
-      renderBoardDial();
-      open();
-    };
-
-    wheel.appendChild(button);
-  });
+$('again').onclick=()=>{open();newGame()};
+function showScores(){
+ const a=get('songesha-scores',[]);
+ $('scoreList').innerHTML=a.length?a.map(s=>`<div class="score-row">Moves: <b>${+s.m}</b> (best ${+s.b})<br>Level: <b>${String(s.l).replace(/</g,'')}</b><br><small>${new Date(+s.t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</small></div>`).join(''):'<p>No finished games yet.</p>';
 }
+$('pastBtn').onclick=()=>{showScores();open('scores')};
+$('scoresClear').onclick=()=>{put('songesha-scores',[]);showScores()};
 
-function rotateBoardDial(direction) {
-  boardPick=
-    (boardPick+direction+BOARDS.length)%BOARDS.length;
-
-  renderBoardDial();
-  setBoard(boardPick);
-}
-
-$('boardDial').addEventListener('pointerdown',e => {
-  boardDragY=e.clientY;
-  $('boardDial').setPointerCapture(e.pointerId);
-});
-
-$('boardDial').addEventListener('pointerup',e => {
-  if(boardDragY===null) return;
-
-  const distance=boardDragY-e.clientY;
-  const steps=Math.round(distance/42);
-
-  if(steps) {
-    boardPick=
-      (boardPick+steps+BOARDS.length*10)%BOARDS.length;
-
-    renderBoardDial();
-    setBoard(boardPick);
-  }
-
-  boardDragY=null;
-});
-
-$('boardDial').addEventListener('pointercancel',() => {
-  boardDragY=null;
-});
-
-$('boardDial').addEventListener('wheel',e => {
-  e.preventDefault();
-  rotateBoardDial(e.deltaY>0?1:-1);
-},{passive:false});
-
-$('boardDial').addEventListener('keydown',e => {
-  if(e.key==='ArrowDown'||e.key==='ArrowRight') {
-    e.preventDefault();
-    rotateBoardDial(1);
-  }
-
-  if(e.key==='ArrowUp'||e.key==='ArrowLeft') {
-    e.preventDefault();
-    rotateBoardDial(-1);
-  }
-
-  if(e.key==='Enter') {
-    setBoard(boardPick);
-    open();
-  }
-});
-
-/* =========================================================
-   BUTTON EVENTS
-   ========================================================= */
-
-$('rulesBtn').onclick=() => open('rules');
-
-$('boardBtn').onclick=() => {
-  boardPick=Number(get('songesha-board',0));
-  renderBoardDial();
-  open('boards');
-};
-
-$('lvlBtn').onclick=() => {
-  list(
-    'lvlList',
-    Object.entries(LEVELS).map(([k,v])=>[k,v[0]]),
-    lvl,
-    k => {
-      if(k!==lvl) {
-        ask('Change difficulty?',() => {
-          lvl=k;
-          put('songesha-lvl',k);
-          newGame();
-        });
-      }
-    }
-  );
-
-  open('levels');
-};
-
-$('hintBtn').onclick=() => {
-  hints=!hints;
-  if(!busy) draw();
-};
-
-$('undo').onclick=() => {
-  if(hist.length&&!over&&!busy) {
-    cur=hist.pop();
-    draw();
-  }
-};
-
-$('erase').onclick=() => {
-  if(!busy) {
-    ask('Reset this puzzle?',() => {
-      cur=start;
-      hist=[];
-      over=false;
-      draw();
-    });
-  }
-};
-
-/* =========================================================
-   NEW GAME BUTTON AND SERVICE-WORKER UPDATE
-   ========================================================= */
-
-$('new').onclick=() => {
-  if(updateReady&&waitingWorker) {
-    updating=true;
-
-    $('new').textContent='Updating…';
-    $('new').classList.remove('glow');
-
-    if(waitingWorker.state==='installed') {
-      waitingWorker.postMessage({type:'SKIP_WAITING'});
-    } else {
-      waitingWorker.addEventListener('statechange',() => {
-        if(waitingWorker.state==='installed') {
-          waitingWorker.postMessage({type:'SKIP_WAITING'});
-        }
-      });
-    }
-
-    return;
-  }
-
-  ask('Start a new game?',newGame);
-};
-
-$('again').onclick=() => {
-  open();
-  newGame();
-};
-
-/* =========================================================
-   FINISHED GAMES
-   ========================================================= */
-
-function showScores() {
-  const a=get('songesha-scores',[]);
-
-  $('scoreList').innerHTML=a.length
-    ?a.map(s => `
-      <div class="score-row">
-        Moves: <b>${+s.m}</b> (best ${+s.b})<br>
-        Level: <b>${String(s.l).replace(/</g,'')}</b><br>
-        <small>
-          ${new Date(+s.t).toLocaleDateString('en-US',{
-            month:'short',
-            day:'numeric',
-            year:'numeric'
-          })}
-        </small>
-      </div>
-    `).join('')
-    :'<p>No finished games yet.</p>';
-}
-
-$('pastBtn').onclick=() => {
-  showScores();
-  open('scores');
-};
-
-$('scoresClear').onclick=() => {
-  put('songesha-scores',[]);
-  showScores();
-};
-
-/* =========================================================
-   THEME.JS SUPPORT
-   ========================================================= */
-
+/* ---- theme.js support (same hooks as Draughts) ---- */
 let wallIdx=-1;
-
-function setWallpaper(i) {
-  if(document.body.dataset.theme!=='wallpapers') return;
-
-  wallIdx=i>=0?i:rnd(12);
-
-  document.documentElement.style.setProperty(
-    '--wall',
-    `url("../Sudoku_images_portrait/img${wallIdx+1}.jpg")`
-  );
+function setWallpaper(i){
+ if(document.body.dataset.theme!=='wallpapers')return;
+ wallIdx=i>=0?i:rnd(12);
+ document.documentElement.style.setProperty('--wall',`url("../Sudoku_images_portrait/img${wallIdx+1}.jpg")`);
 }
+function updateTimerTint(){}
 
-function updateTimerTint() {}
+/* ---- service-worker updates: New game is the user's update control ---- */
+let updateReady = false;
+let waitingWorker = null;
+let updating = false;
+let songeshaRegistration = null;
 
-/* =========================================================
-   SERVICE-WORKER UPDATES
-   Only New game activates an update.
-   ========================================================= */
-
-let updateReady=false;
-let waitingWorker=null;
-let updating=false;
-
-if('serviceWorker' in navigator) {
-
-  navigator.serviceWorker.addEventListener('controllerchange',() => {
-    if(updating) location.reload();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updating) location.reload();
   });
 
-  navigator.serviceWorker.ready.then(registration => {
+  const offerUpdate = worker => {
+    if (!worker || worker.state !== 'installed') return;
+    if (!navigator.serviceWorker.controller) return; // Ignore first installation.
 
-    const offerUpdate=worker => {
-      if(!worker) return;
+    waitingWorker = worker;
+    updateReady = true;
+    $('new').disabled = false;
+    $('new').textContent = 'Update';
+    $('new').classList.add('glow');
+    $('new').setAttribute('aria-label', 'Update available');
+    $('new').title = 'A new version is ready. Tap to update.';
+  };
 
-      waitingWorker=worker;
-      updateReady=true;
+  const watchInstalling = worker => {
+    if (!worker) return;
 
-      $('new').textContent='New game';
-      $('new').classList.add('glow');
-
-      $('new').setAttribute(
-        'aria-label',
-        'New game, update available'
-      );
+    const checkState = () => {
+      if (worker.state === 'installed') offerUpdate(worker);
     };
 
-    const watch=worker => {
-      if(!worker) return;
+    checkState();
+    worker.addEventListener('statechange', checkState);
+  };
 
-      const check=() => {
-        if(
-          worker.state==='installed'&&
-          navigator.serviceWorker.controller
-        ) {
-          offerUpdate(worker);
-        }
-      };
+  const checkForUpdate = () => {
+    if (!songeshaRegistration || document.hidden || !navigator.onLine) return;
+    songeshaRegistration.update().catch(() => {});
+  };
 
-      check();
-      worker.addEventListener('statechange',check);
-    };
+  /* Register immediately; do not wait for the window load event. */
+  navigator.serviceWorker.register('./songesha_sw.js')
+    .then(registration => {
+      songeshaRegistration = registration;
 
-    if(registration.waiting) {
-      offerUpdate(registration.waiting);
-    }
+      if (registration.waiting) offerUpdate(registration.waiting);
+      watchInstalling(registration.installing);
 
-    watch(registration.installing);
+      registration.addEventListener('updatefound', () => {
+        watchInstalling(registration.installing);
+      });
 
-    registration.addEventListener('updatefound',() => {
-      watch(registration.installing);
+      checkForUpdate();
+    })
+    .catch(err => console.error('Songesha service-worker registration failed:', err));
+
+  document.addEventListener('visibilitychange', checkForUpdate);
+  window.addEventListener('online', checkForUpdate);
+  setInterval(checkForUpdate, 2 * 60 * 1000);
+}
+
+/* ---- start ---- */
+setBoard(get('songesha-board',0));
+const saved=get('songesha-save',null);
+if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else newGame();
+</script>
+<script>
+/* keep Songesha's colour theme separate, as Draughts does */
+(function(){
+ const g=Storage.prototype.getItem,s=Storage.prototype.setItem,m=k=>k==='sudoku-theme-v2'?'songesha-theme-v1':k;
+ Storage.prototype.getItem=function(k){return g.call(this,m(k))};
+ Storage.prototype.setItem=function(k,v){return s.call(this,m(k),v)};
+})();
+</script>
+<script src="../theme.js"></script>
+<script>
+(() => {
+  const hint = document.getElementById('hintBtn');
+  if (!hint) return;
+
+  let theme = null;
+  let resizeObserver = null;
+
+  function syncHintButton() {
+    theme = document.getElementById('themeBtn');
+    if (!theme) return;
+
+    const style = getComputedStyle(theme);
+    const rect = theme.getBoundingClientRect();
+    const properties = [
+      'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+      'lineHeight', 'letterSpacing', 'textTransform',
+      'color', 'backgroundColor', 'backgroundImage',
+      'backgroundPosition', 'backgroundSize', 'backgroundRepeat',
+      'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
+      'borderRadius', 'boxShadow', 'textShadow', 'paddingTop',
+      'paddingRight', 'paddingBottom', 'paddingLeft'
+    ];
+
+    properties.forEach(property => {
+      const cssName = property.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+      hint.style.setProperty(cssName, style[property]);
     });
 
-  }).catch(() => {});
+    hint.style.setProperty('width', `${Math.round(rect.width)}px`, 'important');
+    hint.style.setProperty('height', `${Math.round(rect.height)}px`, 'important');
+  }
 
-  const checkForUpdate=() => {
-    navigator.serviceWorker.ready
-      .then(registration=>registration.update())
-      .catch(() => {});
-  };
+  function attachThemeObserver() {
+    const currentTheme = document.getElementById('themeBtn');
+    if (!currentTheme) return false;
 
-  document.addEventListener('visibilitychange',() => {
-    if(!document.hidden) checkForUpdate();
-  });
+    theme = currentTheme;
+    if (resizeObserver) resizeObserver.disconnect();
+    resizeObserver = new ResizeObserver(syncHintButton);
+    resizeObserver.observe(theme);
+    syncHintButton();
+    return true;
+  }
 
-  setInterval(() => {
-    if(!document.hidden&&navigator.onLine) {
-      checkForUpdate();
-    }
-  },2*60*1000);
+  if (!attachThemeObserver()) {
+    const observer = new MutationObserver(() => {
+      if (attachThemeObserver()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 
-  addEventListener('load',() => {
-    navigator.serviceWorker.register('songesha_sw.js')
-      .catch(() => {});
-  });
-}
-
-/* =========================================================
-   START
-   ========================================================= */
-
-setBoard(get('songesha-board',0));
-
-const saved=get('songesha-save',null);
-
-if(saved&&saved.P) {
-  ({P,start,cur,hist,best,lvl}=saved);
-  over=false;
-  build();
-} else {
-  newGame();
-}
-</script>
-
-<!-- Keep Songesha's colour theme separate from Sudoku -->
-<script>
-(function() {
-  const g=Storage.prototype.getItem;
-  const s=Storage.prototype.setItem;
-
-  const m=k =>
-    k==='sudoku-theme-v2'?'songesha-theme-v1':k;
-
-  Storage.prototype.getItem=function(k) {
-    return g.call(this,m(k));
-  };
-
-  Storage.prototype.setItem=function(k,v) {
-    return s.call(this,m(k),v);
-  };
+  window.addEventListener('resize', syncHintButton);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHintButton);
+  }
 })();
 </script>
-
-<script src="../theme.js"></script>
-
-<script>
-/* =========================================================
-   THEME BUTTON AND SELECT COLOUR PROMPT
-   ========================================================= */
-
-(() => {
-  const hint=$('hintBtn');
-  const theme=$('themeBtn');
-  const newBtn=$('new');
-
-  if(!hint||!theme||!newBtn) return;
-
-  /* Match Hints off to the Select color button */
-  function syncHintButton() {
-    const style=getComputedStyle(theme);
-    const rect=theme.getBoundingClientRect();
-
-    hint.style.fontSize=style.fontSize;
-    hint.style.padding=style.padding;
-
-    hint.style.setProperty(
-      'width',
-      `${Math.round(rect.width)}px`,
-      'important'
-    );
-
-    hint.style.setProperty(
-      'height',
-      `${Math.round(rect.height)}px`,
-      'important'
-    );
-  }
-
-  if(window.ResizeObserver) {
-    new ResizeObserver(syncHintButton).observe(theme);
-  }
-
-  window.addEventListener('resize',syncHintButton);
-  syncHintButton();
-
-  /* Start the Select color rainbow glow */
-  window.songeshaStartThemePrompt=() => {
-    theme.classList.add('songesha-theme-prompt');
-  };
-
-  /* Stop the glow after an actual theme choice */
-  document.addEventListener('click',e => {
-    const choice=e.target.closest('#themes button');
-
-    if(choice) {
-      theme.classList.remove('songesha-theme-prompt');
-    }
-  });
-
-  /* Also stop it when theme.js changes the active theme */
-  let previousTheme=document.body.dataset.theme;
-
-  const themeObserver=new MutationObserver(() => {
-    const currentTheme=document.body.dataset.theme;
-
-    if(currentTheme!==previousTheme) {
-      theme.classList.remove('songesha-theme-prompt');
-      previousTheme=currentTheme;
-    }
-  });
-
-  themeObserver.observe(document.body,{
-    attributes:true,
-    attributeFilter:['data-theme']
-  });
-
-  /* Initial game may have started before theme.js loaded */
-  if(!get('songesha-save',null)||!get('songesha-save',null).P) {
-    window.songeshaStartThemePrompt();
-  }
-
-})();
-</script>
-
 </body>
 </html>
