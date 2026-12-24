@@ -1,25 +1,58 @@
 /* Songesha service worker. Change VERSION for every release. */
-const VERSION = 'songesha-v1.5';
-const FILES = ['./songesha.html', '../theme.css', '../theme.js', '../confetti.js', '../sudoku_email_icon.png'];
+const VERSION = 'songesha-v1.6';
+const FILES = [
+  './songesha.html',
+  '../theme.css',
+  '../theme.js',
+  '../confetti.js',
+  '../sudoku_email_icon.png'
+];
 
-self.addEventListener('install', e => e.waitUntil(
-  caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(VERSION).then(cache =>
+      cache.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))
+    )
+  );
+});
 
-/* the New game (Update) button decides when the new version takes over */
-self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
+/* The New game (Update) button decides when the new version takes over. */
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
-self.addEventListener('activate', e => e.waitUntil(
-  caches.keys()
-    .then(names => Promise.all(names.filter(n => n.startsWith('songesha-') && n !== VERSION).map(n => caches.delete(n))))
-    .then(() => self.clients.claim())));
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(names =>
+      Promise.all(
+        names
+          .filter(name => name.startsWith('songesha-') && name !== VERSION)
+          .map(name => caches.delete(name))
+      )
+    )
+    // Deliberately no clients.claim(): existing pages keep their current
+    // controller until they navigate or reload.
+  );
+});
 
-/* network first, saved copy when offline */
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true })));
+/* Serve this release's cached files first; use the network as a fallback. */
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true }).then(cached => {
+      if (cached) return cached;
+
+      return fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(VERSION).then(cache => cache.put(request, copy));
+        }
+        return response;
+      });
+    })
+  );
 });
