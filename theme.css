@@ -304,7 +304,8 @@ body:not([data-theme=wallpapers])::before{background-image:none;background-color
 body:not([data-theme=wallpapers]){background-color:var(--bg)}
 
 /* frosted-glass board */
-body:not([data-theme=wallpapers]) #board{
+/*body:not([data-theme=wallpapers]) #board{*/
+body:not([data-theme=wallpapers]) #board:not(.songesha-board){ 
   background:var(--b-glass);
   -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
   border:0;border-radius:14px;color:var(--b-ink);
