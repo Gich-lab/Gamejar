@@ -62,22 +62,26 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
  #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
 
-/* Match Hints to Select color */
-#hintBtn,
-#themeBtn {
-  font: inherit;
-  font-size: .85rem;
-  font-weight: 600;
+/* Match Chess: Hint sits centered in the stats row */
+.stats {
+  position: relative;
+  justify-content: flex-start;
+}
+
+#hintBtn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  box-sizing: border-box;
   line-height: 1;
-  padding: 4px 12px;
   color: inherit;
   background: transparent;
   border: 1px solid currentColor;
   border-radius: 999px;
   box-shadow: none;
   text-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 #new.glow {
