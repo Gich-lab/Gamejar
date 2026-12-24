@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   /* ---- Glow: your pieces light up one by one, bottom to top ---- */
-  const STEP = 140;      // milliseconds per piece
+  const STEP = 120;      // milliseconds per piece
   const IDLE = 30000;    // repeat after 30 seconds without a click
   const orange = new THREE.MeshStandardMaterial({
     color: 0xff7a00, emissive: 0xff7a00, emissiveIntensity: .8
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 });
 
-/* Five 2D boards for the wallpaper/nature theme: a random one on selection and on each new game */
+/* Five 2D boards for the wallpaper/nature theme: a random one on selection and with each new wallpaper */
 document.addEventListener('DOMContentLoaded', function () {
   // paints one square's texture once, then reuses it as an image
   function texture(base, streak, kind) {
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.head.append(css);
 
   const nature = () => ['wallpapers', 'nature'].includes(document.body.dataset.theme);
-  let last = -1, played = false;
+  let last = -1;
 
   function pickBoard() {
     let n;
@@ -331,10 +331,11 @@ document.addEventListener('DOMContentLoaded', function () {
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
   sync();
 
-  // a new game brings a new board
+  // a new wallpaper brings a new board
+  let wall = document.documentElement.style.getPropertyValue('--wall');
   new MutationObserver(() => {
-    const moves = game.history().length;
-    if (!moves && played && nature()) pickBoard();
-    played = moves > 0;
-  }).observe(document.getElementById('flat'), { childList: true, subtree: true });
+    const now = document.documentElement.style.getPropertyValue('--wall');
+    if (now && now !== wall && nature()) pickBoard();
+    if (now) wall = now;
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 });
