@@ -99,53 +99,6 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   from { background-position: 100% 0; }
   to   { background-position: 0 0; }
 }
-
-/* Songesha Tips popup — match the Chess Tips layout */
-#rules .rules-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0 20px 8px;
-  text-align: left;
-}
-
-#rules .rules-card h2 {
-  flex: none;
-  margin: 14px 0 10px;
-  text-align: center;
-  font-size: 1.2rem;
-}
-
-#rules .body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  line-height: 1.5;
-}
-
-#rules .body ul {
-  margin: 0;
-  padding: 0 6px 0 1.2em;
-  text-align: left;
-}
-
-#rulesClose {
-  position: static !important;
-  flex: none;
-  align-self: center;
-  width: auto !important;
-  height: 32px;
-  margin: 8px 0 0 !important;
-  padding: 0 16px 2px;
-  font-size: .85rem;
-  font-weight: 600;
-  line-height: 1;
-  border-radius: 999px !important;
-  transform: none !important;
-}
- 
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -262,8 +215,21 @@ function draw(){
  }
  put('songesha-save',{P,start,cur,hist,best,lvl});
 }
+let selectColorShimmerTimer=null;
+function shimmerSelectColor(){
+ const button=$('themeBtn');
+ if(!button)return;
+ clearTimeout(selectColorShimmerTimer);
+ button.classList.remove('new-game-shimmer');
+ void button.offsetWidth; // restart the sweep on every new game
+ button.classList.add('new-game-shimmer');
+ selectColorShimmerTimer=setTimeout(()=>button.classList.remove('new-game-shimmer'),1500);
+}
+
 function newGame(){
- if(busy)return;busy=true;$('moves').textContent='Setting up the blocks…';
+ if(busy)return;
+ shimmerSelectColor();
+ busy=true;$('moves').textContent='Setting up the blocks…';
  setTimeout(()=>{const f=generate();start=cur=f.s;best=f.d;hist=[];over=false;busy=false;build()},30);
 }
 function win(){
@@ -479,5 +445,86 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
   }
 })();
 </script>
+
+<style>
+/* Songesha Board button: match the raised, softly bevelled Draughts Board button. */
+body main .controls > #boardBtn {
+  height: 44px;
+  padding: 0 8px 3px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 8px;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255,255,255,var(--hi,.6)) 0,
+    rgba(255,255,255,0) 45%,
+    rgba(0,0,0,var(--lo,.10)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.8),
+    inset 0 -2px 3px rgba(0,0,0,.12),
+    0 3px 0 var(--edge,#aab3c0),
+    0 5px 7px rgba(0,0,0,.2);
+  transition: transform .06s, box-shadow .06s;
+  text-shadow: 0 1px 0 var(--edge,#aab3c0);
+}
+@media (hover:hover) {
+  body main .controls > #boardBtn:hover:not(:disabled):not(:active) {
+    border-color: #2dd4bf;
+    box-shadow:
+      0 0 0 4px rgba(45,212,191,.95),
+      0 0 16px 5px rgba(45,212,191,.6),
+      inset 0 1px 0 rgba(255,255,255,.8),
+      inset 0 -2px 3px rgba(0,0,0,.12),
+      0 3px 0 var(--edge,#aab3c0);
+  }
+}
+body main .controls > #boardBtn:active:not(:disabled) {
+  background-color: var(--on);
+  background-image: none;
+  color: var(--onfg);
+  border-color: var(--on);
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.4), 0 1px 0 var(--edge,#aab3c0);
+  text-shadow: 0 1px 0 rgba(0,0,0,.55);
+}
+
+/* A moving light sweep across Select color whenever a new game starts. */
+#themeBtn.new-game-shimmer {
+  position: relative;
+  isolation: isolate;
+}
+#themeBtn.new-game-shimmer::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 55%;
+  pointer-events: none;
+  border-radius: inherit;
+  clip-path: inset(0 round 999px);
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255,255,255,.12) 25%,
+    rgba(255,255,255,.9) 50%,
+    rgba(255,255,255,.12) 75%,
+    transparent 100%
+  );
+  animation: songeshaColorSweep 1.5s ease-in-out both;
+}
+@keyframes songeshaColorSweep {
+  from { left: -70%; opacity: 0; }
+  15% { opacity: 1; }
+  to { left: 120%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #themeBtn.new-game-shimmer::before { animation: none; }
+}
+</style>
+
 </body>
 </html>
