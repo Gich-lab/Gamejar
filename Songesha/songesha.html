@@ -55,6 +55,26 @@ main[data-board="6"]{--floor:#e6c08a;--grid:rgba(120,60,10,.2)}
 main[data-board="7"]{--floor:#0d98a0;--grid:rgba(255,255,255,.22)}
 main[data-board="8"]{--floor:#4a2450}
 main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
+/* outranks theme.css's #board background, so the chosen board shows */
+body main[data-board] #board{
+ background-color:var(--floor,#2b140a);
+ background-image:linear-gradient(var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px),linear-gradient(90deg,var(--grid,rgba(255,220,170,.12)) 1px,transparent 1px);
+ background-size:16.666% 16.666%;
+ border-radius:6px;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+
+/* the chosen board also colours its own frame; the page keeps Select color */
+#tray{background:linear-gradient(145deg,var(--f1,#b9762f),var(--f2,#5a2a0c) 70%)}
+main[data-board="1"]{--f1:#f0d29a;--f2:#a87a3e}
+main[data-board="2"]{--f1:#3f8f62;--f2:#0f3522}
+main[data-board="3"]{--f1:#3d66a0;--f2:#0c1d36}
+main[data-board="4"]{--f1:#f4f4f0;--f2:#9a9a94}
+main[data-board="5"]{--f1:#7b828c;--f2:#262a30}
+main[data-board="6"]{--f1:#f3d3a0;--f2:#a8702f}
+main[data-board="7"]{--f1:#2fc4cc;--f2:#065a60}
+main[data-board="8"]{--f1:#8a4a94;--f2:#2a1030}
+main[data-board="9"]{--f1:#333a66;--f2:#05070f}
 /* phones in portrait only */
 #only{display:none}
 @media not all and (orientation:portrait) and (pointer:coarse){
