@@ -104,7 +104,6 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   <button id="rulesBtn">Tips</button><button id="boardBtn">Board</button><button id="lvlBtn">Medium</button>
  </div>
  <div class="stats"><span>Best moves <b id="best">–</b></span><span id="info"><button id="hintBtn">Hints off</button></span></div>
-</div>
  <div id="tray"><div id="board" class="songesha-board" aria-label="Songesha board"><div id="exit"></div></div></div>
  <p id="moves">Executed moves: 0</p>
  <div class="tools">
@@ -353,5 +352,26 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
 })();
 </script>
 <script src="../theme.js"></script>
+<script>
+(() => {
+  const hint = document.getElementById('hintBtn');
+  const theme = document.getElementById('themeBtn');
+  if (!hint || !theme) return;
+
+  function syncHintButton() {
+    const style = getComputedStyle(theme);
+    const rect = theme.getBoundingClientRect();
+
+    hint.style.fontSize = style.fontSize;
+    hint.style.padding = style.padding;
+    hint.style.setProperty('width', `${Math.round(rect.width)}px`, 'important');
+    hint.style.setProperty('height', `${Math.round(rect.height)}px`, 'important');
+  }
+
+  new ResizeObserver(syncHintButton).observe(theme);
+  window.addEventListener('resize', syncHintButton);
+  syncHintButton();
+})();
+</script>
 </body>
 </html>
