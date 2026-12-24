@@ -99,6 +99,89 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   from { background-position: 100% 0; }
   to   { background-position: 0 0; }
 }
+
+
+/* =========================================================
+   SONGESHA — RAINBOW THEME PROMPT
+   ========================================================= */
+
+@keyframes songeshaRainbowPulse {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 3px rgba(255, 0, 90, .65))
+      drop-shadow(0 0 7px rgba(255, 150, 0, .45));
+  }
+  25% {
+    filter:
+      drop-shadow(0 0 5px rgba(255, 220, 0, .8))
+      drop-shadow(0 0 11px rgba(100, 255, 0, .5));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 5px rgba(0, 220, 255, .8))
+      drop-shadow(0 0 11px rgba(0, 100, 255, .5));
+  }
+  75% {
+    filter:
+      drop-shadow(0 0 5px rgba(180, 0, 255, .8))
+      drop-shadow(0 0 11px rgba(255, 0, 180, .5));
+  }
+}
+
+/* Select color — glow while waiting for a theme selection */
+#themeBtn.songesha-theme-prompt {
+  animation: songeshaRainbowPulse 2.8s ease-in-out infinite !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Keep the theme dial's rainbow ring moving while prompted */
+#themeBtn.songesha-theme-prompt::after {
+  animation-duration: 2.8s !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* =========================================================
+   SONGESHA — ROTATING THEME BORDER AROUND THE BOARD
+   ========================================================= */
+
+#board::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 10;
+  padding: 3px;
+  border-radius: 9px;
+  pointer-events: none;
+
+  background: conic-gradient(
+    from 0deg,
+    #ff1744,
+    #ff9100,
+    #ffee00,
+    #00e676,
+    #00e5ff,
+    #2979ff,
+    #d500f9,
+    #ff1744
+  );
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+
+  animation: songeshaBoardRotation 12s linear infinite;
+}
+
+@keyframes songeshaBoardRotation {
+  to {
+    transform: rotate(360deg);
+  }
+} 
+ 
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -228,10 +311,26 @@ function shimmerSelectColor(){
 
 function newGame(){
  if(busy)return;
- shimmerSelectColor();
- busy=true;$('moves').textContent='Setting up the blocks…';
- setTimeout(()=>{const f=generate();start=cur=f.s;best=f.d;hist=[];over=false;busy=false;build()},30);
+
+ /* Remind the player to choose a theme */
+ if(window.songeshaStartThemePrompt){
+   window.songeshaStartThemePrompt();
+ }
+
+ busy=true;
+ $('moves').textContent='Setting up the blocks…';
+
+ setTimeout(()=>{
+   const f=generate();
+   start=cur=f.s;
+   best=f.d;
+   hist=[];
+   over=false;
+   busy=false;
+   build();
+ },30);
 }
+ 
 function win(){
  over=true;draw();
  const list=get('songesha-scores',[]);list.unshift({m:hist.length,b:best,l:LEVELS[lvl][0],t:Date.now()});put('songesha-scores',list.slice(0,50));
@@ -390,59 +489,68 @@ if(saved&&saved.P){({P,start,cur,hist,best,lvl}=saved);over=false;build()}else n
 <script>
 (() => {
   const hint = document.getElementById('hintBtn');
-  if (!hint) return;
+  const theme = document.getElementById('themeBtn');
+  const newBtn = document.getElementById('new');
 
-  let theme = null;
-  let resizeObserver = null;
+  if (!hint || !theme || !newBtn) return;
 
+  /* Match Hints off to the Select color button */
   function syncHintButton() {
-    theme = document.getElementById('themeBtn');
-    if (!theme) return;
-
     const style = getComputedStyle(theme);
     const rect = theme.getBoundingClientRect();
-    const properties = [
-      'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
-      'lineHeight', 'letterSpacing', 'textTransform',
-      'color', 'backgroundColor', 'backgroundImage',
-      'backgroundPosition', 'backgroundSize', 'backgroundRepeat',
-      'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
-      'borderRadius', 'boxShadow', 'textShadow', 'paddingTop',
-      'paddingRight', 'paddingBottom', 'paddingLeft'
-    ];
 
-    properties.forEach(property => {
-      const cssName = property.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
-      hint.style.setProperty(cssName, style[property]);
-    });
+    hint.style.fontSize = style.fontSize;
+    hint.style.padding = style.padding;
 
-    hint.style.setProperty('width', `${Math.round(rect.width)}px`, 'important');
-    hint.style.setProperty('height', `${Math.round(rect.height)}px`, 'important');
+    hint.style.setProperty(
+      'width',
+      `${Math.round(rect.width)}px`,
+      'important'
+    );
+
+    hint.style.setProperty(
+      'height',
+      `${Math.round(rect.height)}px`,
+      'important'
+    );
   }
 
-  function attachThemeObserver() {
-    const currentTheme = document.getElementById('themeBtn');
-    if (!currentTheme) return false;
-
-    theme = currentTheme;
-    if (resizeObserver) resizeObserver.disconnect();
-    resizeObserver = new ResizeObserver(syncHintButton);
-    resizeObserver.observe(theme);
-    syncHintButton();
-    return true;
-  }
-
-  if (!attachThemeObserver()) {
-    const observer = new MutationObserver(() => {
-      if (attachThemeObserver()) observer.disconnect();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-
+  new ResizeObserver(syncHintButton).observe(theme);
   window.addEventListener('resize', syncHintButton);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncHintButton);
+  syncHintButton();
+
+  /* Start the rainbow prompt for every new game */
+  window.songeshaStartThemePrompt = () => {
+    theme.classList.add('songesha-theme-prompt');
+  };
+
+  /* Stop the prompt after an actual theme selection */
+  function stopThemePrompt() {
+    theme.classList.remove('songesha-theme-prompt');
   }
+
+  /*
+     The shared theme dial uses #themes.
+     A click on one of its theme choices ends the prompt.
+  */
+  document.addEventListener('click', e => {
+    const choice = e.target.closest('#themes button');
+
+    if (choice) {
+      stopThemePrompt();
+    }
+  });
+
+  /* Also detect changes made by theme.js */
+  const observer = new MutationObserver(() => {
+    stopThemePrompt();
+  });
+
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+  });
+
 })();
 </script>
 
