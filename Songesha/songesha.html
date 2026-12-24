@@ -79,7 +79,7 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
- 
+
 #new.glow {
   background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
   background-size: 200% 100% !important;
@@ -92,8 +92,7 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
 
 @keyframes updateFlow {
   to { background-position: 0 0; }
-} 
- 
+}
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -244,17 +243,23 @@ $('lvlBtn').onclick=()=>{list('lvlList',Object.entries(LEVELS).map(([k,v])=>[k,v
 $('hintBtn').onclick=()=>{hints=!hints;if(!busy)draw()};
 $('undo').onclick=()=>{if(hist.length&&!over&&!busy){cur=hist.pop();draw()}};
 $('erase').onclick=()=>{if(!busy)ask('Reset this puzzle?',()=>{cur=start;hist=[];over=false;draw()})};
-//$('new').onclick=()=>{if(waiting){updating=true;waiting.postMessage({type:'SKIP_WAITING'});return}ask('Start a new game?',newGame)};
-$('new').onclick = () => {
-  if (waiting) {
-    updating = true;
-    $('new').textContent = 'Updating…';
-    $('new').classList.remove('glow');
-    waiting.postMessage({ type: 'SKIP_WAITING' });
-    return;
+
+$('new').onclick=()=>{
+ if(updateReady&&waitingWorker){
+  updating=true;
+  $('new').textContent='Updating…';
+  $('new').classList.remove('glow');
+
+  if(waitingWorker.state==='installed'){
+   waitingWorker.postMessage({type:'SKIP_WAITING'});
+  }else{
+   location.reload();
   }
-  ask('Start a new game?', newGame);
+  return;
+ }
+ ask('Start a new game?',newGame);
 };
+
 $('again').onclick=()=>{open();newGame()};
 function showScores(){
  const a=get('songesha-scores',[]);
@@ -272,16 +277,65 @@ function setWallpaper(i){
 }
 function updateTimerTint(){}
 
-/* ---- updates: New game glows until the player taps it ---- */
-let waiting=null,updating=false;
-if('serviceWorker'in navigator){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
- navigator.serviceWorker.register('songesha_sw.js').then(reg=>{
-  const offer=w=>{if(w&&navigator.serviceWorker.controller){waiting=w;$('new').textContent='Update';$('new').classList.add('glow')}};
-  offer(reg.waiting);
-  reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
-  setInterval(()=>{if(!document.hidden&&navigator.onLine)reg.update()},120000);
+/* ---- service-worker updates: only the New game button activates an update ---- */
+let updateReady=false;
+let waitingWorker=null;
+let updating=false;
+
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(updating)location.reload();
+ });
+
+ navigator.serviceWorker.ready.then(registration=>{
+  const offerUpdate=worker=>{
+   if(!worker)return;
+
+   waitingWorker=worker;
+   updateReady=true;
+   $('new').textContent='New game';
+   $('new').classList.add('glow');
+   $('new').setAttribute('aria-label','New game, update available');
+  };
+
+  const watch=worker=>{
+   if(!worker)return;
+
+   const check=()=>{
+    if(worker.state==='installed'&&navigator.serviceWorker.controller){
+     offerUpdate(worker);
+    }
+   };
+
+   check();
+   worker.addEventListener('statechange',check);
+  };
+
+  if(registration.waiting)offerUpdate(registration.waiting);
+  watch(registration.installing);
+
+  registration.addEventListener('updatefound',()=>{
+   watch(registration.installing);
+  });
  }).catch(()=>{});
+
+ const checkForUpdate=()=>{
+  navigator.serviceWorker.ready
+   .then(registration=>registration.update())
+   .catch(()=>{});
+ };
+
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)checkForUpdate();
+ });
+
+ setInterval(()=>{
+  if(!document.hidden&&navigator.onLine)checkForUpdate();
+ },2*60*1000);
+
+ addEventListener('load',()=>{
+  navigator.serviceWorker.register('songesha_sw.js').catch(()=>{});
+ });
 }
 
 /* ---- start ---- */
