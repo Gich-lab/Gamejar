@@ -1,5 +1,5 @@
 /* Songesha service worker. Change VERSION for every release. */
-const VERSION = 'songesha-v1.4';
+const VERSION = 'songesha-v1.5';
 const FILES = ['./songesha.html', '../theme.css', '../theme.js', '../confetti.js', '../sudoku_email_icon.png'];
 
 self.addEventListener('install', e => e.waitUntil(
