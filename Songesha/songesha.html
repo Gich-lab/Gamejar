@@ -37,8 +37,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:1.5px solid va
 .rules-card{width:100%;max-width:340px;max-height:calc(100dvh - 60px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:32px;padding:18px 20px;text-align:center}
 .rules-card h2{margin:0 0 10px;font-size:1.2rem}
 .rules-card ul{text-align:left;line-height:1.5;padding-left:1.2em}
-#rules .body,
-#rules .body ul {font-weight: 400;}
+
 .lvl-list{display:flex;flex-direction:column;gap:8px}
 .lvl-list button,.score-actions button{height:40px;font-weight:600}
 .lvl-list button.on{background:var(--on);color:var(--onfg)}
@@ -70,6 +69,10 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
   justify-content: flex-start;
 }
 
+ /*rules for the tips popup*/
+#rules .body,
+#rules .body ul {font-weight:400}
+ 
 #hintBtn {
   position: absolute;
   top: 50%;
