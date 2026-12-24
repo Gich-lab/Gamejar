@@ -1,5 +1,5 @@
 /* Songesha service worker. Change VERSION for every release. */
-const VERSION = 'songesha-v1.7';
+const VERSION = 'songesha-v1.8';
 const FILES = [
   './songesha.html',
   '../theme.css',
