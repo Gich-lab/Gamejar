@@ -61,8 +61,40 @@ main[data-board="9"]{--floor:#0b0e1a;--grid:rgba(120,140,255,.22)}
  body>*:not(#only){display:none!important}
  #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
+
+#new.glow {
+  background-image: linear-gradient(90deg, #22c55e, #22d3ee, #22c55e) !important;
+  background-size: 200% 100% !important;
+  animation: updateFlow 3s linear infinite;
+  box-shadow:
+    0 0 8px rgba(34, 211, 238, .45),
+    0 0 18px rgba(34, 197, 94, .30),
+    0 0 30px rgba(34, 211, 238, .18) !important;
+}
+
+@keyframes updateFlow {
+  to { background-position: 0 0; }
+} 
+ 
 </style>
 <link rel="stylesheet" href="../theme.css">
+/* Match Hints to Select color */
+#hintBtn,
+#themeBtn {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 12px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  box-shadow: none;
+  text-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 </head>
 <body data-theme="brown">
 <p id="only">📱 Songesha is made for phones. Please open it on your phone and hold it upright.</p>
@@ -211,7 +243,17 @@ $('lvlBtn').onclick=()=>{list('lvlList',Object.entries(LEVELS).map(([k,v])=>[k,v
 $('hintBtn').onclick=()=>{hints=!hints;if(!busy)draw()};
 $('undo').onclick=()=>{if(hist.length&&!over&&!busy){cur=hist.pop();draw()}};
 $('erase').onclick=()=>{if(!busy)ask('Reset this puzzle?',()=>{cur=start;hist=[];over=false;draw()})};
-$('new').onclick=()=>{if(waiting){updating=true;waiting.postMessage({type:'SKIP_WAITING'});return}ask('Start a new game?',newGame)};
+//$('new').onclick=()=>{if(waiting){updating=true;waiting.postMessage({type:'SKIP_WAITING'});return}ask('Start a new game?',newGame)};
+$('new').onclick = () => {
+  if (waiting) {
+    updating = true;
+    $('new').textContent = 'Updating…';
+    $('new').classList.remove('glow');
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+    return;
+  }
+  ask('Start a new game?', newGame);
+};
 $('again').onclick=()=>{open();newGame()};
 function showScores(){
  const a=get('songesha-scores',[]);
