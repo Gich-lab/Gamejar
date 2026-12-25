@@ -631,5 +631,34 @@ body .blk.key i::after {
     linear-gradient(160deg, #fff0ad, #d8a228 55%, #9b6a0c);
 }
 </style> 
+
+<style>
+/* Nature theme: same buttons as the other themes  */
+body[data-theme=wallpapers]{--btn:rgba(255,255,255,.92);--bline:rgba(18,48,58,.14);--accent:#0ea5b7}
+body[data-theme=wallpapers] button{
+  background-color:var(--btn);
+  background-image:linear-gradient(to bottom,rgba(255,255,255,.3),rgba(255,255,255,.06) 50%,rgba(0,0,0,.1));
+  color:var(--ink);border:1px solid var(--bline);border-radius:12px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.3);
+}
+body[data-theme=wallpapers] .tools button{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.2);
+}
+body[data-theme=wallpapers] button:active:not(:disabled){
+  transform:translateY(1px);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);
+}
+</style>
+<script>
+/* Nature theme: a different wallpaper on every new game */
+(() => {
+  const previous = newGame;
+  newGame = function () {
+    if (!busy) setWallpaper((wallIdx + 1 + rnd(11)) % 12);
+    previous();
+  };
+})();
+</script> 
 </body>
 </html>
