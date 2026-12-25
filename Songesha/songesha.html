@@ -120,11 +120,11 @@ main[data-board="9"]{--side:#8a4a20}
 </main>
 
 <div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2>
- <div class="body"><ul><li>Slide the ★ block out through the glowing exit on the right.</li>
+ <div class="body"><ul><li>Slide the ▶&#xFE0E; block out through the glowing exit on the right.</li>
                        <li>Wide blocks move sideways. Tall blocks move up and down.</li>
                        <li>One slide counts as one move, however far it goes.</li>
                        <li>Hints on shows the next best block and its direction.</li>
-                       <li>Start by asking what stands between the ★ block and the exit.</li>
+                       <li>Start by asking what stands between the ▶&#xFE0E; block and the exit.</li>
                        <li>Haya anza game! Ukishindwa usilaumu simu, shida ni wewe! 🤣</li>
                        </ul></div><button type="button" id="rulesClose" class="x">Close</button></div></div>
 <div id="levels" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="lvl-list" id="lvlList"></div></div></div>
@@ -621,6 +621,15 @@ body #boards .dial {
 body #boards .dial { min-width: 224px }  /* room for the pill edges and shadows */
 body #boards .dial-item { border-radius: 999px !important }
 </style> 
- 
+
+<style>
+/* play sign on the main block, drawn in CSS */
+body .blk.key i::after {
+  content: "";
+  background:
+    conic-gradient(from 239deg at 100% 50%, #4a2300 62deg, transparent 0) 55% 50% / 15px 18px no-repeat,
+    linear-gradient(160deg, #fff0ad, #d8a228 55%, #9b6a0c);
+}
+</style> 
 </body>
 </html>
