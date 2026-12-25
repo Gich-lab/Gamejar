@@ -90,8 +90,7 @@ main[data-board="9"]{--side:#8a4a20}
  body>*:not(#only){display:none!important}
  #only{display:block;margin:auto;text-align:center;font-weight:700}
 }
-</style>
-<style>
+
 .stats #info{justify-self:end;text-align:right;white-space:nowrap}
 #new.glow{background-image:linear-gradient(90deg,#22c55e,#22d3ee,#22c55e)!important;background-size:200% 100%!important;animation:updateFlow 3s linear infinite;box-shadow:0 0 8px rgba(34,211,238,.45),0 0 18px rgba(34,197,94,.3)!important}
 @keyframes updateFlow{from{background-position:100% 0}to{background-position:0 0}}
@@ -100,6 +99,7 @@ main[data-board="9"]{--side:#8a4a20}
 #rules .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;line-height:1.5;font-weight:400}
 #rules .body ul{margin:0;padding:0 6px 0 1.2em}
 #rulesClose{position:static!important;flex:none;align-self:center;width:auto!important;height:32px;margin:8px 0 0!important;padding:0 16px 2px;font-size:.85rem;font-weight:600;transform:none!important}
+
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -483,5 +483,125 @@ body #boards .rules-card { width: fit-content; max-width: 260px; overflow: hidde
   apply();
 })();
 </script>
+
+<style>
+/* floor textures for boards 1-8 (walnut and cherry keep their wood) */
+body main.floored[data-board] #board{
+ background-color:var(--floor);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.2)),var(--floortex);
+ background-size:16.666% 16.666%,16.666% 16.666%,100% 100%,100% 100%;
+}
+</style>
+<script>
+/* paints each floor once, the first time its board is chosen */
+(() => {
+  const S = 600;
+  let x, seed;
+  const rnd = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (seed / 2147483647) * (a - b); };
+  const fill = c => { x.fillStyle = c; x.fillRect(0, 0, S, S); };
+  const blot = (n, min, max, rgb, alpha) => {
+    for (let i = 0; i < n; i++) {
+      const px = rnd(S), py = rnd(S), r = rnd(max, min), g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(${rgb},${alpha})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+    }
+  };
+  const speck = (n, rgb, alpha, size = 1.5) => {
+    for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${rgb},${rnd(alpha)})`; x.fillRect(rnd(S), rnd(S), size, size); }
+  };
+  /* a wandering line: wood grain, marble and stone veins */
+  const vein = (px, py, angle, wander, width, colour, steps) => {
+    x.strokeStyle = colour; x.lineWidth = width; x.beginPath(); x.moveTo(px, py);
+    for (let i = 0; i < steps; i++) {
+      angle += rnd(wander, -wander); px += Math.cos(angle) * 14; py += Math.sin(angle) * 14; x.lineTo(px, py);
+    }
+    x.stroke();
+  };
+  const grain = (dark, light, n) => {
+    for (let i = 0; i < n; i++) {
+      const y = rnd(S), phase = rnd(6), amp = rnd(7, 1);
+      x.strokeStyle = rnd() < .65 ? `rgba(${dark},${rnd(.3, .06)})` : `rgba(${light},${rnd(.2, .05)})`;
+      x.lineWidth = rnd(3, .5); x.beginPath();
+      for (let px = 0; px <= S; px += 20) x.lineTo(px, y + Math.sin(px / 110 + phase) * amp);
+      x.stroke();
+    }
+  };
+
+  const PAINT = {
+    1() { /* maple: pale figured wood */
+      fill('#a8742f'); blot(40, 40, 140, '255,215,140', .18); grain('80,40,5', '255,225,170', 170);
+      for (let px = 0; px < S; px += rnd(34, 14)) { x.fillStyle = `rgba(255,230,180,${rnd(.09)})`; x.fillRect(px, 0, rnd(12, 4), S); }
+    },
+    2() { /* emerald felt: matted fibres */
+      fill('#08603a'); blot(50, 40, 120, '0,0,0', .12);
+      for (let i = 0; i < 9000; i++) vein(rnd(S), rnd(S), rnd(6.3), .9, .8, rnd() < .5 ? 'rgba(140,230,170,.16)' : 'rgba(0,25,10,.22)', 1);
+    },
+    3() { /* sapphire: cut facets */
+      fill('#0a2a6b');
+      const n = 6, w = S / n, pts = [];
+      for (let r = 0; r <= n; r++) { pts[r] = []; for (let c = 0; c <= n; c++) pts[r][c] = [c * w + (c % n ? rnd(34, -34) : 0), r * w + (r % n ? rnd(34, -34) : 0)]; }
+      const tri = (...p) => {
+        x.beginPath(); p.forEach(q => x.lineTo(...q)); x.closePath();
+        x.fillStyle = rnd() < .5 ? `rgba(90,160,255,${rnd(.28)})` : `rgba(0,0,30,${rnd(.4)})`; x.fill();
+        x.strokeStyle = 'rgba(180,215,255,.14)'; x.lineWidth = 1; x.stroke();
+      };
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+        tri(a, b, e); tri(a, e, d);
+      }
+      speck(120, '220,240,255', .7, 2);
+    },
+    4() { /* marble: cool grey with veins */
+      fill('#66717b'); blot(70, 30, 130, '235,240,245', .16); blot(40, 30, 100, '20,30,40', .18);
+      for (let i = 0; i < 9; i++) {
+        const px = rnd(S), a = rnd(1.3, .5), keep = seed;
+        vein(px, -20, a, .45, rnd(9, 5), 'rgba(235,240,245,.1)', 60); seed = keep;
+        vein(px, -20, a, .45, rnd(2, .7), 'rgba(245,248,250,.45)', 60);
+      }
+      speck(5000, '20,25,30', .2);
+    },
+    5() { /* slate: split layers */
+      fill('#262d36'); blot(90, 25, 110, '110,125,140', .16); blot(60, 25, 90, '0,0,0', .25);
+      for (let i = 0; i < 90; i++) vein(rnd(S, -100), rnd(S), rnd(.25, -.05), .14, rnd(2.5, .5), rnd() < .5 ? 'rgba(170,185,200,.13)' : 'rgba(0,0,0,.35)', rnd(22, 5));
+      speck(9000, '200,215,230', .2);
+    },
+    6() { /* sandalwood: tight warm grain */
+      fill('#8a4a14'); blot(30, 60, 170, '230,140,60', .18); grain('65,22,0', '255,190,110', 320); speck(2500, '60,20,0', .35);
+    },
+    7() { /* turquoise: stone with dark matrix */
+      fill('#006d76'); blot(80, 20, 90, '70,215,205', .24); blot(50, 20, 80, '0,45,60', .3);
+      for (let i = 0; i < 26; i++) vein(rnd(S), rnd(S), rnd(6.3), .9, rnd(2.6, .6), 'rgba(35,25,10,.55)', rnd(24, 6));
+      speck(4000, '20,30,20', .3);
+    },
+    8() { /* royal plum: velvet with a damask diamond */
+      fill('#4c0d63'); blot(30, 80, 200, '190,90,220', .2); blot(20, 80, 180, '10,0,20', .3);
+      x.strokeStyle = 'rgba(235,190,255,.1)'; x.lineWidth = 2;
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        const cx = c * 100 + 50, cy = r * 100 + 50;
+        for (const d of [42, 24]) { x.beginPath(); x.moveTo(cx, cy - d); x.quadraticCurveTo(cx, cy, cx + d, cy); x.quadraticCurveTo(cx, cy, cx, cy + d); x.quadraticCurveTo(cx, cy, cx - d, cy); x.quadraticCurveTo(cx, cy, cx, cy - d); x.stroke(); }
+      }
+      speck(14000, '255,220,255', .12); speck(9000, '15,0,25', .3);
+    }
+  };
+
+  const main = document.querySelector('main'), made = {};
+  function apply() {
+    const i = +main.dataset.board;
+    main.classList.toggle('floored', !!PAINT[i]);
+    if (!PAINT[i]) return;
+    if (!made[i]) {
+      const c = document.createElement('canvas');
+      c.width = c.height = S; x = c.getContext('2d'); seed = 1000 + i;
+      PAINT[i]();
+      made[i] = `url(${c.toDataURL('image/jpeg', .9)})`;
+    }
+    main.style.setProperty('--floortex', made[i]);
+  }
+  new MutationObserver(apply).observe(main, { attributes: true, attributeFilter: ['data-board'] });
+  apply();
+})();
+</script>
+
+ 
 </body>
 </html>
