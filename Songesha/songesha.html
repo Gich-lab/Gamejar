@@ -99,7 +99,7 @@ main[data-board="9"]{--side:#8a4a20}
 #rules .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;line-height:1.5;font-weight:400}
 #rules .body ul{margin:0;padding:0 6px 0 1.2em}
 #rulesClose{position:static!important;flex:none;align-self:center;width:auto!important;height:32px;margin:8px 0 0!important;padding:0 16px 2px;font-size:.85rem;font-weight:600;transform:none!important}
-
+ 
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -120,7 +120,13 @@ main[data-board="9"]{--side:#8a4a20}
 </main>
 
 <div id="rules" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="rules-card"><h2>How to play</h2>
- <div class="body"><ul><li>Slide the ★ block out through the glowing exit on the right.</li><li>Wide blocks move sideways. Tall blocks move up and down.</li><li>One slide counts as one move, however far it goes.</li><li>Hints on shows the next best block and its direction.</li><li>Start by asking what stands between the ★ block and the exit.</li></ul></div><button type="button" id="rulesClose" class="x">Close</button></div></div>
+ <div class="body"><ul><li>Slide the ★ block out through the glowing exit on the right.</li>
+                       <li>Wide blocks move sideways. Tall blocks move up and down.</li>
+                       <li>One slide counts as one move, however far it goes.</li>
+                       <li>Hints on shows the next best block and its direction.</li>
+                       <li>Start by asking what stands between the ★ block and the exit.</li>
+                       <li>Haya anza game! Ukishindwa usilaumu simu, shida ni wewe! 🤣</li>
+                       </ul></div><button type="button" id="rulesClose" class="x">Close</button></div></div>
 <div id="levels" hidden><div class="rules-card"><h2>Choose difficulty</h2><div class="lvl-list" id="lvlList"></div></div></div>
 <div id="boards" hidden><div class="rules-card"><h2>Choose board</h2><div class="lvl-list" id="boardList"></div></div></div>
 <div id="scores" hidden><div class="rules-card"><h2>Finished games</h2><div id="scoreList"></div><div class="score-actions"><button id="scoresClear">Clear scores</button><button class="x">Close</button></div></div></div>
@@ -602,6 +608,19 @@ body main.floored[data-board] #board{
 })();
 </script>
 
+<style>
+/* Board dial: rounded pills, no box around the wheel */
+body #boards #boardList,
+body #boards .dial {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body #boards .dial { min-width: 224px }  /* room for the pill edges and shadows */
+body #boards .dial-item { border-radius: 999px !important }
+</style> 
  
 </body>
 </html>
