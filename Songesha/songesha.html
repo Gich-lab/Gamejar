@@ -651,14 +651,25 @@ body[data-theme=wallpapers] button:active:not(:disabled){
 }
 </style>
 <script>
-/* Nature theme: a different wallpaper on every new game */
+/* Nature theme: new wallpaper each game, loaded in advance */
 (() => {
+  let next, img;
+  const nature = () => document.body.dataset.theme === 'wallpapers';
+  function queue() {
+    if (!nature()) return;
+    next = (Math.max(wallIdx, 0) + 1 + rnd(11)) % 12;
+    img = new Image();
+    img.src = `../Sudoku_images_portrait/img${next + 1}.jpg`;
+    if (img.decode) img.decode().catch(() => {});
+  }
   const previous = newGame;
   newGame = function () {
-    if (!busy) setWallpaper((wallIdx + 1 + rnd(11)) % 12);
+    if (!busy && nature()) { setWallpaper(next ?? rnd(12)); queue(); }
     previous();
   };
+  new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  queue();
 })();
-</script> 
+</script>
 </body>
 </html>
