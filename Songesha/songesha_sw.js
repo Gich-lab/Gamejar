@@ -1,5 +1,5 @@
 /* Songesha service worker. Change VERSION for every release. */
-const VERSION = 'songesha-v3.3';
+const VERSION = 'songesha-v3.4';
 const CACHE_PREFIX = 'songesha-';
 const FILES = [
   './songesha.html',
