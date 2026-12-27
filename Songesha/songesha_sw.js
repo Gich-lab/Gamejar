@@ -2,6 +2,7 @@
 const VERSION = 'songesha-v3.9';
 const CACHE_PREFIX = 'songesha-';
 const FILES = [
+  './',
   './index.html',
   '../theme.css',
   '../theme.js',
