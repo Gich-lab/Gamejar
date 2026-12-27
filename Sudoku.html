@@ -214,6 +214,12 @@ button:disabled{opacity:.3;cursor:default}
   #rules .rules-card{max-height:calc(100dvh - 80px)}
 }
 
+/* Help popup: title and Close stay put, only the list scrolls */
+#rules .rules-card{display:flex;flex-direction:column;overflow:hidden}
+#rules h2{flex:none;text-align:center}
+#rules ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#rulesClose{flex:none;align-self:center;margin-top:12px;min-width:120px}
+  
 /* score history */
 .score-row{padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 /*#scores{padding-top:70px}*/
@@ -367,45 +373,6 @@ button:disabled{
   text-shadow:none;
 }
 
-/* Occurrence: dark fill wipes in from the centre when toggled on *//*
-#counts{
-  position:relative;
-  overflow:hidden;
-  isolation:isolate; /* keeps the circle behind the text, above the button face 
-  transition:transform .06s,box-shadow .06s,color .3s .1s,border-color .3s;
-}
-
-/* the circle (grows from 0 to cover the whole button, even when it is wide) 
-#counts::before{
-  content:"";
-  position:absolute;left:50%;top:50%;
-  width:140%;aspect-ratio:1;
-  border-radius:50%;
-  background:var(--on);
-  transform:translate(-50%,-50%) scale(0);
-  transition:transform 400ms cubic-bezier(.8,0,.2,1);   /* same easing as btn-121 
-  z-index:-1;
-  pointer-events:none;
-}
-#counts[aria-pressed=true]::before{
-  transform:translate(-50%,-50%) scale(1);
-}
-
-/* the face stays light; the circle supplies the dark. Text colour follows the state. 
-#counts,
-#counts:active:not(:disabled){
-  background-color:var(--btn);
-  background-image:var(--shade);
-  color:var(--ink);
-}
-#counts[aria-pressed=true],
-#counts[aria-pressed=true]:active:not(:disabled){
-  background-color:var(--btn);
-  background-image:var(--shade);
-  color:var(--onfg);
-  border-color:var(--on);
-}*/
-
 /* confirm + finished popups sit above the Info/Close button */
 #confirm,#win{z-index:22}
 #confirm .rules-card{max-width:340px}
@@ -548,32 +515,6 @@ body[data-theme=wallpapers].wall .timer.dark{
   --base:#17243a;
   --glint:#fff;
 }
-
-/*body.wall .timer.dark{
-  --base:#17243a;
-  --glint:#fff;
-}*/
-  
-  /*
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .timer,
-  body.wall .timer{
-    background-image:linear-gradient(100deg,
-      var(--base) 0%, var(--base) 37%,
-      color-mix(in srgb,var(--base) 55%,var(--glint)) 43%,
-      var(--glint) 50%,
-      color-mix(in srgb,var(--base) 55%,var(--glint)) 57%,
-      var(--base) 63%, var(--base) 100%);
-    background-size:400% 100%;               /* lets the band rest fully off the digits *//*
-    background-position:100% center;
-    -webkit-background-clip:text;
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
-    text-shadow:none;
-    /* no animation here: theme.js adds .shine for each pass */ /*
-  }
-}
-*/
 
 /* plain colour first: this is what old browsers (LG TVs) show */
 .timer{color:var(--ink)}
@@ -745,7 +686,6 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
   <div id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
     <div class="rules-card">
       <h2 id="rulesTitle">How to play</h2>
-      <button id="rulesClose" type="button">Close</button>
       <ul>
         <li>Sudoku is a logic puzzle: every cell has exactly one solution and you can find it by deduction alone. No guessing or math is needed.</li>
         <li>Fill the grid so every row, column and 3×3 box has the numbers 1 to 9, once each.</li>
@@ -753,11 +693,12 @@ body:has(:is(#rules,#scores,#confirm,#levels,#win):not([hidden])) .timer{
         <li>Tap a cell, then tap a number. Wrong numbers turn red with an X drawn over the cell.</li>
         <li>The grey area around a selected cell is where the number cannot be repeated.</li>
         <li>Stuck? Use Hint. Made a slip? Use Undo. Numbers left? Use Numbers left.</li>
-        <li><strong>Fun fact: </strong>This Sudoku has over 5 billion trillions unique games! You'll never play the same game twice!</li>
+        <li><strong>Fun fact: </strong>This Sudoku has over 5 billion trillion unique games! You'll never play the same game twice!</li>
         <li><strong><span style="background:#22d3ee;color:#06232a;padding:0 5px;border-radius:4px">New game color?</span></strong><br>
         An update is ready. Tap it when you're ready to start a new game and enjoy the latest updates.</li>
         <li>Ready to make some clever moves? Let's see.. 😆</li>
       </ul>
+      <button id="rulesClose" type="button">Close</button>
     </div>
   </div>
   <div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
