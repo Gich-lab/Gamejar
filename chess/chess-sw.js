@@ -8,12 +8,14 @@
  */
 
 // Change VERSION for every release. Replaced an animation? Change PUG_VERSION and VERSION.
-const VERSION = 'chess-3d-v10.9';
+const VERSION = 'chess-3d-v11.0';
 const CACHE_NAME = `chess-3d-${VERSION}`;
 const PUG_CACHE = 'chess-3d-pugs-v1';   // this is the PUG_VERSION - change when new pugs are added
 
 // Essential resources relative to the Chess HTML directory.
 const CORE_ASSETS = [
+  './',
+  './index.html',
   './three.min.js',
   './chess.js',
   './chess-polish.js',
@@ -108,8 +110,8 @@ self.addEventListener('fetch', event => {
 
   const cacheKey = keyFor(request.url);
 
-  // HTML: network first
-  if (request.mode === 'navigate') {
+  // HTML: network first 
+  /*if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
@@ -145,7 +147,7 @@ self.addEventListener('fetch', event => {
       }
     })());
     return;
-  }
+  }*/
 
   // Images and other assets: cache first
   event.respondWith((async () => {
