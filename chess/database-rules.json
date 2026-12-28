@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "games": {
+      "$room": {
+        ".read": "auth != null",
+        "white": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "black": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('white').exists() && data.parent().child('white').val() !== auth.uid"
+        },
+        "moves": {
+          ".write": "auth != null && newData.exists() && data.parent().child('black').exists() && ((!data.exists() && data.parent().child('white').val() === auth.uid && newData.val().length === 5) || (data.exists() && newData.val().length === data.val().length + 5 && newData.val().beginsWith(data.val()) && ((data.parent().child('white').val() === auth.uid && data.val().length % 10 === 0) || (data.parent().child('black').val() === auth.uid && data.val().length % 10 === 5))))",
+          ".validate": "newData.isString() && newData.val().length <= 3000 && newData.val().matches(/^([a-h][1-8][a-h][1-8][qrbn-])*$/)"
+        }
+      }
+    }
+  }
+}
