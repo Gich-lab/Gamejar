@@ -281,52 +281,36 @@
     background: rgba(4,18,48,.75);
   }
 
-	  /* ===== Landscape: 2 x 2 layout ===== */
-	@media (orientation: landscape) and (min-width: 600px) {
-	  body {
-		padding:
-		  max(12px, env(safe-area-inset-top))
-		  max(24px, env(safe-area-inset-right))
-		  max(12px, env(safe-area-inset-bottom))
-		  max(24px, env(safe-area-inset-left));
-	  }
+	main { width: min(420px, 100%); }
+	.intro { text-wrap: balance; }   /* no lone "TV." */
+	.games { display: grid; gap: 16px; margin-bottom: 18px; }
 	
-	  main {
-	    width: min(760px, 100%);
-	    display: grid;
-	    grid-template-columns: repeat(2, minmax(0, 1fr));
-	    column-gap: 28px;
-	    align-content: center;
-	  }
+	.game {
+	  justify-content: flex-start;
+	  gap: 16px;
+	  padding: 18px 22px;
+	  border-radius: 22px;
+	  border-left: 6px solid var(--accent);
+	}
+	.game::before { border-radius: 20px 20px 50% 50%; }
+	.icon { font-size: 2.2rem; width: 44px; }
+	.label small { display: block; font-size: .85rem; font-weight: 400; opacity: .85; }
 	
-	  h1, .intro, .note { grid-column: 1 / -1; }
-	  h1     { grid-row: 1; margin: 0 0 6px; }
-	  .intro { grid-row: 2; margin: 0 0 18px; }
-	  .note  { grid-row: 7; margin: 0; padding: 10px 16px; }
+	.chess    { --accent: #b79cff; }
+	.sudoku   { --accent: #4fb4ff; }
+	.draughts { --accent: #ff9f43; }
+	.songesha { --accent: #7ee081; }
 	
-	  .game  { padding: 14px 22px; }
-	  .about { margin: 9px 0 16px; }
-	
-	  /* Chess | Sudoku */
-	  a.game:nth-of-type(1) { grid-area: 3 / 1; }
-	  a.game:nth-of-type(2) { grid-area: 3 / 2; }
-	  p.about:nth-of-type(2) { grid-area: 4 / 1; }
-	  p.about:nth-of-type(3) { grid-area: 4 / 2; }
-	
-	  /* Draughts | Songesha */
-	  a.game:nth-of-type(3) { grid-area: 5 / 1; }
-	  a.game:nth-of-type(4) { grid-area: 5 / 2; }
-	  p.about:nth-of-type(4) { grid-area: 6 / 1; }
-	  p.about:nth-of-type(5) { grid-area: 6 / 2; }
+	.icon.disc {
+	  height: 44px;
+	  border-radius: 50%;
+	  background: radial-gradient(circle, #ffc27a 30%, #a85a06 33% 40%, #f59a23 43%);
+	  box-shadow: 0 4px 0 #a85a06;
 	}
 	
-	/* Short screens, such as phones held sideways */
-	@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
-	  h1     { font-size: 1.3rem; margin-bottom: 2px; }
-	  .intro { font-size: .85rem; margin-bottom: 10px; }
-	  .game  { padding: 9px 18px; font-size: 1.05rem; }
-	  .about { font-size: .8rem; margin: 7px 0 9px; }
-	  .note  { font-size: .72rem; padding: 7px 12px; line-height: 1.35; }
+	@media (orientation: landscape) and (min-width: 600px) {
+	  main { width: min(760px, 100%); }
+	  .games { grid-template-columns: 1fr 1fr; }
 	}
       
 </style>
@@ -339,39 +323,25 @@
   <p class="intro">Take a break and treat your brain to some fun! Enjoy the games on your phone, your computer or a smart TV.</p>
 
   <!-- Chess -->
-  <a class="game"
-     href="https://gich-lab.github.io/Gamejar/chess">
-    <span class="icon" aria-hidden="true">♟️</span>
-    <span class="label">Chess</span>
-  </a>
-  <p class="about">The classic battle of wits, where every move counts.</p>
-
-  <!-- Sudoku -->
-  <a class="game"
-     href="https://gich-lab.github.io/Gamejar/Sudoku">
-    <span class="icon" aria-hidden="true">🔢</span>
-    <span class="label">Sudoku</span>
-  </a>
-  <p class="about">Fill the grid with calm, clever thinking.</p>
-
-  <!-- Draughts -->
-  <a class="game"
-     href="https://gich-lab.github.io/Gamejar/Draughts/">
-    <span class="icon" aria-hidden="true">⛀</span>
-    <span class="label">Draughts</span>
-  </a>
-  <p class="about">The old favourite. Jump, capture and get crowned.</p>
-
-    <!-- Songesha -->
-  <a class="game"
-     href="https://gich-lab.github.io/Gamejar/Songesha/">
-    <span class="icon" aria-hidden="true">🧩</span>
-    <span class="label">Songesha</span>
-  </a>
-  <p class="about">Slide the blocks and clear a path to the exit (made exclusively for phones).</p>
-
-  <p class="note"><strong>Easy and worry-free:</strong> The games run safely in your web browser, with nothing to download or install. <br>
-        Open a game once, then play it as often as you like, even without the internet! No sign-up, no payment, no personal details. Just tap any game and play! 😊</p>
+	<div class="games">
+	  <a class="game chess" href="https://gich-lab.github.io/Gamejar/chess">
+		<span class="icon" aria-hidden="true">♟️</span>
+		<span class="label">Chess<small>Every move counts.</small></span>
+	  </a>
+	  <a class="game sudoku" href="https://gich-lab.github.io/Gamejar/Sudoku">
+		<span class="icon" aria-hidden="true">🔢</span>
+		<span class="label">Sudoku<small>Calm, clever thinking.</small></span>
+	  </a>
+	  <a class="game draughts" href="https://gich-lab.github.io/Gamejar/Draughts/">
+		<span class="icon disc" aria-hidden="true"></span>
+		<span class="label">Draughts<small>Jump, capture, get crowned.</small></span>
+	  </a>
+	  <a class="game songesha" href="https://gich-lab.github.io/Gamejar/Songesha/">
+		<span class="icon" aria-hidden="true">🧩</span>
+		<span class="label">Songesha<small>Slide to the exit. Phones only.</small></span>
+	  </a>
+	</div>
+	<p class="note">✓ Free &nbsp; ✓ No sign-up &nbsp; ✓ Nothing to install &nbsp; ✓ Works offline after first visit</p>
 </main>
 
 <script>
