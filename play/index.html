@@ -18,7 +18,7 @@
 <link rel="canonical" href="https://gich-lab.github.io/Gamejar/play/">
 
 <!-- Preload the wallpaper matching the screen orientation -->
-<link rel="preload" as="image" href="img1.webp"
+<link rel="preload" as="image" href="img1.webp?v=2"
       media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img2.webp"
       media="(orientation: landscape)" fetchpriority="high">
@@ -85,7 +85,7 @@
   /* Landscape wallpaper */
   @media (orientation: landscape) {
     body::before {
-      background-image: url("img2.webp");
+      background-image: url("img2.webp?v=2");
       background-position: center;
       background-size: cover;
     }
