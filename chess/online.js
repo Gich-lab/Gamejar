@@ -25,7 +25,12 @@
   document.body.append(box);
 
   function say(text, link) {
-    $('onText').textContent = link ? text + ' ' + link : text;
+    $('onText').textContent = text;
+    if (link) {
+      const bold = document.createElement('b');
+      bold.textContent = text;
+      $('onText').replaceChildren(bold, document.createElement('br'), link);
+    }
     $('onShare').hidden = !link;
     $('onShare').onclick = async () => {
       try {
