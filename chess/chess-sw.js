@@ -16,6 +16,7 @@ const PUG_CACHE = 'chess-3d-pugs-v1';   // this is the PUG_VERSION - change when
 const CORE_ASSETS = [
   './',
   './index.html',
+  './online.js',
   './three.min.js',
   './chess.js',
   './chess-polish.js',
