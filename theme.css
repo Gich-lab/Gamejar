@@ -1071,7 +1071,7 @@ html body #rules .rules-card .close{
   position:static !important;
   flex:none !important;
   align-self:center !important;
-  width:70% !important;   /* sideways length */
+  width:40% !important;   /* sideways length */
   height:32px !important;
   margin:8px 0 0 !important;
   padding:0 16px 2px !important;
