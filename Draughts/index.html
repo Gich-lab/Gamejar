@@ -411,6 +411,12 @@ body main #pad .who {
     margin: 4px 8px 6px;
   }
 }
+
+/* Help popup: title and Close stay put, only the list scrolls */
+#rules .rules-card{display:flex !important;flex-direction:column !important;overflow:hidden !important}
+#rules .rules-card > h2{display:block !important;visibility:visible !important;position:static !important;flex:none !important;margin:0 0 10px !important;text-align:center}
+#rules .rules-card > ul{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;overscroll-behavior:contain;touch-action:pan-y}
+#rules .rules-card > #rulesClose{position:static !important;flex:none !important;align-self:center !important;margin:12px 0 0 !important;min-width:120px}
   
 </style>
 </head>
@@ -463,7 +469,6 @@ body main #pad .who {
   <div id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
     <div class="rules-card">
       <h2 id="rulesTitle">How to play</h2>
-      <button id="rulesClose" type="button">Close</button>
       <ul>
         <li>You play the bottom pieces and move first. Pieces move one square diagonally forward on the dark squares.</li>
         <li>Jump over an opposing piece to capture it. Captures are compulsory, and you can chain jumps in one turn.</li>
@@ -479,6 +484,7 @@ body main #pad .who {
         An update is ready. Tap it when you're ready to start a new game and enjoy the latest updates.</li>
         <li>Welcome a-board! Brains on, excuses off! Usilete kazi ndani ya mchezo! 😁</li>
       </ul>
+      <button id="rulesClose" type="button">Close</button>
     </div>
   </div>
   <div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
