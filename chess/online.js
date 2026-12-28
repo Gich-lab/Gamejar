@@ -20,8 +20,8 @@
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-  box.innerHTML = '<div class="rules-card" style="max-width:320px;text-align:center"><p id="onText" style="overflow-wrap:anywhere;user-select:text"></p>' +
-    '<div class="lvl-list"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
+    box.innerHTML = '<div class="rules-card" style="width:100%;max-width:260px;padding:12px 16px;text-align:center"><p id="onText" style="margin:0 0 10px;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere;user-select:text"></p>' +
+    '<div class="lvl-list" style="flex-direction:row;justify-content:center"><button type="button" id="onShare" style="height:32px;padding:0 16px 2px;font-size:.85rem">Share link</button><button type="button" id="onClose" style="height:32px;padding:0 16px 2px;font-size:.85rem">Close</button></div></div>';
   document.body.append(box);
 
   function say(text, link) {
