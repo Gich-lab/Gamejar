@@ -1,15 +1,14 @@
 /* Online two-player Chess with Firebase. Load LAST, just before </body>.
    Moves are stored as one growing string, 5 characters each: e2e4- or a7a8q */
 (() => {
-  // 1. FIREBASE CONFIG HERE 
   const CONFIG = {
     apiKey: 'AIzaSyDbjU4F7cz9mBnW578rW7Mg0wmwEAEI6Rg',
     authDomain: 'gich-chess-online.firebaseapp.com',
-    databaseURL: 'PASTE_YOUR_DATABASE_ADDRESS',
+    databaseURL: 'https://gich-chess-online-default-rtdb.firebaseio.com',
     projectId: 'gich-chess-online',
     appId: '1:635563233147:web:43acfab558510e573ff7de'
   };
-  
+  const SAVED = 'chess-online-room';   // lets Online friend resume your last game
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 
   let room = null, me = 'w', ready = false, broken = false, fb = null;
@@ -97,21 +96,24 @@
       $('lvlBtn').textContent = 'Online';
       $('lvlBtn').disabled = true;
       if (me === 'b') flipForBlack();
+      localStorage.setItem(SAVED, code);
       draw();
 
       const failed = () => say('Connection to the game was refused. Check the database rules.');
       f.onValue(f.at('black'), s => {
         ready = s.exists();
-        if (ready && me === 'w') box.hidden = true;
+        if (me === 'w') {
+          if (ready) box.hidden = true;
+          else say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+        }
         draw();
       }, failed);
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
-
-      if (creating) say('Send this link to your friend:', location.origin + location.pathname + '?room=' + code);
     } catch (e) {
       console.error(e);
       room = null;
-      say('Could not join. The game may be full or missing, or you are offline.');
+      localStorage.removeItem(SAVED);
+      say('Could not join: ' + (e.code || e.message));
     }
   }
 
@@ -139,8 +141,10 @@
 
   const localStart = startNewGame;
   startNewGame = () => {
-    if (room && !updateReady) location.href = location.pathname;   // leave the online game
-    else localStart();
+    if (room && !updateReady) {          // leave the online game
+      localStorage.removeItem(SAVED);
+      location.reload();
+    } else localStart();
   };
 
   /* "Online friend" button in the difficulty popup */
@@ -149,12 +153,16 @@
   btn.textContent = 'Online friend';
   btn.onclick = () => {
     openPopup();
+    const saved = localStorage.getItem(SAVED);
+    if (saved) return start(saved, false);   // resume
     const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
-    history.replaceState(null, '', '?room=' + code);
     start(code, true);
   };
   document.querySelector('#levels .lvl-list').append(btn);
 
-  const code = new URLSearchParams(location.search).get('room');
-  if (code && /^[a-z0-9]{8}$/.test(code)) start(code, false);
+  /* only an invite link connects by itself, and only once */
+  const params = new URLSearchParams(location.search);
+  const invite = params.get('join');
+  if (invite || params.has('room')) history.replaceState(null, '', location.pathname);   // also clears old links
+  if (invite && /^[a-z0-9]{8}$/.test(invite)) start(invite, false);
 })();
