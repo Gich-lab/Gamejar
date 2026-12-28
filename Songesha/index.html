@@ -99,16 +99,15 @@ main[data-board="9"]{--side:#8a4a20}
 #rules .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;line-height:1.5;font-weight:400}
 #rules .body ul{margin:0;padding:0 6px 0 1.2em}
 
-/* green exit with a soft glint every few seconds */
+/* a soft glint passes down the exit every few seconds */
 body main[data-board] #exit{
-  background:linear-gradient(180deg,#22c55e 38%,#eafff2 50%,#22c55e 62%) 0 0/100% 300%;
-  box-shadow:0 0 6px 1px rgba(34,197,94,.7);
+  background:linear-gradient(180deg,#ffd45e 38%,#fffbe8 50%,#ffd45e 62%) 0 0/100% 300%;
   animation:exitShine 3.5s ease-in-out infinite;
 }
 @keyframes exitShine{
   0%{background-position:0 100%}
   55%,100%{background-position:0 0}
-} 
+}
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
