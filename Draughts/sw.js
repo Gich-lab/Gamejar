@@ -2,7 +2,7 @@
    Changed the game?      change VERSION and upload.
    Changed an animation?  change PUG_VERSION AND VERSION, then upload.
    Players see the cyan "New game" button; tapping it starts a new game on the new version. */
-const VERSION = 'draughts-v7.3';
+const VERSION = 'draughts-v7.4';
 const PUG_VERSION = 'draughts-pugs-v1';   // animations are downloaded again only when this changes, update when new pugs are added
 
 const CORE = [
@@ -28,7 +28,8 @@ self.addEventListener('install', event => {
   // no skipWaiting here: the new version waits until the player taps the cyan New game button
   event.waitUntil((async () => {
     const core = await caches.open(VERSION);
-    await Promise.all(CORE.map(url => core.add(fresh(url)).catch(() => {})));
+    await core.addAll(CORE.map(fresh));   // all files, or the install fails and retries later
+    // await Promise.all(CORE.map(url => core.add(fresh(url)).catch(() => {})));
 
     const pugs = await caches.open(PUG_VERSION);
     await Promise.all(PUG_URLS.map(async url => {
@@ -56,16 +57,12 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // page itself: network first, cache when offline
+  // page itself: installed version first, network only if it isn't cached
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-          return res;
-        })
-        .catch(() => caches.open(VERSION).then(c =>
-          c.match(req).then(r => r || c.match('index.html'))))
+      caches.open(VERSION).then(c =>
+        c.match(req, { ignoreSearch: true }).then(hit =>
+          hit || fetch(req).catch(() => c.match('index.html'))))
     );
     return;
   }
