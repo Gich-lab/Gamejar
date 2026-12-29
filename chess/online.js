@@ -131,6 +131,7 @@
       $('lvlBtn').disabled = true;
       if (me === 'b') flipForBlack();
       localStorage.setItem(SAVED, code);
+      window.FirebaseChat?.start(code);
       draw();
 
       const failed = e => {
