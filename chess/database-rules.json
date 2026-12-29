@@ -2,18 +2,21 @@
   "rules": {
     "games": {
       "$room": {
-        ".read": "auth != null",
         "white": {
+          ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
         },
         "black": {
+          ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('white').exists() && data.parent().child('white').val() !== auth.uid"
         },
         "moves": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
           ".write": "auth != null && newData.exists() && data.parent().child('black').exists() && ((!data.exists() && data.parent().child('white').val() === auth.uid && newData.val().length === 5) || (data.exists() && newData.val().length === data.val().length + 5 && newData.val().beginsWith(data.val()) && ((data.parent().child('white').val() === auth.uid && data.val().length % 10 === 0) || (data.parent().child('black').val() === auth.uid && data.val().length % 10 === 5))))",
           ".validate": "newData.isString() && newData.val().length <= 3000 && newData.val().matches(/^([a-h][1-8][a-h][1-8][qrbn-])*$/)"
         },
         "chat": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
           "$msg": {
             ".write": "auth != null && !data.exists() && newData.exists() && (root.child('games').child($room).child('white').val() === auth.uid || root.child('games').child($room).child('black').val() === auth.uid)",
             ".validate": "newData.hasChildren(['u', 't', 'at'])",
@@ -35,18 +38,21 @@
     },
     "draughts": {
       "$room": {
-        ".read": "auth != null",
         "white": {
+          ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
         },
         "black": {
+          ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('white').exists() && data.parent().child('white').val() !== auth.uid"
         },
         "moves": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
           ".write": "auth != null && newData.exists() && data.parent().child('black').exists() && ((!data.exists() && data.parent().child('white').val() === auth.uid && newData.val().length === 28) || (data.exists() && newData.val().length === data.val().length + 28 && newData.val().beginsWith(data.val()) && ((data.parent().child('white').val() === auth.uid && data.val().length % 56 === 0) || (data.parent().child('black').val() === auth.uid && data.val().length % 56 === 28))))",
           ".validate": "newData.isString() && newData.val().length <= 28000 && newData.val().matches(/^[0-9x]*$/)"
         },
         "chat": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
           "$msg": {
             ".write": "auth != null && !data.exists() && newData.exists() && (root.child('draughts').child($room).child('white').val() === auth.uid || root.child('draughts').child($room).child('black').val() === auth.uid)",
             ".validate": "newData.hasChildren(['u', 't', 'at'])",
