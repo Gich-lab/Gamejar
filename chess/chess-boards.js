@@ -4,14 +4,14 @@
   const KEY = 'chess-board-v1';
   // id: [name, light, dark, kind, frame]
   const B = {
-    maple:    ['Golden maple',    '#f1d6a2', '#b9813f', 'wood',  '#6e4319'],
-    rosewood: ['Rosewood',        '#d9a27e', '#5e2320', 'wood',  '#2f100e'],
-    marble:   ['Carrara marble',  '#f2f1ee', '#8b929c', 'stone', '#3d434c'],
-    emerald:  ['Emerald malachite','#cfe8d2','#14664c', 'stone', '#07382a'],
-    lapis:    ['Lapis night',     '#c5d3f0', '#22418f', 'stone', '#b9943f'],
-    obsidian: ['Obsidian and gold','#d8b566','#25222b', 'stone', '#a8823a'],
-    quartz:   ['Rose quartz',     '#fbe6e8', '#bd6f85', 'stone', '#6d2f44'],
-    sand:     ['Desert sandstone','#f0ddb8', '#bd7447', 'sand',  '#70391f']
+    teak:     ['Teak',             '#cf9a58', '#7a4a22', 'teak',  '#3f230f'],
+    rosewood: ['Rosewood',         '#d9a27e', '#5e2320', 'wood',  '#2f100e'],
+    marble:   ['Marble',           '#f2f1ee', '#8b929c', 'stone', '#3d434c'],
+    emerald:  ['Emerald',          '#cfe8d2','#14664c', 'stone', '#07382a'],
+    lapis:    ['Blue',             '#c5d3f0', '#22418f', 'stone', '#b9943f'],
+    obsidian: ['Gold',             '#d8b566','#25222b', 'stone', '#a8823a'],
+    mono:     ['Black & white',    '#f6f6f3', '#242426', 'stone', '#0c0c0d'],
+    amethyst: ['Amethyst',         '#e6dcf5', '#5b3a8c', 'stone', '#2e1a4d']
   };
 
   function paint(id) {
@@ -51,11 +51,19 @@
           while (py < S) x.lineTo(px += rnd() * 26 - 11, py += rnd() * 16);
           x.stroke();
         }
-      } else {                                       // sandstone speckle
-        for (let n = 0; n < 420; n++) {
-          x.fillStyle = `rgba(${rnd() < .5 ? '90,45,20' : '255,245,220'},.22)`;
-          x.fillRect(rnd() * S, rnd() * S, 2, 2);
+      } else {                                       // teak
+        if (d) { x.translate(S, 0); x.rotate(Math.PI / 2); }
+        for (let n = 0; n < 60; n++) {
+          const y = rnd() * S, p = rnd() * 6, streak = n < 7;
+          x.strokeStyle = streak ? `rgba(45,22,6,${.18 + rnd() * .22})`
+            : `rgba(${rnd() < .65 ? '70,36,10' : '245,200,130'},${.08 + rnd() * .16})`;
+          x.lineWidth = streak ? 1.2 + rnd() * 3 : .4 + rnd() * .9;
+          x.beginPath();
+          for (let t = 0; t <= S; t += 4) x.lineTo(t, y + Math.sin(t / 55 + p) * 2.5 + Math.sin(t / 17 + p) * .7);
+          x.stroke();
         }
+        x.fillStyle = 'rgba(40,18,4,.35)';
+        for (let n = 0; n < 160; n++) x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 3, .8);
       }
       x.restore();
 
@@ -73,8 +81,14 @@
   const image = id => art[id] || (art[id] = paint(id));
 
   // Same overlay, card and dial as the Choose theme popup
+  document.body.insertAdjacentHTML('beforeend',
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="woodW"><stop offset="0" stop-color="#a5732f"/><stop offset="0.3" stop-color="#ffe9b8"/><stop offset="0.55" stop-color="#e4b96f"/><stop offset="1" stop-color="#8a5a24"/></linearGradient><linearGradient id="woodB"><stop offset="0" stop-color="#1f0d04"/><stop offset="0.3" stop-color="#9a5a2c"/><stop offset="0.55" stop-color="#5c2f12"/><stop offset="1" stop-color="#170902"/></linearGradient></defs></svg>');
+
   const css = document.createElement('style');
   css.textContent = `
+    #game[data-board=teak] :is(#flat, .cap) .w svg { fill: url(#woodW); stroke: #4a2a0c }
+    #game[data-board=teak] :is(#flat, .cap) .b svg { fill: url(#woodB); stroke: #e0b47a; stroke-width: 1.1 }
+    #game[data-board=teak] #flat :is(.w, .b) svg { filter: drop-shadow(2px 3px 2px rgba(25,10,0,.6)) }
     #flat[data-board] { background: var(--art) 0 0 / 100% 100%; box-shadow: inset 0 0 0 3px var(--rim) }
     #flat[data-board] button, #flat[data-board] button.dark { background: transparent !important }
     #flat[data-board] small { color: #2b2018 }
@@ -156,11 +170,12 @@
   const N = ids.length, STEP = 20, R = 150, FADE = STEP * 1.7;   // same curve as the theme dial
   const mod = n => ((n % N) + N) % N;
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let pos = 0, cur = 0, raf = 0, last = 0, current = 'maple';
+  let pos = 0, cur = 0, raf = 0, last = 0, current = 'teak';
 
   function choose(id) {
     const flat = $('flat');
     current = id;
+    $('game').dataset.board = id;
     flat.dataset.board = id;
     flat.style.setProperty('--art', `url(${image(id)})`);
     flat.style.setProperty('--rim', B[id][4]);
@@ -259,5 +274,5 @@
 
   let saved;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  choose(B[saved] ? saved : 'maple');
+  choose(B[saved] ? saved : 'teak');
 })();
