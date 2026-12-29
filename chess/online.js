@@ -24,7 +24,33 @@
     '<div class="lvl-list" style="flex-direction:row;justify-content:center"><button type="button" id="onShare" style="flex:0 0 calc(50% - 4px);height:40px;padding:0 8px 2px;font-size:.95rem">Share link</button><button type="button" id="onClose" style="flex:0 0 calc(50% - 4px);height:40px;padding:0 8px 2px;font-size:.95rem">Close</button></div></div>';
   document.body.append(box);
 
+  /* ---- "working on it" signal ---- */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    #busy{position:fixed;top:0;right:0;bottom:0;left:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
+    #busy[hidden]{display:none}
+    #busy p{display:flex;gap:12px;align-items:center;margin:0;padding:16px 22px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:600}
+    #busy i{flex:none;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--user);border-radius:50%;animation:busySpin .8s linear infinite}
+    @keyframes busySpin{to{transform:rotate(360deg)}}
+  </style>`);
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
+
+  let busyTimers = [];
+  function busy(text) {
+    busyTimers.forEach(clearTimeout);
+    busyTimers = [];
+    $('busy').hidden = !text;
+    if (!text) return;
+    const label = $('busy').querySelector('span');
+    label.textContent = text;
+    busyTimers = [
+      setTimeout(() => { label.textContent = 'Still trying. Please wait…'; }, 8000),
+      setTimeout(() => say('Could not join: Check your internet connection'), 20000)
+    ];
+  }
+
   function say(text, link) {
+    busy();                              // any message replaces the spinner
     $('onText').textContent = text;
     if (link) {
       const bold = document.createElement('b');
@@ -32,6 +58,7 @@
       $('onText').replaceChildren(bold, document.createElement('br'), link);
     }
     $('onShare').hidden = !link;
+    $('onShare').textContent = 'Share link';
     $('onShare').onclick = async () => {
       try {
         if (navigator.share) await navigator.share({ title: 'Play chess with me', url: link });
@@ -80,6 +107,8 @@
 
   async function start(code, creating) {
     room = code;
+    box.hidden = true;
+    busy(creating ? 'Creating your game link…' : 'Joining the game…');
     try {
       const f = await connect();
       let white = (await f.get(f.at('white'))).val();
@@ -104,18 +133,21 @@
       localStorage.setItem(SAVED, code);
       draw();
 
-      const failed = () => say('Connection to the game was refused. Check the database rules.');
+      const failed = e => {
+        console.error(e);
+        say('The connection to the game was lost. Please try again.');
+      };
       f.onValue(f.at('black'), s => {
         ready = s.exists();
+        busy();
         if (me === 'w') {
           if (ready) box.hidden = true;
           else say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
-        }
+        } else box.hidden = true;
         draw();
       }, failed);
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
     } catch (e) {
-      console.error(e);
       room = null;
       localStorage.removeItem(SAVED);
       console.warn('Join failed:', e);   // the technical details, for you only
