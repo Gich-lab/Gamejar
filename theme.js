@@ -396,3 +396,33 @@
   } catch (e) {}
   update();
 })();
+
+/* Level button hint */
+(function () {
+  const btn = document.getElementById('lvlBtn');
+  if (!btn) return;
+  const KEY = 'lvl-hint-done:' + location.pathname;
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+
+  let timer;
+  btn.classList.add('show-level');                    // starts on "Level"
+
+  function flip(showLevel) {
+    btn.classList.add('flip');
+    setTimeout(() => btn.classList.toggle('show-level', showLevel), 250);   // swap while edge-on
+    setTimeout(() => btn.classList.remove('flip'), 500);
+  }
+  function next() {
+    const showing = btn.classList.contains('show-level');
+    if (btn.disabled) btn.classList.remove('show-level');        // e.g. "Online"
+    else if (!document.hidden && !document.querySelector('[aria-modal="true"]:not([hidden])')) flip(!showing);
+    timer = setTimeout(next, btn.classList.contains('show-level') || !showing ? 4000 : 5000);
+  }
+  timer = setTimeout(next, 4000);
+
+  btn.addEventListener('click', () => {               // they've found it: stop hinting
+    clearTimeout(timer);
+    btn.classList.remove('show-level', 'flip');
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+  });
+})();
