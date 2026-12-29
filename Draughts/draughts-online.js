@@ -17,6 +17,7 @@
     .net{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
     .net .rules-card{max-width:330px;text-align:center;overflow-wrap:anywhere;user-select:text;border-radius:32px}
     .net .row{display:flex;gap:8px;justify-content:center;margin-top:14px}
+    .net .row button{flex:0 0 calc(50% - 4px);min-width:0;height:40px;margin:0;padding:0 8px 2px;font-size:.95rem;font-weight:600;white-space:nowrap;border-radius:999px}
     .net i{display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:-3px;border:3px solid var(--line);border-top-color:var(--user);border-radius:50%;animation:netSpin .8s linear infinite}
     @keyframes netSpin{to{transform:rotate(360deg)}}
   </style>`);
