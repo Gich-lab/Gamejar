@@ -72,25 +72,54 @@
   const art = {};
   const image = id => art[id] || (art[id] = paint(id));
 
+  // Same overlay, card and dial as the Choose theme popup
   const css = document.createElement('style');
   css.textContent = `
     #flat[data-board] { background: var(--art) 0 0 / 100% 100%; box-shadow: inset 0 0 0 3px var(--rim) }
-    #flat[data-board] button, #flat[data-board] button.dark { background: transparent }
+    #flat[data-board] button, #flat[data-board] button.dark { background: transparent !important }
     #flat[data-board] small { color: #2b2018 }
     #flat[data-board] button.dark small { color: #fff }
-    #boards .rules-card { max-width: 340px }
-    #boards .body { overscroll-behavior: contain; padding: 4px }
-    #boards .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-    #boards .grid button { padding: 6px; border-radius: 14px; font-size: .85rem; font-weight: 600 }
-    #boards .grid img { display: block; width: 100%; border-radius: 6px; margin-bottom: 6px; border: 4px solid var(--rim) }
-    #boards .grid button[aria-pressed=true] { outline: 3px solid var(--user) }
+    #boards { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex;
+      align-items: flex-start; justify-content: center; padding: 150px 16px 16px; background: rgba(0,0,0,.45);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overscroll-behavior: contain; touch-action: none }
+    #boards .rules-card { width: fit-content; max-width: 260px; max-height: calc(100dvh - 180px);
+      overflow-y: auto; padding: 14px 16px; touch-action: pan-y; overscroll-behavior: contain }
+    #boards h2 { font-size: 1.05rem; margin: 0 0 8px; text-align: center }
+    #boards .lvl-list button { display: flex; align-items: center; gap: 10px; padding: 0 12px 2px }
+    #boards.dial-ok .lvl-list { display: none }
+    #boards .sw { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,.35) }
+    #boards .dial { position: relative; flex: none; height: 150px; width: 228px; perspective: 600px; overflow: hidden;
+      touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+      -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+      mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent) }
+    #boards .dial-wheel { position: absolute; left: 50%; top: 53px; width: 220px; height: 44px; margin-left: -110px; transform-style: preserve-3d }
+    #boards .dial-item { position: absolute; top: 0; left: 0; width: 100%; height: 44px; display: flex; align-items: center;
+      justify-content: center; gap: 8px; padding: 0 10px 2px; font-size: .9rem; font-weight: 600; white-space: nowrap;
+      border-radius: 999px; transition: none !important; -webkit-backface-visibility: hidden; backface-visibility: hidden }
+    #boards .dial-item.cur { background-color: var(--on); background-image: none; color: var(--onfg); border-color: var(--on) }
+    #boards .dial-item.cur::after { content: "✓" }
+    #boards .dial-hint { margin: 6px 0 0; text-align: center; font-size: .8rem }
+    @media (orientation: landscape) and (max-height: 750px) {
+      #boards { align-items: center; padding: 12px 16px }
+      #boards .rules-card { max-height: calc(100dvh - 24px) }
+    }
   `;
   document.head.append(css);
 
+  const TV = /webOS|Tizen|SmartTV|NetCast|HbbTV|Android.*TV|BRAVIA|AFT/i.test(navigator.userAgent);
+  const can3d = !TV && !!(window.CSS && CSS.supports && CSS.supports('transform-style', 'preserve-3d') &&
+    CSS.supports('backface-visibility', 'hidden'));
+  const ids = Object.keys(B);
+  const items = (cls) => ids.map(id =>
+    `<button type="button" class="${cls}" data-id="${id}"><span class="sw"></span><span>${B[id][0]}</span></button>`).join('');
+
   document.body.insertAdjacentHTML('beforeend',
     '<div id="boards" role="dialog" aria-modal="true" aria-label="Choose a board" hidden>' +
-    '<div class="rules-card"><h2>Choose a board</h2><div class="body"><div class="grid"></div></div>' +
-    '<button type="button" class="close">Close</button></div></div>');
+    '<div class="rules-card"><h2>Choose a board</h2><div class="lvl-list">' + items('') + '</div>' +
+    (can3d ? '<div class="dial"><div class="dial-wheel">' + items('dial-item') +
+      '</div></div><p class="dial-hint">Scroll and pick one.</p>' : '') +
+    '</div></div>');
+  if (can3d) $('boards').classList.add('dial-ok');
 
   // Retire 3D: stop drawing it and remove its canvas and controls
   renderer.setAnimationLoop(null);
@@ -98,7 +127,6 @@
   $('flat').style.display = 'grid';
   $('view').hidden = true;
   $('dragTip').hidden = true;
-  document.title = 'Chess';
 
   // A fresh copy of the button drops the old 2D/3D click handler
   const old = $('dim'), btn = old.cloneNode(false);
@@ -123,35 +151,110 @@
   };
   placeActions();
 
-  const grid = document.querySelector('#boards .grid');
+  const box = $('boards'), dial = box.querySelector('.dial');
+  const els = [...box.querySelectorAll('.dial-item')];
+  const N = ids.length, STEP = 20, R = 150, FADE = STEP * 1.7;   // same curve as the theme dial
+  const mod = n => ((n % N) + N) % N;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let pos = 0, cur = 0, raf = 0, last = 0, current = 'maple';
 
   function choose(id) {
     const flat = $('flat');
+    current = id;
     flat.dataset.board = id;
     flat.style.setProperty('--art', `url(${image(id)})`);
     flat.style.setProperty('--rim', B[id][4]);
-    grid.querySelectorAll('button').forEach(b =>
-      b.setAttribute('aria-pressed', b.dataset.id === id));
+    box.querySelectorAll('[data-id]').forEach(b => {
+      b.classList.toggle(b.classList.contains('dial-item') ? 'cur' : 'on', b.dataset.id === id);
+    });
     try { localStorage.setItem(KEY, id); } catch (e) {}
   }
 
-  for (const id in B) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.id = id;
-    b.style.setProperty('--rim', B[id][4]);
-    b.innerHTML = `<img alt="">${B[id][0]}`;
-    b.onclick = () => { choose(id); openPopup(); };
-    grid.append(b);
+  function draw3d() {
+    const c = mod(Math.round(cur));
+    els.forEach((e, i) => {
+      let d = i - cur;
+      d -= N * Math.round(d / N);
+      const a = d * STEP, o = Math.max(0, 1 - Math.abs(a) / FADE);
+      e.style.transform = `translateZ(${-R}px) rotateX(${-a}deg) translateZ(${R}px)`;
+      e.style.opacity = o;
+      e.style.visibility = o > .01 ? 'visible' : 'hidden';
+      e.style.pointerEvents = o > .2 ? 'auto' : 'none';
+      e.tabIndex = i === c ? 0 : -1;
+    });
+  }
+  function tick(t) {
+    const dt = last ? Math.min(t - last, 50) : 16;
+    last = t;
+    if (reduce || Math.abs(pos - cur) < .003) { cur = pos; draw3d(); raf = last = 0; return; }
+    cur += (pos - cur) * (1 - Math.exp(-dt / 70));
+    draw3d();
+    raf = requestAnimationFrame(tick);
+  }
+  const settle = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const go = s => {
+    pos = Math.round(pos) + s;
+    settle();
+    els[mod(pos)].focus({ preventScroll: true });
+  };
+
+  let sy = null, start = 0, moved = false, dragged = false, lastWheel = 0;
+  if (dial) {
+    dial.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (Date.now() - lastWheel < 90) return;
+      lastWheel = Date.now();
+      go(e.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+    dial.addEventListener('pointerdown', e => { sy = e.clientY; start = cur; moved = false; });
+    dial.addEventListener('pointermove', e => {
+      if (sy === null) return;
+      const dy = e.clientY - sy;
+      if (!moved && Math.abs(dy) < 8) return;
+      if (!moved) { moved = true; try { dial.setPointerCapture(e.pointerId); } catch (x) {} }
+      pos = cur = start - dy / 50;
+      draw3d();
+    });
+    const end = () => {
+      sy = null;
+      if (moved) { pos = Math.round(cur); settle(); dragged = true; setTimeout(() => dragged = false, 60); }
+      moved = false;
+    };
+    dial.addEventListener('pointerup', end);
+    dial.addEventListener('pointercancel', end);
   }
 
   popups.push('boards');
-  $('boards').onclick = e => {
-    if (e.target === $('boards') || e.target.classList.contains('close')) openPopup();
+  box.onclick = e => {
+    if (e.target === box) return openPopup();
+    const b = e.target.closest('[data-id]');
+    if (!b || dragged) return;
+    if (b.classList.contains('dial-item')) {
+      let diff = els.indexOf(b) - mod(Math.round(pos));   // side pill: turn to it first
+      if (diff > N / 2) diff -= N;
+      if (diff < -N / 2) diff += N;
+      if (diff) return go(diff);
+    }
+    choose(b.dataset.id);
+    openPopup();
   };
+  document.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') openPopup();
+    else if (dial && /^Arrow/.test(e.key)) { e.preventDefault(); go(/Down|Right/.test(e.key) ? 1 : -1); }
+  }, true);
+
   btn.onclick = () => {
-    grid.querySelectorAll('button').forEach(b => b.querySelector('img').src = image(b.dataset.id));
+    box.querySelectorAll('[data-id]').forEach(b =>
+      b.querySelector('.sw').style.background = `url(${image(b.dataset.id)}) 0 0 / 400% 400%`);
     openPopup('boards');
+    if (dial) {
+      cancelAnimationFrame(raf); raf = last = 0;
+      pos = cur = ids.indexOf(current);
+      draw3d();
+      els[cur].focus({ preventScroll: true });
+    }
   };
 
   let saved;
