@@ -23,9 +23,9 @@
     }
     @media (prefers-reduced-motion: reduce) { html body .chat-new { animation: none !important; box-shadow: 0 0 10px 4px #22c55e !important } }
     #chat { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 25; display: flex;
-      align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; background: rgba(0,0,0,.45) }
+      align-items: center; justify-content: center; padding: 12px 28px; box-sizing: border-box; background: rgba(0,0,0,.45) }
     #chat[hidden] { display: none }
-    #chat .card { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; height: 460px; max-height: 100%;
+    #chat .card { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 330px; height: 430px; max-height: 100%;
       box-sizing: border-box; padding: 14px; border-radius: 28px; background: var(--panel, #fff); color: var(--ink, #17243a) }
     #chat h2 { margin: 0; font-size: 1.1rem; text-align: center }
     #chatList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -38,7 +38,8 @@
     #chatInput { flex: 1; min-width: 0; font: 16px system-ui, sans-serif; padding: 9px 14px; border-radius: 999px;
       border: 1.5px solid #888; background: #fff; color: #111 }
     #chat button { font: 600 .9rem system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer }
-    #chat .foot button { flex: 1 1 0; min-width: 0; height: 40px !important; margin: 0; padding: 0 8px !important; white-space: nowrap }
+    #chat .foot { padding: 0 20px }
+    #chat .foot button { flex: 1 1 0; min-width: 0; height: 32px !important; margin: 0; padding: 0 8px !important; font-size: .8rem; white-space: nowrap }
   </style>`);
 
   document.body.insertAdjacentHTML('beforeend',
