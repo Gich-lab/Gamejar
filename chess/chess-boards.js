@@ -182,8 +182,8 @@
     box.querySelectorAll('[data-id]').forEach(b => {
       b.classList.toggle(b.classList.contains('dial-item') ? 'cur' : 'on', b.dataset.id === id);
     });
-    const DEFAULT_THEME = isChess ? 'silver' : 'pink';
-    try { localStorage.setItem(KEY, id); } catch (e) {}
+    try { localStorage.setItem(KEY, id); } catch (e) {}    
+  }
 
   function draw3d() {
     const c = mod(Math.round(cur));
@@ -272,28 +272,8 @@
     }
   };
 
- /* let saved;
-  //try { saved = localStorage.getItem(KEY); } catch (e) {}
-  const DEFAULT_THEME = isChess ? 'silver' : 'pink';
-  let current;
-
-  try {
-    current = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
-  } catch (e) {
-    current = DEFAULT_THEME;
-  }*/
-
   let saved;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   choose(B[saved] ? saved : 'teak');
-  })();
-
-// Prevent Nature from being used on mobile Chess
-if (isChess && isMobile && current === 'wallpapers') {
-  current = DEFAULT_THEME;
-  try {
-    localStorage.setItem(THEME_KEY, DEFAULT_THEME);
-  } catch (e) {}
-}
-  choose(B[saved] ? saved : 'teak');
 })();
+
