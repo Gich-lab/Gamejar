@@ -150,7 +150,8 @@
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
     } catch (e) {
       room = null;
-      localStorage.removeItem(SAVED);
+      //localStorage.removeItem(SAVED);
+      if (!offline) localStorage.removeItem(SAVED);
       console.warn('Join failed:', e);   // the technical details, for you only
       const detail = String((e && (e.code || e.message)) || e);
       const offline = !navigator.onLine || /network|offline|unavailable|timed?.?out|disconnected|failed to fetch|load failed/i.test(detail);
