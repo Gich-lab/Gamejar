@@ -278,6 +278,22 @@
   };
 
   let saved;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  //try { saved = localStorage.getItem(KEY); } catch (e) {}
+  const DEFAULT_THEME = isChess ? 'silver' : 'pink';
+  let current;
+
+  try {
+    current = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+  } catch (e) {
+    current = DEFAULT_THEME;
+  }
+
+// Prevent Nature from being used on mobile Chess
+if (isChess && isMobile && current === 'wallpapers') {
+  current = DEFAULT_THEME;
+  try {
+    localStorage.setItem(THEME_KEY, DEFAULT_THEME);
+  } catch (e) {}
+}
   choose(B[saved] ? saved : 'teak');
 })();
