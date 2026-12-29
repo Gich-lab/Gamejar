@@ -1081,3 +1081,17 @@ html body #rules .rules-card .close{
   border-radius:999px !important;
   transform:none !important;
 }
+
+/* Level button: flips between "Level" and the current setting */
+#lvlBtn{position:relative}
+#lvlBtn.show-level{-webkit-text-fill-color:transparent}
+#lvlBtn.show-level::before{
+  content:"Level";
+  position:absolute;top:0;right:0;bottom:0;left:0;
+  display:flex;align-items:center;justify-content:center;
+  padding-right:14px;               /* leaves room for the arrow */
+  -webkit-text-fill-color:currentColor;
+}
+#lvlBtn.flip{animation:lvlFlip .5s ease-in-out}
+@keyframes lvlFlip{50%{transform:perspective(600px) rotateX(90deg)}}
+@media (prefers-reduced-motion:reduce){#lvlBtn.flip{animation:none}}
