@@ -182,7 +182,12 @@
     box.querySelectorAll('[data-id]').forEach(b => {
       b.classList.toggle(b.classList.contains('dial-item') ? 'cur' : 'on', b.dataset.id === id);
     });
-    try { localStorage.setItem(KEY, id); } catch (e) {}
+    const DEFAULT_THEME = isChess ? 'silver' : 'pink';
+    try {
+      current = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+    } catch (e) {
+      current = DEFAULT_THEME;
+    }    
   }
 
   function draw3d() {
