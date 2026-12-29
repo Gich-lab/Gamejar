@@ -38,7 +38,7 @@
     #chatInput { flex: 1; min-width: 0; font: 16px system-ui, sans-serif; padding: 9px 14px; border-radius: 999px;
       border: 1.5px solid #888; background: #fff; color: #111 }
     #chat button { font: 600 .9rem system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer }
-    #chat .foot { justify-content: center }
+    #chat .foot button { flex: 1 1 0; min-width: 0; height: 40px !important; margin: 0; padding: 0 8px !important; white-space: nowrap }
   </style>`);
 
   document.body.insertAdjacentHTML('beforeend',
@@ -57,6 +57,18 @@
     b.classList.toggle('chat-new', on);
     b.title = on ? 'New message' : '';
   });
+
+  /* in Online mode the button reads "Messages", even if the game rewrites it */
+  const relabel = () => document.querySelectorAll(BTN).forEach(b => {
+    if (room) {
+      if (b.textContent !== 'Messages') { b.dataset.label = b.textContent; b.textContent = 'Messages'; }
+    } else if (b.dataset.label) {
+      b.textContent = b.dataset.label;
+      delete b.dataset.label;
+    }
+  });
+  const watcher = new MutationObserver(relabel);
+  document.querySelectorAll(BTN).forEach(b => watcher.observe(b, { childList: true, characterData: true, subtree: true }));
 
   function render() {
     view.replaceChildren(...messages.map(m => {
@@ -138,6 +150,7 @@
     if (code === room) return;
     stop();
     room = code;
+    relabel();
     try {
       const [app, auth, data] = await Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
       const a = app.getApps().length ? app.getApp() : app.initializeApp(opts.config || CONFIG);
@@ -155,6 +168,7 @@
     } catch (e) {
       console.warn('Chat unavailable:', e);
       room = '';                 // Past scores works as usual again
+      relabel();
     }
   }
 
@@ -162,6 +176,7 @@
     if (off) off();
     off = list = null;
     room = '';
+    relabel();
     messages = [];
     close();
     glow(false);
