@@ -36,7 +36,7 @@
     : 'sudoku-theme-v2';
 
   let current;
-
+  const DEFAULT_THEME = isChess ? 'silver' : 'pink';
   /*try {
     current = localStorage.getItem('sudoku-theme-v2') || 'pink';
   } catch (e) {
@@ -44,18 +44,23 @@
   }*/
 
   try {
+    current = localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+  } catch (e) {
+    current = DEFAULT_THEME;
+  }
+
+ /* try {
     current = localStorage.getItem(THEME_KEY) || 'pink';
   } catch (e) {
     current = 'pink';
-  }
+  }*/
   
   // Prevent Nature from being used on mobile Chess
   if (isChess && isMobile && current === 'wallpapers') {
-    current = 'pink';
+    current = DEFAULT_THEME;
     try {
-      localStorage.setItem(THEME_KEY, 'pink');
+      localStorage.setItem(THEME_KEY, DEFAULT_THEME);
     } catch (e) {}
-  }
   
   /*make the html element and browser bar use the same color*/
   const startMeta = document.querySelector('meta[name="theme-color"]');
