@@ -61,6 +61,7 @@
     try {
       localStorage.setItem(THEME_KEY, DEFAULT_THEME);
     } catch (e) {}
+  }
   
   /*make the html element and browser bar use the same color*/
   const startMeta = document.querySelector('meta[name="theme-color"]');
