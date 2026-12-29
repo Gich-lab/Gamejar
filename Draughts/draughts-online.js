@@ -68,7 +68,13 @@
   removeEventListener('pagehide', local.save);
   save = () => { if (!on) local.save(); };        // never overwrite the offline game
   addEventListener('pagehide', save);
-  updateProgress = no => local.updateProgress(on && me === 'o' ? board.filter(p => p && p.c === 'b').length : no);
+  updateProgress = no => {
+    if (!on) return local.updateProgress(no);
+    const b = $('#scoresBtn');                    // online: no progress bar or messages
+    b.classList.add('wide');
+    b.style.setProperty('--p', '0%');
+    if (b.textContent !== 'Messages') b.textContent = 'Past scores';   // the chat renames it
+  };
 
   play = m => {
     const mine = on && turn === me;
