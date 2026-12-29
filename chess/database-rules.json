@@ -17,10 +17,51 @@
           "$msg": {
             ".write": "auth != null && !data.exists() && newData.exists() && (root.child('games').child($room).child('white').val() === auth.uid || root.child('games').child($room).child('black').val() === auth.uid)",
             ".validate": "newData.hasChildren(['u', 't', 'at'])",
-            "u": { ".validate": "newData.val() === auth.uid" },
-            "t": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300" },
-            "at": { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "draughts": {
+      "$room": {
+        ".read": "auth != null",
+        "white": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "black": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('white').exists() && data.parent().child('white').val() !== auth.uid"
+        },
+        "moves": {
+          ".write": "auth != null && newData.exists() && data.parent().child('black').exists() && ((!data.exists() && data.parent().child('white').val() === auth.uid && newData.val().length === 28) || (data.exists() && newData.val().length === data.val().length + 28 && newData.val().beginsWith(data.val()) && ((data.parent().child('white').val() === auth.uid && data.val().length % 56 === 0) || (data.parent().child('black').val() === auth.uid && data.val().length % 56 === 28))))",
+          ".validate": "newData.isString() && newData.val().length <= 28000 && newData.val().matches(/^[0-9x]*$/)"
+        },
+        "chat": {
+          "$msg": {
+            ".write": "auth != null && !data.exists() && newData.exists() && (root.child('draughts').child($room).child('white').val() === auth.uid || root.child('draughts').child($room).child('black').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['u', 't', 'at'])",
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }
