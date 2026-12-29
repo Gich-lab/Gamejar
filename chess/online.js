@@ -118,7 +118,12 @@
       console.error(e);
       room = null;
       localStorage.removeItem(SAVED);
-      say('Could not join: ' + (e.code || e.message));
+      console.warn('Join failed:', e);   // the technical details, for you only
+      const detail = String((e && (e.code || e.message)) || e);
+      const offline = !navigator.onLine || /network|offline|unavailable|timed?.?out|disconnected|failed to fetch|load failed/i.test(detail);
+      say(offline
+          ? 'Could not join: Check your internet connection'
+          : 'Could not join: Please try again or ask for a new link');
     }
   }
 
