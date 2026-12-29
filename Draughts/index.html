@@ -436,7 +436,7 @@ body main #pad .who {
   </div>
   <div class="tools">
     <button id="undo">Undo</button>
-    <button id="counts" aria-pressed="true">Pieces left</button>
+    <button id="counts" aria-pressed="false">Pieces left</button>
     <button id="new">New game</button>
     <button id="erase">Reset</button>
   </div>
@@ -659,7 +659,7 @@ function aiMove(b,color,depth,rand){
 
 /* ---- game state ---- */
 const LV={easy:['Easy',1,.35],medium:['Medium',3,0],hard:['Hard',5,0],two:['Two players',4,0,'2 players']};
-let board,turn,lvl='medium',over=false,sel=null,moves=[],busy=false,hist=[],secs=0,tm,showCounts=true;
+let board,turn,lvl='medium',over=false,sel=null,moves=[],busy=false,hist=[],secs=0,tm,showCounts=false;
 let els=new Map(),dots=[],updateReady=false,waitingWorker=null,updating=false,confirmDone=null;
 const vsAI=()=>lvl!=='two';
 const p2=n=>(n<10?'0':'')+n;
@@ -1081,7 +1081,7 @@ function load(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY));
     if(!d||!d.board||d.board.length!==64||!LV[d.lvl])return false;
-    ({board,turn,hist,secs,lvl,showCounts}=d);
+    ({board,turn,hist,secs,lvl}=d);
     over=false;busy=false;sel=null;moves=[];setWallpaper(d.wallIdx);return true;
   }catch(e){return false}
 }
