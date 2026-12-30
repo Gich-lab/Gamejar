@@ -379,10 +379,13 @@ body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
   gap:6px;
 }
 
-#undo::before{content:"↺";}
-#undo.online-stop::before {
-  content: none;
+/*#undo::before{content:"↺";}*/
+
+/* Normal Undo icon */
+#undo:not(.online-stop)::before {
+  content: "↺";
 }
+
 /*body:not([data-theme=wallpapers]) .tools button{gap:6px}
 body:not([data-theme=wallpapers]) #undo::before{content:"↺"}*/
 
