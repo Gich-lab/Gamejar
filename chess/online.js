@@ -296,6 +296,7 @@
     $('replay').textContent = 'Reshare link';
     $('replay').disabled = !live;
     $('undo').textContent = 'Stop';
+    $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
