@@ -61,17 +61,17 @@
   });
 
   /* in Online mode the button reads "Messages", even if the game rewrites it */
-  /*const relabel = () => document.querySelectorAll(BTN).forEach(b => {
+  const relabel = () => document.querySelectorAll(BTN).forEach(b => {
     if (room) {
       if (b.textContent !== 'Messages') { b.dataset.label = b.textContent; b.textContent = 'Messages'; }
     } else if (b.dataset.label) {
       b.textContent = b.dataset.label;
       delete b.dataset.label;
     }
-  });*/
+  });
 
   /* in Online mode the button reads "Messages", even if the game rewrites it */
-  const relabel = () => document.querySelectorAll(BTN).forEach(b => {
+  /*const relabel = () => document.querySelectorAll(BTN).forEach(b => {
    if (room) {
      if (!b.dataset.label) b.dataset.label = b.textContent;
      b.textContent = unread ? 'New chats' : 'Messages';
@@ -79,7 +79,7 @@
      b.textContent = b.dataset.label;
      delete b.dataset.label;
    }
-  }); 
+  }); */
   const watcher = new MutationObserver(relabel);
   document.querySelectorAll(BTN).forEach(b => watcher.observe(b, { childList: true, characterData: true, subtree: true }));
 
