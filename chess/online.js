@@ -50,7 +50,10 @@
     ];
   }
 
+  let sayTimer, invited = false;
   function say(text, link) {
+    clearTimeout(sayTimer);
+    $('onShare').parentNode.hidden = false;
     busy();                              // any message replaces the spinner
     $('onText').textContent = text;
     if (link) {
@@ -171,8 +174,15 @@
         ready = s.exists();
         busy();
         if (me === 'w') {
-          if (ready) box.hidden = true;
-          else say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+          if (!ready) {
+            invited = true;
+            say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+          } else if (invited) {            // the friend has just joined
+            invited = false;
+            say('Your friend has accepted the challenge! The game is on! ♟️');
+            $('onShare').parentNode.hidden = true;
+            sayTimer = setTimeout(() => { box.hidden = true; }, 2000);
+          } else box.hidden = true;
         } else box.hidden = true;
         draw();
       }, failed);
