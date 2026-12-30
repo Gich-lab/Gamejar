@@ -1275,5 +1275,36 @@ if('serviceWorker' in navigator){
 </script>
 <script src="../firebase-chat.js"></script>
 <script src="draughts-online.js"></script>
+
+<style>
+/* move targets: expanding circular rings */
+#board .dot{background:none;box-shadow:none}
+#board .dot::before,#board .dot::after{content:"";position:absolute;inset:8%;width:auto;height:auto;border:3px solid #fff;border-radius:50%;background:none;box-shadow:0 0 6px #000,inset 0 0 4px #000;animation:moveRing 2.4s linear infinite}
+#board .dot::after{animation-delay:-1.2s}
+@keyframes moveRing{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
+
+/* capture available: bright gold glow */
+#board .p.must .disc{animation:mustGlow .7s ease-in-out infinite alternate}
+@keyframes mustGlow{
+  from{box-shadow:0 0 6px 3px #ffe600,0 0 14px 6px #ffb300;filter:brightness(1.15)}
+  to{box-shadow:0 0 10px 6px #fff36b,0 0 32px 16px #ffb300;filter:brightness(1.6)}
+}
+
+/* ignored capture: bright red warning */
+#board .p.warn{z-index:5}
+#board .p.warn .disc{outline:4px solid #fff;outline-offset:1px;animation:warnGlow .3s ease-in-out infinite alternate}
+@keyframes warnGlow{
+  from{box-shadow:0 0 8px 6px #ff1f1f,0 0 20px 10px #ff0000;filter:brightness(1.2)}
+  to{box-shadow:0 0 14px 10px #ff3b3b,0 0 44px 22px #ff0000;filter:brightness(1.7)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #board .dot::before{animation:none;transform:scale(.65)}
+  #board .dot::after{display:none}
+  #board .p.must .disc{animation:none;box-shadow:0 0 12px 8px #ffc400}
+  #board .p.warn .disc{animation:none;box-shadow:0 0 14px 10px #ff1f1f}
+}
+</style>
+  
 </body>
 </html>
