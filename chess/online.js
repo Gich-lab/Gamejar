@@ -391,9 +391,20 @@
       away = true;
       if (how === 'ended') discard();
       $('away').hidden = true;
-      ask('Your friend has ended the game. Play against the computer for now or invite another friend.', [
-        ['Computer', () => location.reload()],
-        ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }]
+      ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
+        ['Play offline', () => {
+          discard();
+          location.reload();
+        }],
+        ['Invite a friend', () => {
+          discard();
+          sessionStorage.setItem(NEXT, '1');
+          location.reload();
+        }],
+        ['Leave game', () => {
+          discard();
+          location.reload();
+        }]
       ]);
     }, e => console.warn('Stop notice not available:', e));
   }
