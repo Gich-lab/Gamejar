@@ -386,6 +386,9 @@ body:not([data-theme=wallpapers]) .controls [aria-pressed=true]{
   content: "↺";
 }
 
+#undo.online-stop::before {
+  content: none;
+}
 /*body:not([data-theme=wallpapers]) .tools button{gap:6px}
 body:not([data-theme=wallpapers]) #undo::before{content:"↺"}*/
 
