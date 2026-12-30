@@ -1098,3 +1098,8 @@ html body #rules .rules-card .close{
 #lvlBtn.flip{animation:lvlFlip .5s ease-in-out}
 @keyframes lvlFlip{50%{transform:perspective(600px) rotateX(90deg)}}
 @media (prefers-reduced-motion:reduce){#lvlBtn.flip{animation:none}}
+
+/* Online chess popup buttons: inherit capsule styling */
+body .score-actions button {
+  border-radius: 999px !important;
+}
