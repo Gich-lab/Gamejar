@@ -351,7 +351,7 @@
     //wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
     //wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"></div></div>';
-    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions" style="gap:12px"></div></div>';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions online-stacked"></div></div></div>';
     wrap.querySelector('p').textContent = text;
     for (const [label, fn] of choices) {
       const b = document.createElement('button');
