@@ -22,11 +22,14 @@
   box.setAttribute('aria-modal', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
   box.innerHTML = '<div class="rules-card" style="width:100%;max-width:330px;padding:20px;text-align:center"><p id="onText" style="margin:0 0 14px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;user-select:text"></p>' +
-    '<div class="lvl-list" style="flex-direction:row;justify-content:center"><button type="button" id="onShare" style="flex:0 0 calc(50% - 4px);height:40px;padding:0 8px 2px;font-size:.95rem">Share link</button><button type="button" id="onClose" style="flex:0 0 calc(50% - 4px);height:40px;padding:0 8px 2px;font-size:.95rem">Close</button></div></div>';
+    '<div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"><button type="button" id="onShare" style="flex:1;min-width:0;height:40px;padding:0 8px 2px;font-size:.95rem">Share link</button><button type="button" id="onClose" style="flex:1;min-width:0;height:40px;padding:0 8px 2px;font-size:.95rem">Close</button></div></div>';
   document.body.append(box);
 
   /* ---- "working on it" signal ---- */
   document.head.insertAdjacentHTML('beforeend', `<style>
+    #confirmOnline[hidden] {display: none !important;}
+    #confirmOnline {z-index: 1000 !important;}
+    #busy {z-index: 1001 !important;}
     #busy{position:fixed;top:0;right:0;bottom:0;left:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
     #busy[hidden]{display:none}
     #busy p{display:flex;gap:12px;align-items:center;margin:0;padding:16px 22px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:600}
@@ -339,14 +342,15 @@
   const NEXT = 'chess-invite-next';
   function ask(text, choices, canCancel) {
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>';
+    //wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"></div></div>';
     wrap.querySelector('p').textContent = text;
     for (const [label, fn] of choices) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
-      b.style.cssText = 'min-width:112px;height:38px;padding:0 14px 2px;border-radius:999px;font-weight:600';
+      b.style.cssText = 'flex:1;min-width:0;height:38px;padding:0 8px 2px;border-radius:999px;font-weight:600';
       b.onclick = () => { wrap.remove(); fn(); };
       wrap.querySelector('div > div').append(b);
     }
