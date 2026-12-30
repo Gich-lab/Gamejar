@@ -228,11 +228,16 @@
       f.onValue(f.at('black'), s => {
         ready = s.exists();
         busy();
-        if (me === 'w') {
-          if (!ready) {
-            invited = true;
-            say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
-          } else if (invited) {            // the friend has just joined
+         if (me === 'w') {
+           if (!ready) {
+             if (creating) {
+               invited = true;
+               say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+             } else {
+               invited = false;
+               say('Game resumed. Waiting for your friend to return.');
+             }
+           } else if (invited){  // the friend has just joined
             invited = false;
             say('Your friend has accepted the challenge! The game is on! ♟️');
             $('onShare').parentNode.hidden = true;
