@@ -23,6 +23,7 @@
     @keyframes netSpin{to{transform:rotate(360deg)}}
     #away{margin:6px 0 0;text-align:center;font-size:.82rem;line-height:1.2;color:var(--mute)}
     body.wall #away{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
+    #scoresBtn.new-chat {box-shadow: 0 0 0 2px cyan, 0 0 12px 3px cyan;}
   </style>`);
   $('.help').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
   document.body.insertAdjacentHTML('beforeend',
@@ -106,12 +107,15 @@
   save = () => { if (!on) local.save(); };        // never overwrite the offline game
   addEventListener('pagehide', save);
   updateProgress = no => {
-    if (!on) return local.updateProgress(no);
-    const b = $('#scoresBtn');                    // online: no progress bar or messages
-    b.classList.add('wide');
-    b.style.setProperty('--p', '0%');
-    if (b.textContent !== 'Messages') b.textContent = 'Past scores';   // the chat renames it
-  };
+     if (!on) return local.updateProgress(no);   
+     const b = $('#scoresBtn');    // online: no progress bar or messages
+     b.textContent = 'New chat';
+     b.classList.add('new-chat');
+     b.classList.remove('wide');       // retain its normal pre-game size
+     b.style.removeProperty('--p');    // stop the progress animation
+     b.textContent = 'Past scores';
+   };
+  
 
   play = m => {
     const mine = on && turn === me;
@@ -133,6 +137,7 @@
 
   render = () => {
     local.render();
+    $('#undo').hidden = on && !over;
     if (!on) return;
     $('#erase').disabled = $('#lvlBtn').disabled = true;
     $('#undo').textContent = 'Stop';
