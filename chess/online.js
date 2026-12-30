@@ -13,8 +13,7 @@
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 
   let room = null, live = false, me = 'w', ready = false, broken = false, fb = null;
-  let resumedGame = false;
-   
+
   /* ---- small popup for messages and the invite link ---- */
   const box = document.createElement('div');
   box.id = 'confirmOnline';
@@ -23,14 +22,11 @@
   box.setAttribute('aria-modal', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
   box.innerHTML = '<div class="rules-card" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p id="onText" style="margin:0 0 14px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;user-select:text"></p>' +
-  '<div class="score-actions" style="gap:12px"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
+    '<div class="score-actions" style="gap:12px"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
   document.body.append(box);
 
   /* ---- "working on it" signal ---- */
   document.head.insertAdjacentHTML('beforeend', `<style>
-    #confirmOnline[hidden] {display: none !important;}
-    #confirmOnline {z-index: 1000 !important;}
-    #busy {z-index: 1001 !important;}
     #busy{position:fixed;top:0;right:0;bottom:0;left:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
     #busy[hidden]{display:none}
     #busy p{display:flex;gap:12px;align-items:center;margin:0;padding:16px 22px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:600}
@@ -41,6 +37,12 @@
     body.wall #away{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 7px rgba(0,0,0,.7)}
     body.desktop-layout #away{grid-column:1/-1;grid-row:5;margin:0;font-size:.78rem}
     body.desktop-layout #away:not([hidden])~#dragTip{display:none}
+    #confirmOnline[hidden]{display:none !important}
+    #confirmOnline{z-index:1000 !important}
+    #busy{z-index:1001 !important}
+    /* Stop and "friend ended" buttons: separate rows, equal width */
+    .score-actions.online-stacked{display:inline-grid;grid-auto-flow:row;grid-template-columns:max-content;gap:12px;width:max-content;max-width:100%;margin:0 auto}
+    .score-actions.online-stacked button{width:100%;min-width:0;height:40px;padding:0 20px 2px;font-weight:600;white-space:nowrap;border-radius:999px !important}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
@@ -194,7 +196,6 @@
 
   async function start(code, creating) {
     room = code;
-    resumedGame = !creating;
     box.hidden = true;
     busy(creating ? 'Creating your game link…' : 'Joining the game…');
     try {
@@ -230,16 +231,13 @@
       f.onValue(f.at('black'), s => {
         ready = s.exists();
         busy();
-         if (me === 'w') {
-           if (!ready) {
-             if (creating) {
-               invited = true;
-               say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
-             } else {
-               invited = false;
-               say('Game resumed. Waiting for your friend to return.');
-             }
-           } else if (invited){  // the friend has just joined
+        if (me === 'w') {
+          if (!ready) {
+            if (creating) {
+              invited = true;
+              say('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+            } else say('Game resumed. Waiting for your friend to return.');
+          } else if (invited) {            // the friend has just joined
             invited = false;
             say('Your friend has accepted the challenge! The game is on! ♟️');
             $('onShare').parentNode.hidden = true;
@@ -273,36 +271,22 @@
     if (game.history().length > before) send(encode());
   };
 
-	/* Replay becomes Share/Reshare link during online play */
-	const localReplayClick = $(*replay').onclick;
-	
-	$('replay').onc*ick = e => {
-	  if (!live) {
-	    re*urn localReplayClick?.call($('repl*y'), e);
-	  }
-	
-	  const code = room *| localStorage.getItem(SAVED);
-	
-	  *f (!code || !/^[a-z0-9]{8}$/.test(*ode)) {
-	    say('Saved room detail* are no longer available.');
-	    r*turn;
-	  }
-	
-	  const link = location*origin + location.pathname + '?joi*=' + code;
-	
-	  say(resumedGame
-	    * 'Reshare this link with your frie*d:'
-	    : 'Share this link with yo*r friend:', link);
-	};
-   
+  /* Replay becomes Reshare link during online play */
+  const localReplayClick = $('replay').onclick;
+  $('replay').onclick = e => {
+    if (!live) return localReplayClick.call($('replay'), e);
+    const code = localStorage.getItem(SAVED);
+    if (!code || !/^[a-z0-9]{8}$/.test(code)) return say('Saved room details are no longer available.');
+    say('Reshare this link with your friend:', location.origin + location.pathname + '?join=' + code);
+  };
+
   const localDraw = draw;
   draw = () => {
     localDraw();
     if (!room) return;
-    $('replay').textContent = resum*dGame ? 'Reshare link' : 'Share li*k';
-    $('replay').disabled = false;
+    $('replay').textContent = 'Reshare link';
+    $('replay').disabled = !live;
     $('undo').textContent = 'Stop';
-    $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
@@ -373,10 +357,8 @@
   const NEXT = 'chess-invite-next';
   function ask(text, choices, canCancel) {
     const wrap = document.createElement('div');
-    //wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-    //wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"></div></div>';
-    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions online-stacked"></div></div></div>';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions online-stacked"></div></div>';
     wrap.querySelector('p').textContent = text;
     for (const [label, fn] of choices) {
       const b = document.createElement('button');
@@ -416,20 +398,11 @@
       away = true;
       if (how === 'ended') discard();
       $('away').hidden = true;
+      const leave = () => { discard(); location.reload(); };
       ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
-        ['Play offline', () => {
-          discard();
-          location.reload();
-        }],
-        ['Invite a friend', () => {
-          discard();
-          sessionStorage.setItem(NEXT, '1');
-          location.reload();
-        }],
-        ['Leave game', () => {
-          discard();
-          location.reload();
-        }]
+        ['Play offline', leave],
+        ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }],
+        ['Leave game', leave]
       ]);
     }, e => console.warn('Stop notice not available:', e));
   }
