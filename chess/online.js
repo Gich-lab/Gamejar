@@ -21,8 +21,8 @@
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-  box.innerHTML = '<div class="rules-card" style="width:100%;max-width:330px;padding:20px;text-align:center"><p id="onText" style="margin:0 0 14px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;user-select:text"></p>' +
-    '<div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"><button type="button" id="onShare" style="flex:1;min-width:0;height:40px;padding:0 8px 2px;font-size:.95rem">Share link</button><button type="button" id="onClose" style="flex:1;min-width:0;height:40px;padding:0 8px 2px;font-size:.95rem">Close</button></div></div>';
+  box.innerHTML = '<div class="rules-card" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p id="onText" style="margin:0 0 14px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;user-select:text"></p>' +
+  '<div class="score-actions" style="gap:12px"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
   document.body.append(box);
 
   /* ---- "working on it" signal ---- */
