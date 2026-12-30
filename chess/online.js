@@ -345,18 +345,15 @@
     const wrap = document.createElement('div');
     //wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"></div></div>';
+    //wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;align-items:center;width:100%"></div></div>';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions" style="gap:12px"></div></div>';
     wrap.querySelector('p').textContent = text;
     for (const [label, fn] of choices) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
-      b.style.cssText = 'flex:1;min-width:0;height:38px;padding:0 8px 2px;border-radius:999px;font-weight:600';
       b.onclick = () => { wrap.remove(); fn(); };
-      //wrap.querySelector('div > div').append(b);
-      b.style.setProperty('width', 'auto', 'important');
-      b.style.setProperty('flex', '1 1 0', 'important');
-      wrap.querySelector('div > div').append(b);
+      wrap.querySelector('.score-actions').append(b);
     }
     if (canCancel) wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
     document.body.append(wrap);
