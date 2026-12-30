@@ -56,6 +56,10 @@ body:has(:is(#rules,#scores,#confirm,#levels,#boards,#win):not([hidden])) .sudok
 .dot::after{content:"";width:26%;height:26%;border-radius:50%;background:rgba(246,198,83,.9);box-shadow:0 0 8px rgba(246,198,83,.7)}
 @media (prefers-reduced-motion:reduce){.p.gone{opacity:0}.p.gone .disc,.p.gone::after{animation:none}.p,.disc{transition:none}.p.must .disc{animation:none;outline:2px dotted #f6c653}}
 
+.p.warn .disc{outline:3px solid #ff4d4d;outline-offset:2px;animation:warnGlow .5s ease-in-out infinite alternate}
+@keyframes warnGlow{to{box-shadow:0 0 6px 4px #ff4d4d,0 0 20px 10px rgba(255,77,77,.6)}}
+@media (prefers-reduced-motion:reduce){.p.warn .disc{animation:none}}
+
 /* piece tally + help */
 .pad{display:grid;grid-template-columns:1fr;gap:8px}
 .pad.hide{display:none}
@@ -121,7 +125,7 @@ body main #new.glow:not(:active):not([aria-pressed=true]){
   to{background-position:0 0}
 }
 
-/*make the update & new game text slide up one after another*/  
+/*make the update & new game text slide up one after another*/
 #new .ltr{
   display:inline-block;
   white-space:pre;
@@ -260,7 +264,7 @@ body[data-theme=wallpapers] main[data-board=theme]{--pc:#e5e7eb;--pcd:#6b7280}
   main .tools,
   main .side,
   main .bottom{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
-}  
+}
 
 /* ==========================================
    PREMIUM DRAUGHTS SCOREBOARD
@@ -411,7 +415,7 @@ body main #pad .who {
     margin: 4px 8px 6px;
   }
 }
-  
+
 </style>
 </head>
 <body data-theme="pink">
@@ -432,7 +436,7 @@ body main #pad .who {
   <p class="help"></p>
   <div class="pad" id="pad">
     <div class="chip"><span class="who"><i class="cd po"></i><span id="lbC">Computer</span> <b id="no">12</b></span><span class="sep">&middot;</span><span class="who"><i class="cd pb"></i><span id="lbY">You</span> <b id="nb">12</b></span></div>
-    
+
   </div>
   <div class="tools">
     <button id="undo">Undo</button>
@@ -465,7 +469,9 @@ body main #pad .who {
       <h2 id="rulesTitle">How to play</h2>
       <ul>
         <li>You play the bottom pieces and move first. Pieces move one square diagonally forward on the dark squares.</li>
-        <li>Jump over an opposing piece to capture it. Captures are compulsory, and you can chain jumps in one turn.</li>
+        <li>Jump over an opposing piece to capture it. Captures are compulsory, and you can chain jumps in one turn. Tap the final square, or each landing in turn.</li>
+        <li>Try to ignore a capture and you get two warnings. Insist a third time and your move is played, but you lose the piece that should have captured.</li>
+        <li>30 moves each with no capture is a draw.</li>
         <li>Reach the far row to be crowned. A king moves and captures both forwards and backwards.</li>
         <li>You win by capturing every piece or leaving your opponent with no legal move.</li>
         <li>On touch screens, touch a piece and slide it. On desktop, drag it or click it and then click a square.</li>
@@ -579,13 +585,13 @@ function tintTimer(url){
   img.onload=()=>{for(const k in TINT_IMG)delete TINT_IMG[k];TINT_IMG[url]=img;go(img)};
   img.src=url;
 }
-  
+
 function updateTimerTint(){
   const el=$('#time'),th=document.body.dataset.theme;
   if((th&&th!=='wallpapers')||!landscape()||!isDesktop()){el.classList.remove('dark','white');return}
   const u=WALL_URL['L'+wallIdx];if(u)tintTimer(u);
 }
-  
+
 let tintT;addEventListener('resize',()=>{clearTimeout(tintT);tintT=setTimeout(updateTimerTint,200)});
 function setWallpaper(i,bad){
   bad=bad||[];const W=walls();if(!W.length)return;
@@ -609,57 +615,86 @@ function setWallpaper(i,bad){
 const opp=c=>c==='b'?'o':'b';
 const dirsOf=p=>p.k?[[-1,-1],[-1,1],[1,-1],[1,1]]:p.c==='b'?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];
 const kingRow=c=>c==='b'?0:7;
-function chains(b,r,c,p,caps,out,start){
+function chains(b,r,c,p,caps,out,start,path=[]){
   let any=false;
   for(const[dr,dc]of dirsOf(p)){
     const mr=r+dr,mc=c+dc,lr=r+2*dr,lc=c+2*dc;
     if(lr<0||lr>7||lc<0||lc>7)continue;
     const mid=b[mr*8+mc];
     if(!mid||mid.c===p.c||caps.includes(mr*8+mc)||b[lr*8+lc])continue;
-    any=true;const nc=caps.concat(mr*8+mc);
-    if(!p.k&&lr===kingRow(p.c))out.push({from:start,to:lr*8+lc,caps:nc});else chains(b,lr,lc,p,nc,out,start);
+    any=true;const nc=caps.concat(mr*8+mc),np=path.concat(lr*8+lc);
+    if(!p.k&&lr===kingRow(p.c))out.push({from:start,to:lr*8+lc,caps:nc,path:np});else chains(b,lr,lc,p,nc,out,start,np);
   }
-  if(!any&&caps.length)out.push({from:start,to:r*8+c,caps});
+  if(!any&&caps.length)out.push({from:start,to:r*8+c,caps,path});
 }
-  
+
 function legal(b,color){
   const J=[],S=[];
   for(let i=0;i<64;i++){
     const p=b[i];if(!p||p.c!==color)continue;const r=i>>3,c=i&7;
     b[i]=null;chains(b,r,c,p,[],J,i);b[i]=p;
-    for(const[dr,dc]of dirsOf(p)){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&!b[nr*8+nc])S.push({from:i,to:nr*8+nc,caps:[]})}
+    for(const[dr,dc]of dirsOf(p)){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&!b[nr*8+nc])S.push({from:i,to:nr*8+nc,caps:[],path:[nr*8+nc]})}
   }
   return J.length?J:S;
 }
-  
-function apply(b,m){const p=b[m.from];b[m.from]=null;m.caps.forEach(i=>b[i]=null);b[m.to]=p;if((m.to>>3)===kingRow(p.c))p.k=true}
+
+function apply(b,m){const p=b[m.from];b[m.from]=null;m.caps.forEach(i=>b[i]=null);b[m.to]=p;if((m.to>>3)===kingRow(p.c))p.k=true;if(m.huff!=null)b[m.huff]=null}
 const clone=b=>b.map(x=>x&&{id:x.id,c:x.c,k:x.k});
-  
+
 function evalB(b,color){
-  let s=0;
-  for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const adv=p.c==='b'?7-(i>>3):(i>>3);
-    const v=(p.k?5:3+adv*.12)+(((i&7)===0||(i&7)===7)?.15:0);s+=p.c===color?v:-v}
+  let s=0,mine=0,theirs=0;const men=[],kings=[];
+  for(let i=0;i<64;i++){
+    const p=b[i];if(!p)continue;const r=i>>3,c=i&7,sign=p.c===color?1:-1;
+    let v;
+    if(p.k){v=160;kings.push({r,c,sign})}
+    else{const adv=p.c==='b'?7-r:r;v=100+adv*3+(adv===0?10:0);men.push({r,c,sign})}
+    if(c>1&&c<6&&r>1&&r<6)v+=6;
+    if(c===0||c===7)v+=3;
+    s+=sign*v;if(sign>0)mine++;else theirs++;
+  }
+  /* when ahead, kings close in so wins don't drift into draws */
+  if(mine!==theirs){
+    const lead=mine>theirs?1:-1,targets=men.concat(kings).filter(t=>t.sign!==lead);
+    for(const k of kings)if(k.sign===lead&&targets.length)
+      s-=lead*2*Math.min(...targets.map(t=>Math.max(Math.abs(t.r-k.r),Math.abs(t.c-k.c))));
+  }
   return s;
 }
-  
+
+let deadline=0;
 function search(b,color,d,a,be){
-  const ms=legal(b,color);if(!ms.length)return-100-d;if(!d)return evalB(b,color);
+  if(deadline&&Date.now()>deadline)throw 'time';
+  const ms=legal(b,color);if(!ms.length)return-10000-d;
+  if(d<=0&&!ms[0].caps.length)return evalB(b,color);   /* never stop mid-exchange */
   for(const m of ms){const n=clone(b);apply(n,m);const v=-search(n,opp(color),d-1,-be,-a);if(v>a)a=v;if(a>=be)break}
   return a;
 }
-  
-function aiMove(b,color,depth,rand){
-  const ms=legal(b,color);if(!ms.length)return null;
+
+function aiMove(b,color,depth,rand,time){
+  let ms=legal(b,color);if(!ms.length)return null;
+  if(ms.length===1)return ms[0];
   if(rand&&Math.random()<rand)return ms[Math.random()*ms.length|0];
-  let best=[],bv=-1e9;
-  for(const m of ms){const n=clone(b);apply(n,m);const v=-search(n,opp(color),depth-1,-1e9,1e9);
-    if(v>bv+1e-6){bv=v;best=[m]}else if(Math.abs(v-bv)<1e-6)best.push(m)}
-  return best[Math.random()*best.length|0];
+  let pick=ms[0];const end=time?Date.now()+time:0;
+  for(let d=time?3:depth;d<=depth;d++){
+    let best=[],bv=-1e9;
+    try{
+      for(const m of ms){const n=clone(b);apply(n,m);const v=-search(n,opp(color),d-1,-1e9,-(bv-1));
+        if(v>bv){bv=v;best=[m]}else if(v===bv)best.push(m)}
+    }catch(e){if(e!=='time')throw e;break}
+    pick=best[Math.random()*best.length|0];
+    ms=[pick,...ms.filter(m=>m!==pick)];
+    deadline=end;   /* the first pass always completes */
+  }
+  deadline=0;
+  return pick;
 }
 
 /* ---- game state ---- */
-const LV={easy:['Easy',1,.35],medium:['Medium',3,0],hard:['Hard',5,0],two:['Two players',4,0,'2 players']};
+const LV={easy:['Easy',2,.25],medium:['Medium',5,0],hard:['Hard',14,0,'',1000],two:['Two players',4,0,'2 players']};
 let board,turn,lvl='medium',over=false,sel=null,moves=[],busy=false,hist=[],secs=0,tm,showCounts=false;
+const DRAW_PLIES=60;          /* 30 moves each */
+let quiet=0,step=0,warns=0,note='';
+const clearSel=()=>{sel=null;moves=[];step=0};
 let els=new Map(),dots=[],updateReady=false,waitingWorker=null,updating=false,confirmDone=null;
 const vsAI=()=>lvl!=='two';
 const p2=n=>(n<10?'0':'')+n;
@@ -673,15 +708,15 @@ for(let i=0;i<64;i++){
   if(r===7)d.innerHTML+='<span class="fl">'+'abcdefgh'[c]+'</span>';
   $('#board').appendChild(d);sqs.push(d);
 }
-  
+
 function initBoard(){
   board=Array(64).fill(null);let id=0;
   for(let i=0;i<64;i++){const r=i>>3,c=i&7;if((r+c)%2){if(r<3)board[i]={id:id++,c:'o',k:false};else if(r>4)board[i]={id:id++,c:'b',k:false}}}
   els.forEach(e=>e.remove());els.clear();
-  turn='b';sel=null;moves=[];busy=false;
+  turn='b';clearSel();quiet=0;warns=0;note='';busy=false;
   sqs.forEach(s=>s.classList.remove('last'));
 }
-/*game timer*/  
+/*game timer*/
 function startTimer(){clearInterval(tm);tm=setInterval(()=>{if(!over&&!document.hidden){secs++;top_()}},1000)}
 
 let flickTimer=null;
@@ -691,9 +726,9 @@ function startFlick(){
   b.textContent='Update';
   flickTimer=setInterval(()=>{b.textContent=b.textContent==='Update'?'New game':'Update'},1000);
 }
-  
+
 function stopFlick(){clearInterval(flickTimer);flickTimer=null;$('#new').textContent='New game'}
-  
+
 function newGame(){
   if(updateReady&&waitingWorker){
     try{sessionStorage.setItem('draughts-new',lvl);sessionStorage.setItem('draughts-wall',wallIdx)}catch(e){}
@@ -709,15 +744,16 @@ function newGame(){
   clearTimeout(winTimer);$('#win').hidden=true;
   startTimer();render();helpShine();
 }
-  
+
 function top_(){
   $('#time').textContent=fmt(secs);
-  $('#info').textContent=over?'Game over':vsAI()?(turn==='b'?'Your move':'Thinking…'):(turn==='b'?'Player 1’s move':'Player 2’s move');
+  const left=Math.ceil((DRAW_PLIES-quiet)/2);
+  $('#info').textContent=over?'Game over':note||((vsAI()?(turn==='b'?'Your move':'Thinking…'):(turn==='b'?'Player 1’s move':'Player 2’s move'))+(left<=10?' · draw in '+left:''));
 }
 const humanTurn=()=>!busy&&!over&&(vsAI()?turn==='b':true);
 const movesFor=i=>legal(board,turn).filter(m=>m.from===i);
 function pos(el,i){el.style.left=(i&7)*12.5+'%';el.style.top=(i>>3)*12.5+'%'}
-  
+
 function render(){
   const live=new Set(),all=over?[]:legal(board,turn);
   const must=all.length&&all[0].caps.length?new Set(all.map(m=>m.from)):new Set();
@@ -725,11 +761,14 @@ function render(){
     if(!p)return;live.add(p.id);let e=els.get(p.id);
     if(!e){e=document.createElement('div');e.dataset.id=p.id;e.innerHTML='<div class="disc"></div>';$('#board').appendChild(e);els.set(p.id,e)}
     e.className='p '+(p.c==='b'?'pb':'po')+(sel===i?' sel':'')+(must.has(i)&&humanTurn()&&p.c===turn?' must':'');
-    e.firstChild.className='disc'+(p.k?' k':'');e.dataset.i=i;pos(e,i);
+    e.firstChild.className='disc'+(p.k?' k':'');e.dataset.i=i;
+    const taken=step&&moves[0].caps.slice(0,step).includes(i);
+    e.style.opacity=taken?.3:'';
+    pos(e,step&&i===sel?moves[0].path[step-1]:i);
   });
   els.forEach((e,id)=>{if(!live.has(id)){e.classList.add('gone');setTimeout(()=>e.remove(),750);els.delete(id)}});
   dots.forEach(d=>d.remove());dots=[];
-  if(sel!==null)moves.forEach(m=>{const d=document.createElement('div');d.className='dot';pos(d,m.to);$('#board').appendChild(d);dots.push(d)});
+  if(sel!==null)new Set(moves.flatMap(m=>[m.path[step],m.to])).forEach(t=>{const d=document.createElement('div');d.className='dot';pos(d,t);$('#board').appendChild(d);dots.push(d)});
   const nb=board.filter(p=>p&&p.c==='b').length,no=board.filter(p=>p&&p.c==='o').length;
   $('#nb').textContent=nb;$('#no').textContent=no;
   $('#lbY').textContent=vsAI()?'You':'Player 1';$('#lbC').textContent=vsAI()?'Computer':'Player 2';
@@ -738,7 +777,7 @@ function render(){
   $('#lvlBtn').textContent=LV[lvl][3]||LV[lvl][0];
   top_();updateProgress(no);save();
 }
-  
+
 function updateProgress(no){
   const b=$('#scoresBtn'),entered=hist.length>0;
   b.classList.toggle('wide',entered);
@@ -753,45 +792,50 @@ function updateProgress(no){
   b.textContent=msg+' '+pct+'%';
 }
 
- /*lauch confetti splash*/ 
+ /*lauch confetti splash*/
 function play(m){
-  busy=true;hist.push({b:clone(board),t:turn});if(hist.length>300)hist.shift();
-  const piece=board[m.from];                                   
-  const human=!vsAI()||turn==='b';                             
-  const crowned=!piece.k&&(m.to>>3)===kingRow(piece.c);        
+  busy=true;hist.push({b:clone(board),t:turn,q:quiet});if(hist.length>300)hist.shift();
+  const piece=board[m.from];
+  const human=!vsAI()||turn==='b';
+  const crowned=!piece.k&&(m.to>>3)===kingRow(piece.c);
   sqs.forEach(s=>s.classList.remove('last'));sqs[m.from].classList.add('last');sqs[m.to].classList.add('last');
-  sel=null;moves=[];apply(board,m);turn=opp(turn);render();
+  clearSel();warns=0;note=m.huff!=null?'Capture ignored: piece removed':'';
+  quiet=m.caps.length||m.huff!=null?0:quiet+1;
+  apply(board,m);turn=opp(turn);render();
   if(human&&(m.caps.length||crowned))launchSmall(sqs[m.caps.length?m.caps[m.caps.length-1]:m.to]);
   setTimeout(()=>{
     busy=false;
-    if(!legal(board,turn).length){finish(opp(turn));return}
+    const mover=opp(turn);
+    if(!board.some(p=>p&&p.c===mover)){finish(turn);return}
+    if(!legal(board,turn).length){finish(mover);return}
+    if(quiet>=DRAW_PLIES){finish(null);return}
     render();if(vsAI()&&turn==='o')aiTurn();
   },300);
 }
-  
-function aiTurn(){busy=true;setTimeout(()=>{busy=false;const m=aiMove(board,'o',LV[lvl][1],LV[lvl][2]);if(m)play(m);else finish('b')},550)}
-  
+
+function aiTurn(){busy=true;setTimeout(()=>{busy=false;const m=aiMove(board,'o',LV[lvl][1],LV[lvl][2],LV[lvl][4]);if(m)play(m);else finish('b')},550)}
+
 function finish(winner){
-  over=true;clearInterval(tm);sel=null;moves=[];render();
+  over=true;clearInterval(tm);clearSel();note='';render();
   try{saveScore(winner)}catch(e){}
-  const human=!vsAI()||winner==='b';
+  const human=winner!==null&&(!vsAI()||winner==='b');
   if(human)launchConfetti();
-  $('#winTitle').textContent=vsAI()?(winner==='b'?'You win! 👌🏽':'Computer wins'):(winner==='b'?'Player 1 wins! 👌🏽':'Player 2 wins! 👌🏽');
-  $('#wintxt').textContent=(vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+'.';
+  $('#winTitle').textContent=winner===null?'It’s a draw 🤝':vsAI()?(winner==='b'?'You win! 👌🏽':'Computer wins'):(winner==='b'?'Player 1 wins! 👌🏽':'Player 2 wins! 👌🏽');
+  $('#wintxt').textContent=(winner===null?'30 moves each with no capture. Ended':vsAI()?(winner==='b'?'You won':'The computer won'):'Game finished')+' in '+fmt(secs)+' on '+LV[lvl][0]+'.';
   showWin(true,human);
 }
-  
+
 function undo(){
   if(busy||!hist.length)return;
   const was=over;over=false;
   let s=hist.pop();
   if(vsAI())while(s.t==='o'&&hist.length)s=hist.pop();
-  board=s.b;turn=s.t;sel=null;moves=[];els.forEach(e=>e.remove());els.clear();
+  board=s.b;turn=s.t;quiet=s.q||0;clearSel();warns=0;note='';els.forEach(e=>e.remove());els.clear();
   sqs.forEach(q=>q.classList.remove('last'));
   if(was)startTimer();
   render();
 }
-  
+
 function resetGame(){
   if(!started())return;
   askConfirm('Reset this game?','The pieces go back to the start. Your timer keeps running.','Reset',ok=>{
@@ -806,17 +850,53 @@ function cellAt(x,y){
   const c=Math.floor((x-l)/boardEl.clientWidth*8),row=Math.floor((y-t)/boardEl.clientHeight*8);
   return c<0||c>7||row<0||row>7?-1:row*8+c;
 }
-let drag=null;
+let drag=null,warnT;
+
+/* returns true if the tap or drop on square i was used */
+function tryMove(i){
+  if(sel===null||i<0)return false;
+  const next=moves.filter(m=>m.path[step]===i);
+  if(next.length){
+    if(next[0].path.length===step+1)play(next[0]);
+    else{moves=next;step++;render()}
+    return true;
+  }
+  const ends=moves.filter(m=>m.to===i);
+  if(ends.length===1){play(ends[0]);return true}
+  if(ends.length){note='Two routes: tap each landing';render();return true}
+  return step?false:ignoreCapture(sel,i);
+}
+
+/* a plain move attempted while a capture is available: warn twice, then allow it and remove a piece */
+function ignoreCapture(from,to){
+  const caps=legal(board,turn).filter(m=>m.caps.length);
+  if(!caps.length)return false;
+  const p=board[from],dr=(to>>3)-(from>>3),dc=(to&7)-(from&7);
+  if(board[to]||Math.abs(dc)!==1||!dirsOf(p).some(d=>d[0]===dr&&d[1]===dc))return false;
+  if(warns<2){
+    warns++;clearSel();
+    note=warns<2?'You must capture':'Last warning: capture';
+    render();
+    const ids=new Set(caps.map(m=>board[m.from].id));
+    clearTimeout(warnT);els.forEach((e,id)=>e.classList.toggle('warn',ids.has(id)));
+    warnT=setTimeout(()=>els.forEach(e=>e.classList.remove('warn')),2500);
+    return true;
+  }
+  /* forfeit the piece that should have captured (the moved one, if it could) */
+  const best=caps.find(m=>m.from===from)||caps.reduce((a,b)=>b.caps.length>a.caps.length?b:a);
+  play({from,to,caps:[],path:[to],huff:best.from===from?to:best.from});
+  return true;
+}
+
 boardEl.addEventListener('pointerdown',ev=>{
   if(!humanTurn())return;
   const el=ev.target.closest('.p');
   if(!el){
-    const i=cellAt(ev.clientX,ev.clientY),m=sel!==null&&moves.find(m=>m.to===i);
-    if(m)play(m);else{sel=null;moves=[];render()}
+    if(!tryMove(cellAt(ev.clientX,ev.clientY))){clearSel();render()}
     return;
   }
   const i=+el.dataset.i,p=board[i];if(!p||p.c!==turn)return;
-  const wasSel=sel===i;sel=i;moves=movesFor(i);render();
+  const wasSel=sel===i;if(!wasSel){sel=i;step=0;moves=movesFor(i)}render();
   const e=els.get(p.id);boardEl.setPointerCapture(ev.pointerId);
   drag={e,i,x:ev.clientX,y:ev.clientY,moved:false,wasSel,touch:ev.pointerType!=='mouse'};
 });
@@ -828,14 +908,14 @@ boardEl.addEventListener('pointermove',ev=>{
   drag.e.style.left=((ev.clientX-l)/boardEl.clientWidth*100-6.25)+'%';
   drag.e.style.top=((ev.clientY-t)/boardEl.clientHeight*100-6.25)+'%';
 });
-  
+
 function endDrag(ev){
   if(!drag)return;const d=drag;drag=null;d.e.classList.remove('drag');
-  if(d.moved){const m=moves.find(m=>m.to===cellAt(ev.clientX,ev.clientY));if(m)play(m);else{sel=null;moves=[];render()}}
-  else if(d.wasSel&&!d.touch){sel=null;moves=[];render()}
+  if(d.moved){if(!tryMove(cellAt(ev.clientX,ev.clientY))){clearSel();render()}}
+  else if(d.wasSel&&!d.touch){clearSel();render()}
 }
 boardEl.addEventListener('pointerup',endDrag);
-boardEl.addEventListener('pointercancel',()=>{if(drag){drag.e.classList.remove('drag');drag=null;sel=null;moves=[];render()}});
+boardEl.addEventListener('pointercancel',()=>{if(drag){drag.e.classList.remove('drag');drag=null;clearSel();render()}});
 
 /* ---- confirm popup ---- */
 function askConfirm(title,msg,yesText,cb){
@@ -843,7 +923,7 @@ function askConfirm(title,msg,yesText,cb){
   $('#confirmTitle').textContent=title;$('#confirmMsg').textContent=msg;$('#confirmYes').textContent=yesText;
   confirmDone=cb;$('#confirm').hidden=false;$('#confirmNo').focus();
 }
-  
+
 function closeConfirm(ok){$('#confirm').hidden=true;const f=confirmDone;confirmDone=null;if(f)f(ok)}
 $('#confirmYes').onclick=()=>closeConfirm(true);
 $('#confirmNo').onclick=()=>closeConfirm(false);
@@ -908,23 +988,23 @@ function bdraw(){
     e.setAttribute('aria-hidden',i===c?'false':'true');
   });
 }
-  
+
 function btick(t){
   const dt=blast?Math.min(t-blast,50):16;blast=t;
   const diff=bpos-bcur;
   if(breduce||Math.abs(diff)<.003){bcur=bpos;bdraw();braf=0;blast=0;return}
   bcur+=diff*(1-Math.exp(-dt/70));bdraw();braf=requestAnimationFrame(btick);
 }
-  
+
 const bsettle=()=>{if(!braf)braf=requestAnimationFrame(btick)};
 function bgo(s){bpos=Math.round(bpos)+s;bsettle();try{bEls[bmod(bpos)].focus({preventScroll:true})}catch(e){}}
-  
+
 function boardDialKey(e){
   if(e.key==='ArrowDown'||e.key==='ArrowRight'){bgo(1);return true}
   if(e.key==='ArrowUp'||e.key==='ArrowLeft'){bgo(-1);return true}
   return false;
 }
-  
+
 function bindDial(){
   const dial=$('#bdDial');let lastW=0,sy=null,start=0,moved=false;
   dial.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-lastW<90)return;lastW=n;bgo(e.deltaY>0?1:-1)},{passive:false});
@@ -942,7 +1022,7 @@ function bindDial(){
   };
   dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
 }
-  
+
 function showBoards(open){
   const box=$('#boards');clearTimeout(boardsTimer);
   if(!open){if(box.hidden)return;box.classList.add('fade');boardsTimer=setTimeout(()=>{box.hidden=true},250);return}
@@ -997,11 +1077,11 @@ const fmtDate=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-US',{mon
 function saveScore(winner){
   try{
     const list=getScores();
-    list.unshift({t:secs,lvl,res:vsAI()?(winner==='b'?'Won':'Lost'):(winner==='b'?'Player 1 won':'Player 2 won'),at:Date.now()});
+    list.unshift({t:secs,lvl,res:winner===null?'Draw':vsAI()?(winner==='b'?'Won':'Lost'):(winner==='b'?'Player 1 won':'Player 2 won'),at:Date.now()});
     localStorage.setItem(SKEY,JSON.stringify(list.slice(0,100)));
   }catch(e){}
 }
-  
+
 function showScores(open){
   $('#scores').hidden=!open;if(!open)return;
   const list=getScores();
@@ -1074,7 +1154,7 @@ const KEY='draughts-save-v1';
 function save(){
   try{
     if(over){localStorage.removeItem(KEY);return}
-    localStorage.setItem(KEY,JSON.stringify({board,turn,hist,secs,lvl,showCounts,wallIdx}));
+    localStorage.setItem(KEY,JSON.stringify({board,turn,hist,secs,lvl,showCounts,wallIdx,quiet,warns}));
   }catch(e){}
 }
 function load(){
@@ -1082,7 +1162,7 @@ function load(){
     const d=JSON.parse(localStorage.getItem(KEY));
     if(!d||!d.board||d.board.length!==64||!LV[d.lvl])return false;
     ({board,turn,hist,secs,lvl}=d);
-    over=false;busy=false;sel=null;moves=[];setWallpaper(d.wallIdx);return true;
+    over=false;busy=false;clearSel();quiet=d.quiet||0;warns=d.warns||0;setWallpaper(d.wallIdx);return true;
   }catch(e){return false}
 }
 addEventListener('pagehide',save);
