@@ -13,7 +13,8 @@
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 
   let room = null, live = false, me = 'w', ready = false, broken = false, fb = null;
-
+  let resumedGame = false;
+   
   /* ---- small popup for messages and the invite link ---- */
   const box = document.createElement('div');
   box.id = 'confirmOnline';
@@ -193,6 +194,7 @@
 
   async function start(code, creating) {
     room = code;
+    resumedGame = !creating;
     box.hidden = true;
     busy(creating ? 'Creating your game link…' : 'Joining the game…');
     try {
@@ -271,11 +273,34 @@
     if (game.history().length > before) send(encode());
   };
 
+	/* Replay becomes Share/Reshare link during online play */
+	const localReplayClick = $(*replay').onclick;
+	
+	$('replay').onc*ick = e => {
+	  if (!live) {
+	    re*urn localReplayClick?.call($('repl*y'), e);
+	  }
+	
+	  const code = room *| localStorage.getItem(SAVED);
+	
+	  *f (!code || !/^[a-z0-9]{8}$/.test(*ode)) {
+	    say('Saved room detail* are no longer available.');
+	    r*turn;
+	  }
+	
+	  const link = location*origin + location.pathname + '?joi*=' + code;
+	
+	  say(resumedGame
+	    * 'Reshare this link with your frie*d:'
+	    : 'Share this link with yo*r friend:', link);
+	};
+   
   const localDraw = draw;
   draw = () => {
     localDraw();
     if (!room) return;
-    $('replay').disabled = true;
+    $('replay').textContent = resum*dGame ? 'Reshare link' : 'Share li*k';
+    $('replay').disabled = false;
     $('undo').textContent = 'Stop';
     $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
