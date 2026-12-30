@@ -54,7 +54,8 @@
     const a = app.getApps().length ? app.getApp() : app.initializeApp(CONFIG);
     const uid = (await auth.signInAnonymously(auth.getAuth(a))).user.uid;
     const base = db.getDatabase(a);
-    return fb = { uid, at: p => db.ref(base, 'draughts/' + room + '/' + p), get: db.get, set: db.set, onValue: db.onValue };
+    return fb = { uid, at: p => db.ref(base, 'draughts/' + room + '/' + p), get: db.get, set: db.set, onValue: db.onValue,
+      onDisconnect: db.onDisconnect, connected: () => db.ref(base, '.info/connected') };
   }
 
   const two = n => String(n).padStart(2, '0');
@@ -74,6 +75,21 @@
     return encode(m) === code ? m : undefined;
   }
   const decode = code => code[4] === 'h' ? huffMove(code) : legal(board, turn).find(m => encode(m) === code);
+
+  /* online clock: kept per game on this device, and held while the friend is away */
+  let away = false, held = null;
+  const savedTime = () => {
+    try {
+      const t = JSON.parse(localStorage.getItem('draughts-online-time'));
+      return t && t.room === room ? t.secs : 0;
+    } catch (e) { return 0; }
+  };
+  const holdClock = () => {
+    if (!on) return;
+    if (!ready || away) { if (held === null) held = secs; secs = held; }
+    else held = null;
+    localStorage.setItem('draughts-online-time', JSON.stringify({ room, secs }));
+  };
 
   /* ---- hooks into the game ---- */
   const local = { play, pos, cellAt, render, top_, newGame, undo, aiTurn, finish, save, updateProgress };
@@ -103,6 +119,7 @@
   };
 
   top_ = () => {
+    holdClock();
     local.top_();
     if (!on || over) return;
     const left = Math.ceil((DRAW_PLIES - quiet) / 2);
@@ -135,11 +152,36 @@
   };
 
   newGame = () => {
-    if (on && !updateReady) {                     // leave the online game
-      localStorage.removeItem(SAVED);
+    if (on && !updateReady) {                     // leave, but keep the game so it can be resumed
       location.reload();
     } else local.newGame();
   };
+
+  const localAsk = askConfirm;
+  askConfirm = (title, msg, yesText, cb) => localAsk(title,
+    on && yesText === 'New game' ? 'Your online game stays saved. Return to it with Resume online game.' : msg,
+    yesText, cb);
+
+  /* presence: each player marks "here"; the server marks them gone if the connection drops */
+  function watchPresence(f) {
+    const mine = f.at('here/' + (me === 'b' ? 'w' : 'b'));      // w = host, b = friend
+    const warn = e => console.warn('Presence not available:', e);
+    f.onValue(f.connected(), s => {
+      if (s.val()) f.onDisconnect(mine).set(false).then(() => f.set(mine, true)).catch(warn);
+    });
+    f.onValue(f.at('here/' + (me === 'b' ? 'b' : 'w')), s => {
+      away = s.val() === false;
+      top_();
+      $('#away')?.remove();
+      if (!away) return;
+      const line = document.createElement('span');
+      line.id = 'away';
+      line.className = 'tap';                                    // same style as the hint line
+      line.style.display = 'block';
+      line.textContent = 'Your friend has left for now.';
+      $('.help').append(line);
+    }, warn);
+  }
 
   /* block touches when it is not this player's turn */
   $('.sudoku-frame').addEventListener('pointerdown', e => {
@@ -185,7 +227,7 @@
       }
       on = true;
       lvl = 'two';
-      initBoard(); hist = []; over = false; secs = 0;
+      initBoard(); hist = []; over = false; secs = savedTime();
       clearTimeout(winTimer); $('#win').hidden = true;
       if (me === 'o') [...sqs].reverse().forEach(s => boardEl.appendChild(s));
       startTimer();
@@ -208,6 +250,7 @@
         render();
       }, failed);
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
+      watchPresence(f);
     } catch (e) {
       console.warn('Join failed:', e);
       const offline = !navigator.onLine || /network|offline|unavailable|timed?.?out|disconnected|failed to fetch|load failed/i.test(String(e.code || e.message));
@@ -217,17 +260,29 @@
     }
   }
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.textContent = 'Online friend';
-  btn.onclick = () => {
-    showLevels(false);
-    if (on) return;
+  /* difficulty popup: resume the saved game, or start a new link */
+  const newLink = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+  const addButton = (text, onclick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = () => { showLevels(false); if (!on) onclick(); };
+    $('#levels .lvl-list').append(b);
+    return b;
+  };
+  const friendBtn = addButton('Online friend', () => {
     const saved = localStorage.getItem(SAVED);
     if (saved) return start(saved, false);
-    start(Array.from(crypto.getRandomValues(new Uint8Array(8)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join(''), true);
+    start(newLink(), true);
+  });
+  const freshBtn = addButton('New online game', () => start(newLink(), true));
+  const labels = () => {
+    const saved = !!localStorage.getItem(SAVED);
+    friendBtn.textContent = saved ? 'Resume online game' : 'Online friend';
+    freshBtn.hidden = !saved;
   };
-  $('#levels .lvl-list').append(btn);
+  $('#lvlBtn').addEventListener('click', labels);
+  labels();
 
   const invite = new URLSearchParams(location.search).get('join');
   if (invite) history.replaceState(null, '', location.pathname);
