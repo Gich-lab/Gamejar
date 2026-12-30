@@ -1102,16 +1102,19 @@ html body #rules .rules-card .close{
 
 /* Online popup buttons: two separate rows */
 .score-actions.online-stacked {
-  display: grid;
+  display: inline-grid;
   grid-auto-flow: row;
-  grid-template-columns: 1fr;
+  grid-template-columns: max-content;
   gap: 12px;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .score-actions.online-stacked button {
   width: 100%;
   min-width: 0;
-  white-space: normal;
+  padding: 0 20px 2px;
+  white-space: nowrap;
   border-radius: 999px !important;
 }
