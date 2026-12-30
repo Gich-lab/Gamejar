@@ -387,7 +387,7 @@
       if (how === 'ended') discard();
       $('away').hidden = true;
       ask('Your friend has ended the game. Play against the computer for now or invite another friend.', [
-        ['Play computer', () => location.reload()],
+        ['Computer', () => location.reload()],
         ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }]
       ]);
     }, e => console.warn('Stop notice not available:', e));
