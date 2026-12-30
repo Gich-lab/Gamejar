@@ -219,7 +219,7 @@
         if ((await f.get(f.at('black'))).val() !== f.uid) await f.set(f.at('black'), f.uid);   // fails if taken
       }
 
-      stop();
+      //stop();
       game.reset();
       secs = savedTime();
       scoreSaved = false;
