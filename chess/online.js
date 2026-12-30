@@ -131,6 +131,24 @@
     draw();
   }
 
+  /* online clock: kept per game on this device, and held while the friend is away */
+  let away = false, held = null;
+  const savedTime = () => {
+    try {
+      const t = JSON.parse(localStorage.getItem('chess-online-time'));
+      return t && t.room === room ? t.secs : 0;
+    } catch (e) { return 0; }
+  };
+  const holdClock = () => {
+    if (!live) return;
+    if (!ready || away) { if (held === null) held = secs; secs = held; }
+    else held = null;
+    localStorage.setItem('chess-online-time', JSON.stringify({ room, secs }));
+  };
+
+  const localClock = renderClock;
+  renderClock = () => { holdClock(); localClock(); };
+
   /* presence: each player marks "here"; the server marks them gone if the connection drops */
   function watchPresence(f) {
     const mine = f.at('here/' + me);
@@ -139,7 +157,9 @@
       if (s.val()) f.onDisconnect(mine).set(false).then(() => f.set(mine, true)).catch(warn);
     });
     f.onValue(f.at('here/' + (me === 'w' ? 'b' : 'w')), s => {
-      $('tip').toggleAttribute('data-away', s.val() === false);
+      away = s.val() === false;
+      $('tip').toggleAttribute('data-away', away);
+      renderClock();
     }, warn);
   }
 
@@ -169,7 +189,7 @@
 
       stop();
       game.reset();
-      secs = 0;
+      secs = savedTime();
       scoreSaved = false;
       live = true;
       $('mode').value = '0';              // no computer player
