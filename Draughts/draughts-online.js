@@ -21,7 +21,10 @@
     .net .row button{flex:0 0 calc(50% - 4px);min-width:0;height:40px;margin:0;padding:0 8px 2px;font-size:.95rem;font-weight:600;white-space:nowrap;border-radius:999px}
     .net i{display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:-3px;border:3px solid var(--line);border-top-color:var(--user);border-radius:50%;animation:netSpin .8s linear infinite}
     @keyframes netSpin{to{transform:rotate(360deg)}}
+    #away{margin:6px 0 0;text-align:center;font-size:.82rem;line-height:1.2;color:var(--mute)}
+    body.wall #away{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
   </style>`);
+  $('.help').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
   document.body.insertAdjacentHTML('beforeend',
     '<div id="net" class="net" role="dialog" aria-modal="true" aria-label="Online game" hidden><div class="rules-card">' +
     '<div role="status"><i id="netSpin"></i><b id="netText"></b></div><div id="netLink"></div>' +
@@ -172,14 +175,7 @@
     f.onValue(f.at('here/' + (me === 'b' ? 'b' : 'w')), s => {
       away = s.val() === false;
       top_();
-      $('#away')?.remove();
-      if (!away) return;
-      const line = document.createElement('span');
-      line.id = 'away';
-      line.className = 'tap';                                    // same style as the hint line
-      line.style.display = 'block';
-      line.textContent = 'Your friend has left for now.';
-      $('.help').append(line);
+      $('#away').hidden = !away;
     }, warn);
   }
 
