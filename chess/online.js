@@ -8,10 +8,11 @@
     projectId: 'gich-chess-online',
     appId: '1:635563233147:web:43acfab558510e573ff7de'
   };
-  const SAVED = 'chess-online-room';   // lets Online friend resume your last game
+  const SAVED = 'chess-online-room';     // lets Online friend resume your last game
+  const PENDING = 'chess-online-unsent'; // a move the server hasn't confirmed yet
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 
-  let room = null, me = 'w', ready = false, broken = false, fb = null;
+  let room = null, live = false, me = 'w', ready = false, broken = false, fb = null;
 
   /* ---- small popup for messages and the invite link ---- */
   const box = document.createElement('div');
@@ -73,7 +74,7 @@
   async function connect() {
     if (fb) return fb;
     const [app, auth, db] = await Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
-    const a = app.initializeApp(CONFIG);
+    const a = app.getApps().length ? app.getApp() : app.initializeApp(CONFIG);
     const user = (await auth.signInAnonymously(auth.getAuth(a))).user;
     const base = db.getDatabase(a);
     return fb = { uid: user.uid, at: p => db.ref(base, 'games/' + room + '/' + p), get: db.get, set: db.set, onValue: db.onValue };
@@ -81,8 +82,35 @@
 
   const encode = () => game.history({ verbose: true }).map(m => m.from + m.to + (m.promotion || '-')).join('');
 
+  /* ---- sending: the move is kept on this device until the server confirms it ---- */
+  const unsent = () => {
+    try {
+      const p = JSON.parse(localStorage.getItem(PENDING));
+      return p && p.room === room ? p.moves : '';
+    } catch (e) { return ''; }
+  };
+  const forget = () => { localStorage.removeItem(PENDING); };
+  const clearIfOver = () => { if (game.game_over() && !unsent()) localStorage.removeItem(SAVED); };
+
+  function send(moves) {
+    localStorage.setItem(PENDING, JSON.stringify({ room, moves }));
+    fb.set(fb.at('moves'), moves).then(() => {
+      if (unsent() === moves) forget();
+      clearIfOver();
+    }).catch(e => {
+      console.warn(e);
+      forget();
+      say('That move was not accepted. Please reload the page and try again.');
+    });
+  }
+
   /* rebuild the board from the stored moves, checking each one with chess.js */
   function receive(text) {
+    const mine = unsent();               // resend a move lost by closing or reloading
+    if (mine && mine.length === text.length + 5 && mine.startsWith(text)) {
+      send(mine);
+      text = mine;
+    }
     if (broken || text === encode()) return;
     game.reset();
     for (const s of text.match(/.{5}/g) || []) {
@@ -126,6 +154,7 @@
       game.reset();
       secs = 0;
       scoreSaved = false;
+      live = true;
       $('mode').value = '0';              // no computer player
       $('lvlBtn').textContent = 'Online';
       $('lvlBtn').disabled = true;
@@ -150,11 +179,10 @@
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
     } catch (e) {
       room = null;
-      //localStorage.removeItem(SAVED);
-      if (!offline) localStorage.removeItem(SAVED);
       console.warn('Join failed:', e);   // the technical details, for you only
       const detail = String((e && (e.code || e.message)) || e);
       const offline = !navigator.onLine || /network|offline|unavailable|timed?.?out|disconnected|failed to fetch|load failed/i.test(detail);
+      if (!offline) localStorage.removeItem(SAVED);   // keep the game if it was only the connection
       say(offline
           ? 'Could not join: Check your internet connection'
           : 'Could not join: Please try again or ask for a new link');
@@ -165,12 +193,10 @@
   const localPick = pick;
   pick = square => {
     if (!room) return localPick(square);
-    if (!ready || broken || game.turn() !== me) return;
+    if (!live || !ready || broken || game.turn() !== me) return;
     const before = game.history().length;
     localPick(square);
-    if (game.history().length > before) {
-      fb.set(fb.at('moves'), encode()).catch(() => say('That move could not be sent. Check your connection.'));
-    }
+    if (game.history().length > before) send(encode());
   };
 
   const localDraw = draw;
@@ -183,10 +209,33 @@
     }
   };
 
+  /* online results are recorded from this player's side */
+  const localRecord = recordResult;
+  recordResult = () => {
+    if (!live) return localRecord();
+    if (scoreSaved || !game.game_over()) return;
+    scoreSaved = true;
+    const mate = game.in_checkmate();
+    const won = mate && game.turn() !== me;
+    const list = loadScores();
+    list.unshift({ r: !mate ? 'Draw' : won ? 'Won' : 'Lost', m: 'Online', n: Math.ceil(game.history().length / 2), s: secs, t: Date.now() });
+    saveScores(list);
+    setTimeout(clearIfOver);             // after a winning move has been queued to send
+    if (won) {
+      launchConfetti();
+      showWin('You win! 👌🏽');
+    } else {
+      $('winImg').hidden = true;
+      $('winTitle').textContent = mate ? 'Your friend wins' : 'It’s a draw';
+      openPopup('win');
+    }
+  };
+
   const localStart = startNewGame;
   startNewGame = () => {
     if (room && !updateReady) {          // leave the online game
       localStorage.removeItem(SAVED);
+      forget();
       location.reload();
     } else localStart();
   };
