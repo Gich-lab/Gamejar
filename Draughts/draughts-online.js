@@ -12,7 +12,7 @@
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
   const SAVED = 'draughts-online-room';
 
-  let room = null, on = false, me = 'b', ready = false, broken = false, done = 0, latest = '', fb = null, timers = [];
+  let room = null, on = false, me = 'b', ready = false, broken = false, done = 0, latest = '', fb = null, timers = [], invited = false;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
     .net{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
@@ -196,8 +196,15 @@
       const failed = e => { console.warn(e); popup('The connection to the game was lost. Please try again.'); };
       f.onValue(f.at('black'), s => {
         ready = s.exists();
-        if (me === 'b' && !ready) popup('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
-        else popup();
+        if (me === 'b' && !ready) {
+          invited = true;
+          popup('Send this link to your friend:', location.origin + location.pathname + '?join=' + code);
+        } else if (invited) {                // the friend has just joined
+          invited = false;
+          popup('Your friend has accepted the challenge! The game is on! 🏁');
+          $('#netRow').hidden = true;
+          timers = [setTimeout(() => popup(), 2000)];
+        } else popup();
         render();
       }, failed);
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
