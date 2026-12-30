@@ -80,7 +80,7 @@
   const decode = code => code[4] === 'h' ? huffMove(code) : legal(board, turn).find(m => encode(m) === code);
 
   /* online clock: kept per game on this device, and held while the friend is away */
-  let away = false, held = null;
+  let away = false, held = null, shared = null;
   const savedTime = () => {
     try {
       const t = JSON.parse(localStorage.getItem('draughts-online-time'));
@@ -91,6 +91,7 @@
     if (!on) return;
     if (!ready || away) { if (held === null) held = secs; secs = held; }
     else held = null;
+    if (shared && ready && !away) shared(secs);
     localStorage.setItem('draughts-online-time', JSON.stringify({ room, secs }));
   };
 
@@ -133,7 +134,9 @@
   render = () => {
     local.render();
     if (!on) return;
-    $('#undo').disabled = $('#erase').disabled = $('#lvlBtn').disabled = true;
+    $('#erase').disabled = $('#lvlBtn').disabled = true;
+    $('#undo').textContent = 'Stop';
+    $('#undo').disabled = over;
     $('#lvlBtn').textContent = 'Online';
     $('#lbY').textContent = me === 'b' ? 'You' : 'Friend';
     $('#lbC').textContent = me === 'o' ? 'You' : 'Friend';
@@ -167,6 +170,17 @@
 
   /* presence: each player marks "here"; the server marks them gone if the connection drops */
   function watchPresence(f) {
+    /* one time for both phones: each sends its clock and takes the higher of the two */
+    let sent = -1;
+    shared = t => {
+      if (t <= sent) return;
+      sent = t;
+      f.set(f.at('clock'), t).catch(() => {});   // refused if the friend is already ahead
+    };
+    f.onValue(f.at('clock'), s => {
+      const t = s.val();
+      if (t > secs) { secs = t; if (held !== null) held = t; top_(); }
+    }, e => console.warn('Clock sync not available:', e));
     const mine = f.at('here/' + (me === 'b' ? 'w' : 'b'));      // w = host, b = friend
     const warn = e => console.warn('Presence not available:', e);
     f.onValue(f.connected(), s => {
@@ -247,6 +261,7 @@
       }, failed);
       f.onValue(f.at('moves'), s => receive(s.val() || ''), failed);
       watchPresence(f);
+      watchStop(f);
     } catch (e) {
       console.warn('Join failed:', e);
       const offline = !navigator.onLine || /network|offline|unavailable|timed?.?out|disconnected|failed to fetch|load failed/i.test(String(e.code || e.message));
@@ -280,7 +295,64 @@
   $('#lvlBtn').addEventListener('click', labels);
   labels();
 
+  /* ---- Stop: leave an online game, saving it or not ---- */
+  const NEXT = 'draughts-invite-next';
+  function ask(text, choices, canCancel) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:100%;max-width:330px;padding:20px;text-align:center;border-radius:32px"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>';
+    wrap.querySelector('p').textContent = text;
+    for (const [label, fn] of choices) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'min-width:112px;height:38px;padding:0 14px 2px;border-radius:999px;font-weight:600';
+      b.onclick = () => { wrap.remove(); fn(); };
+      wrap.querySelector('div > div').append(b);
+    }
+    if (canCancel) wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
+    document.body.append(wrap);
+  }
+  const discard = () => [SAVED, 'draughts-online-time'].forEach(k => localStorage.removeItem(k));
+
+  async function stopOnline(save) {
+    broken = true;                                   // no more moves from this screen
+    if (!save) discard();
+    const told = fb.set(fb.at('stop/' + (me === 'b' ? 'w' : 'b')), save ? 'saved' : 'ended').catch(e => console.warn(e));
+    await Promise.race([told, new Promise(done => setTimeout(done, 2000))]);
+    location.reload();
+  }
+
+  const localStopClick = $('#undo').onclick;
+  $('#undo').onclick = e => {
+    if (!on) return localStopClick(e);
+    ask('Would you prefer to save the game and continue with it later?',
+      [['Yes', () => stopOnline(true)], ['No', () => stopOnline(false)]], true);
+  };
+
+  function watchStop(f) {
+    f.set(f.at('stop/' + (me === 'b' ? 'w' : 'b')), null).catch(() => {});      // I'm back
+    let told = false;
+    f.onValue(f.at('stop/' + (me === 'b' ? 'b' : 'w')), s => {
+      const how = s.val();
+      if (!how || told || over) return;
+      told = true;
+      broken = true;
+      away = true;
+      if (how === 'ended') discard();
+      $('#away').hidden = true;
+      ask('Your friend has ended the game. Play against the computer for now or invite another friend.', [
+        ['Play computer', () => location.reload()],
+        ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }]
+      ]);
+    }, e => console.warn('Stop notice not available:', e));
+  }
+
   const invite = new URLSearchParams(location.search).get('join');
   if (invite) history.replaceState(null, '', location.pathname);
   if (/^[a-z0-9]{8}$/.test(invite || '')) start(invite, false);
+  if (sessionStorage.getItem(NEXT)) {       // "Invite a friend" after the other player stopped
+    sessionStorage.removeItem(NEXT);
+    start(newLink(), true);
+  }
 })();
