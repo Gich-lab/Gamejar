@@ -1,5 +1,6 @@
 /* Online two-player Draughts. Load LAST, after firebase-chat.js.
-   Each turn is 28 characters: from, to, captured squares (2 digits each), padded with x. */
+   Each turn is 28 characters: from, to, captured squares (2 digits each), padded with x.
+   An ignored capture (huff) is: from, to, h, removed square. */
 (() => {
   const CONFIG = {
     apiKey: 'AIzaSyDbjU4F7cz9mBnW578rW7Mg0wmwEAEI6Rg',
@@ -57,7 +58,22 @@
   }
 
   const two = n => String(n).padStart(2, '0');
-  const encode = m => [m.from, m.to, ...m.caps].map(two).join('').padEnd(28, 'x');
+  const encode = m => (m.huff != null
+    ? two(m.from) + two(m.to) + 'h' + two(m.huff)
+    : [m.from, m.to, ...m.caps].map(two).join('')).padEnd(28, 'x');
+
+  /* rebuild an ignored-capture move and check it follows the rule; undefined if it doesn't */
+  function huffMove(code) {
+    const from = +code.slice(0, 2), to = +code.slice(2, 4), p = board[from];
+    const caps = legal(board, turn).filter(m => m.caps.length);
+    if (!caps.length || !p || p.c !== turn || to > 63 || board[to]) return;
+    const dr = (to >> 3) - (from >> 3), dc = (to & 7) - (from & 7);
+    if (Math.abs(dc) !== 1 || !dirsOf(p).some(d => d[0] === dr && d[1] === dc)) return;
+    const best = caps.find(m => m.from === from) || caps.reduce((a, b) => b.caps.length > a.caps.length ? b : a);
+    const m = { from, to, caps: [], path: [to], huff: best.from === from ? to : best.from };
+    return encode(m) === code ? m : undefined;
+  }
+  const decode = code => code[4] === 'h' ? huffMove(code) : legal(board, turn).find(m => encode(m) === code);
 
   /* ---- hooks into the game ---- */
   const local = { play, pos, cellAt, render, top_, newGame, undo, aiTurn, finish, save, updateProgress };
@@ -88,7 +104,10 @@
 
   top_ = () => {
     local.top_();
-    if (on && !over) $('#info').textContent = !ready ? 'Waiting for friend' : turn === me ? 'Your move' : 'Friend’s move';
+    if (!on || over) return;
+    const left = Math.ceil((DRAW_PLIES - quiet) / 2);
+    $('#info').textContent = !ready ? 'Waiting for friend' :
+      note || (turn === me ? 'Your move' : 'Friend’s move') + (left <= 10 ? ' · draw in ' + left : '');
   };
 
   render = () => {
@@ -102,14 +121,16 @@
 
   finish = winner => {
     if (!on) return local.finish(winner);
-    const won = winner === me, party = window.launchConfetti;
+    const draw = winner === null, won = winner === me, party = window.launchConfetti;
     if (!won) window.launchConfetti = () => {};
     local.finish(winner);
     window.launchConfetti = party;
-    $('#winTitle').textContent = won ? 'You win! 👌🏽' : 'Your friend wins';
-    $('#wintxt').textContent = 'Game finished in ' + fmt(secs) + '.';
+    if (!draw) {
+      $('#winTitle').textContent = won ? 'You win! 👌🏽' : 'Your friend wins';
+      $('#wintxt').textContent = 'Game finished in ' + fmt(secs) + '.';
+    }
     const list = getScores();
-    if (list[0]) { list[0].res = won ? 'Won' : 'Lost'; localStorage.setItem(SKEY, JSON.stringify(list)); }
+    if (list[0]) { list[0].res = draw ? 'Draw' : won ? 'Won' : 'Lost'; localStorage.setItem(SKEY, JSON.stringify(list)); }
     localStorage.removeItem(SAVED);
   };
 
@@ -130,7 +151,7 @@
     if (broken || over || all.length <= done) return;
     if (busy) return setTimeout(receive, 350, text);
     while (done < all.length && !over) {
-      const m = legal(board, turn).find(m => encode(m) === all[done]);
+      const m = decode(all[done]);
       if (!m) {
         broken = true;
         return popup('The other phone sent an illegal move. Please start a new game.');
@@ -138,7 +159,8 @@
       latest += all[done];
       done++;
       if (done === all.length) return local.play(m);     // newest move: animate it
-      hist.push({ b: clone(board), t: turn });           // older moves: catch up quietly
+      hist.push({ b: clone(board), t: turn, q: quiet }); // older moves: catch up quietly
+      quiet = m.caps.length || m.huff != null ? 0 : quiet + 1;
       apply(board, m);
       turn = opp(turn);
       render();
