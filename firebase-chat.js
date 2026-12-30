@@ -13,7 +13,8 @@
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
   const BTN = '#scoresBtn, #pastScores';
 
-  let room = '', uid = '', db, list, off, bypass = false, messages = [];
+  //let room = '', uid = '', db, list, off, bypass = false, messages = [];
+  let room = '', uid = '', db, list, off, bypass = false, messages = [], unread = false;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
     html body .chat-new { animation: chatGlow 1.6s ease-in-out infinite !important; border-color: #22c55e !important }
@@ -60,14 +61,25 @@
   });
 
   /* in Online mode the button reads "Messages", even if the game rewrites it */
-  const relabel = () => document.querySelectorAll(BTN).forEach(b => {
+  /*const relabel = () => document.querySelectorAll(BTN).forEach(b => {
     if (room) {
       if (b.textContent !== 'Messages') { b.dataset.label = b.textContent; b.textContent = 'Messages'; }
     } else if (b.dataset.label) {
       b.textContent = b.dataset.label;
       delete b.dataset.label;
     }
-  });
+  });*/
+
+  /* in Online mode the button reads "Messages", even if the game rewrites it */
+  const relabel = () => document.querySelectorAll(BTN).forEach(b => {
+   if (room) {
+     if (!b.dataset.label) b.dataset.label = b.textContent;
+     b.textContent = unread ? 'New chats' : 'Messages';
+   } else if (b.dataset.label) {
+     b.textContent = b.dataset.label;
+     delete b.dataset.label;
+   }
+  }); 
   const watcher = new MutationObserver(relabel);
   document.querySelectorAll(BTN).forEach(b => watcher.observe(b, { childList: true, characterData: true, subtree: true }));
 
@@ -85,7 +97,10 @@
       view.scrollTop = view.scrollHeight;
       try { localStorage.setItem(seenKey(), Math.max(seen(), newest)); } catch (e) {}
     }
-    glow(box.hidden && newest > seen());
+    //glow(box.hidden && newest > seen());
+    unread = box.hidden && newest > seen();
+    glow(unread);
+    relabel();
   }
 
   /* keep the box above the phone keyboard */
