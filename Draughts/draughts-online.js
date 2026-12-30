@@ -107,15 +107,14 @@
   save = () => { if (!on) local.save(); };        // never overwrite the offline game
   addEventListener('pagehide', save);
   updateProgress = no => {
-     if (!on) return local.updateProgress(no);   
-     const b = $('#scoresBtn');    // online: no progress bar or messages
-     b.textContent = 'New chat';
-     b.classList.add('new-chat');
-     b.classList.remove('wide');       // retain its normal pre-game size
-     b.style.removeProperty('--p');    // stop the progress animation
-     b.textContent = 'Past scores';
-   };
+    if (!on) return local.updateProgress(no);
   
+    const b = $('#scoresBtn');
+    b.classList.remove('wide', 'new-chat');
+    b.style.removeProperty('--p');
+    b.textContent = 'Messages';
+  };
+         
 
   play = m => {
     const mine = on && turn === me;
@@ -241,6 +240,10 @@
         if ((await f.get(f.at('black'))).val() !== f.uid) await f.set(f.at('black'), f.uid);   // fails if taken
       }
       on = true;
+      const scoresBtn = $('#scoresBtn');
+      scoresBtn.textContent = 'Messages';
+      scoresBtn.classList.remove('wide', 'new-chat');
+      scoresBtn.style.removeProperty('--p');
       lvl = 'two';
       initBoard(); hist = []; over = false; secs = savedTime();
       clearTimeout(winTimer); $('#win').hidden = true;
