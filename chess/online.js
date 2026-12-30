@@ -63,7 +63,7 @@
     ];
   }
 
-  let sayTimer, invited = false;
+  let sayTimer, invited = false, resharing = false;
   function say(text, link) {
     clearTimeout(sayTimer);
     $('onShare').parentNode.hidden = false;
@@ -84,7 +84,7 @@
     };
     box.hidden = false;
   }
-  $('onClose').onclick = () => { box.hidden = true; };
+  $('onClose').onclick = () => { resharing = false; box.hidden = true; };
 
   /* ---- Firebase loads only when online play is used, so offline play is unaffected ---- */
   async function connect() {
@@ -178,11 +178,19 @@
     const mine = f.at('here/' + me);
     const warn = e => console.warn('Presence not available:', e);
     f.onValue(f.connected(), s => {
-      if (s.val()) f.onDisconnect(mine).set(false).then(() => f.set(mine, true)).catch(warn);
+      if (s.val()) f.onDisconnect(mine).set(false)
+        .then(() => f.set(mine, false))           // off then on, so the friend notices a re-open
+        .then(() => f.set(mine, true)).catch(warn);
     });
     f.onValue(f.at('here/' + (me === 'w' ? 'b' : 'w')), s => {
       away = s.val() === false;
       $('away').hidden = !away;
+      if (resharing && s.val() === true) {        // the friend opened the reshared link
+        resharing = false;
+        say('Your friend is back! The game is on! ♟️');
+        $('onShare').parentNode.hidden = true;
+        sayTimer = setTimeout(() => { box.hidden = true; }, 2000);
+      }
       renderClock();
     }, warn);
   }
@@ -277,6 +285,7 @@
     if (!live) return localReplayClick.call($('replay'), e);
     const code = localStorage.getItem(SAVED);
     if (!code || !/^[a-z0-9]{8}$/.test(code)) return say('Saved room details are no longer available.');
+    resharing = true;
     say('Reshare this link with your friend:', location.origin + location.pathname + '?join=' + code);
   };
 
