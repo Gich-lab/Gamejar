@@ -272,6 +272,7 @@
     if (!room) return;
     $('replay').disabled = true;
     $('undo').textContent = 'Stop';
+    $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
@@ -352,6 +353,9 @@
       b.textContent = label;
       b.style.cssText = 'flex:1;min-width:0;height:38px;padding:0 8px 2px;border-radius:999px;font-weight:600';
       b.onclick = () => { wrap.remove(); fn(); };
+      //wrap.querySelector('div > div').append(b);
+      b.style.setProperty('width', 'auto', 'important');
+      b.style.setProperty('flex', '1 1 0', 'important');
       wrap.querySelector('div > div').append(b);
     }
     if (canCancel) wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
