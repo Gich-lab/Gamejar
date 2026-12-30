@@ -32,10 +32,16 @@
     #busy p{display:flex;gap:12px;align-items:center;margin:0;padding:16px 22px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:600}
     #busy i{flex:none;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--user);border-radius:50%;animation:busySpin .8s linear infinite}
     @keyframes busySpin{to{transform:rotate(360deg)}}
-    #tip[data-away]::after{content:"Your friend has left for now.";display:block}
+    #away{margin:4px 0;text-align:center;font-size:.85rem;line-height:1.4;color:var(--mute)}
+    body[data-theme=wallpapers] #away{color:var(--ink)}
+    body.wall #away{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 7px rgba(0,0,0,.7)}
+    body.desktop-layout #away{grid-column:1/-1;grid-row:5;margin:0;font-size:.78rem}
+    body.desktop-layout #away:not([hidden])~#dragTip{display:none}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
+
+  $('tip').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
 
   let busyTimers = [];
   function busy(text) {
@@ -158,7 +164,7 @@
     });
     f.onValue(f.at('here/' + (me === 'w' ? 'b' : 'w')), s => {
       away = s.val() === false;
-      $('tip').toggleAttribute('data-away', away);
+      $('away').hidden = !away;
       renderClock();
     }, warn);
   }
