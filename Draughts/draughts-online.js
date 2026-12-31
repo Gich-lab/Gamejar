@@ -57,9 +57,13 @@
   const offlineText = 'Could not join: Check your internet connection';
   $('#netClose').onclick = () => { resharing = false; popup(); };
 
+  /* start downloading Firebase as soon as the level popup opens, before "Online friend" is tapped */
+  const loadSDK = () => Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
+  $('#lvlBtn').addEventListener('click', () => { if (navigator.onLine) loadSDK().catch(() => {}); });
+
   async function connect() {
     if (fb) return fb;
-    const [app, auth, db] = await Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
+    const [app, auth, db] = await loadSDK();
     const a = app.getApps().length ? app.getApp() : app.initializeApp(CONFIG);
     const uid = (await auth.signInAnonymously(auth.getAuth(a))).user.uid;
     const base = db.getDatabase(a);
@@ -278,7 +282,7 @@
     timers = [setTimeout(() => popup(offlineText), 20000)];
     try {
       const f = await connect();
-      let host = (await f.get(f.at('white'))).val();     // "white" = the player who moves first
+      let host = creating ? null : (await f.get(f.at('white'))).val();     // "white" = the player who moves first
       if (!host) {
         if (!creating) throw new Error('missing');
         await f.set(f.at('white'), f.uid);
