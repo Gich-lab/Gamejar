@@ -1013,10 +1013,6 @@ body main #new.glow:not(:active):not(.pressed):not([aria-pressed=true]):not(#_):
   background-size:200% 100%;
   animation:updateFlow 3s linear infinite;
 }
-@keyframes updateFlow{
-  from{background-position:100% 0}
-  to{background-position:0 0}
-}
 
 @keyframes updateFlow {
   from { background-position: 100% 0; }
@@ -1120,6 +1116,7 @@ html body #rules .rules-card .close{
 .score-actions.online-stacked button {
   width: 100%;
   min-width: 0;
+  height: 40px; /*button heights*/
   padding: 0 20px 2px;
   white-space: nowrap;
   border-radius: 999px !important;
