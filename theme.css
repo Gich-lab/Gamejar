@@ -1121,3 +1121,18 @@ html body #rules .rules-card .close{
   white-space: nowrap;
   border-radius: 999px !important;
 }
+
+/* popup buttons: slightly darker at rest */
+body .score-actions.online-stacked button {
+  background-color: #e4e7ec;   /* fallback for old browsers */
+  background-color: color-mix(in srgb, var(--btn) 88%, #000);
+}
+
+/* while clicked or tapped: flips to the theme's strong colour */
+body .score-actions.online-stacked button:active {
+  background-color: var(--on) !important;
+  background-image: none !important;
+  color: var(--onfg) !important;
+  border-color: var(--on) !important;
+  transform: scale(.96);
+}
