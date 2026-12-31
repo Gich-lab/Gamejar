@@ -10,6 +10,8 @@
     appId: '1:635563233147:web:43acfab558510e573ff7de'
   };
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+  const ACTIVE = 'draughts-online-active';   // set while in a game, so a refresh goes straight back
+  const leaveRoom = () => { sessionStorage.removeItem(ACTIVE); location.reload(); };
   const SAVED = 'draughts-online-room';
 
   let room = null, on = false, me = 'b', ready = false, broken = false, done = 0, latest = '', fb = null, timers = [], invited = false, resharing = false;
@@ -189,8 +191,9 @@
   };
 
   newGame = () => {
+    if (on) sessionStorage.removeItem(ACTIVE);
     if (on && !updateReady) {                     // leave, but keep the game so it can be resumed
-      location.reload();
+      leaveRoom();
     } else local.newGame();
   };
 
@@ -299,6 +302,7 @@
       if (me === 'o') [...sqs].reverse().forEach(s => boardEl.appendChild(s));
       startTimer();
       localStorage.setItem(SAVED, code);
+      sessionStorage.setItem(ACTIVE, code);
       window.FirebaseChat?.start(code, { path: 'draughts' });
       render();
 
@@ -376,7 +380,7 @@
     if (!save) discard();
     const told = fb.set(fb.at('stop/' + (me === 'b' ? 'w' : 'b')), save ? 'saved' : 'ended').catch(e => console.warn(e));
     await Promise.race([told, new Promise(done => setTimeout(done, 2000))]);
-    location.reload();
+    leaveRoom();
   }
 
   const localStopClick = $('#undo').onclick;
@@ -399,11 +403,11 @@
       away = true;
       if (how === 'ended') discard();
       $('#away').hidden = true;
-      const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }];
-      const leave = () => { discard(); location.reload(); };
+      const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); leaveRoom(); }];
+      const leave = () => { discard(); leaveRoom(); };
       if (how === 'saved') {
         ask('Your friend has saved the game to continue later. Keep it too, and play the computer for now?', [
-          ['Play later', () => location.reload()],
+          ['Play later', () => leaveRoom()],
           invite,
           ['Leave game', leave]
         ]);
@@ -419,6 +423,9 @@
   const invite = new URLSearchParams(location.search).get('join');
   if (invite) history.replaceState(null, '', location.pathname);
   if (/^[a-z0-9]{8}$/.test(invite || '')) start(invite, false);
+  const active = sessionStorage.getItem(ACTIVE);
+  const rejoin = !invite && !sessionStorage.getItem(NEXT) && active && active === localStorage.getItem(SAVED);
+  if (rejoin) start(active, false);          // the page was refreshed during an online game
   if (sessionStorage.getItem(NEXT)) {       // "Invite a friend" after the other player stopped
     sessionStorage.removeItem(NEXT);
     start(newLink(), true);
