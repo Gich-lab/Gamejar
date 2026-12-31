@@ -404,16 +404,18 @@
       if (how === 'ended') discard();
       $('#away').hidden = true;
       const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); leaveRoom(); }];
-      const leave = () => { discard(); leaveRoom(); };
       if (how === 'saved') {
-        ask('Your friend has saved the game to continue later. Keep it too, and play the computer for now?', [
-          ['Play later', () => leaveRoom()],
-          invite,
-          ['Leave game', leave]
+        ask('Your friend has saved the game to continue later.', [
+          ['Play later', () => leaveRoom()],        // keeps the game, so both can resume it
+          invite
         ]);
       } else {
-        ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
-          ['Play offline', leave],
+        ask('Your friend has ended the game.', [
+          ['Quit game', () => {                     // back to a new game against the computer on Medium
+            discard();
+            localStorage.removeItem('draughts-save-v1');
+            leaveRoom();
+          }],
           invite
         ]);
       }
