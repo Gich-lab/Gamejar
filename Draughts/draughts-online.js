@@ -13,6 +13,7 @@
   const ACTIVE = 'draughts-online-active';   // set while in a game, so a refresh goes straight back
   const leaveRoom = () => { sessionStorage.removeItem(ACTIVE); location.reload(); };
   const SAVED = 'draughts-online-room';
+  LV.online = ['2 online players'];   // label for Finished games
 
   let room = null, on = false, me = 'b', ready = false, broken = false, done = 0, latest = '', fb = null, timers = [], invited = false, resharing = false;
   const PENDING = 'draughts-online-unsent';   // a move the server hasn't confirmed yet
@@ -189,7 +190,8 @@
       $('#wintxt').textContent = 'Game finished in ' + fmt(secs) + '.';
     }
     const list = getScores();
-    if (list[0]) { list[0].res = draw ? 'Draw' : won ? 'Won' : 'Lost'; localStorage.setItem(SKEY, JSON.stringify(list)); }
+    //if (list[0]) { list[0].res = draw ? 'Draw' : won ? 'Won' : 'Lost'; localStorage.setItem(SKEY, JSON.stringify(list)); }
+    if (list[0]) {list[0].res = draw ? 'Draw' : won ? 'Won' : 'Lost'; list[0].lvl = 'online'; localStorage.setItem(SKEY, JSON.stringify(list));} 
     if (!unsent()) localStorage.removeItem(SAVED);
   };
 
