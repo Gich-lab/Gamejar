@@ -43,6 +43,9 @@
     /* Stop and "friend ended" buttons: separate rows, equal width */
     .score-actions.online-stacked{display:inline-grid;grid-auto-flow:row;grid-template-columns:max-content;gap:12px;width:max-content;max-width:100%;margin:0 auto}
     .score-actions.online-stacked button{width:100%;min-width:0;height:40px;padding:0 20px 2px;font-weight:600;white-space:nowrap;border-radius:999px !important}
+    /* Stop carries no icon, whatever other stylesheets add */
+    html body #undo.online-stop::before,html body #undo.online-stop::after{content:none !important;display:none !important}
+    html body #undo.online-stop>*{display:none !important}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
