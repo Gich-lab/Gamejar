@@ -27,7 +27,8 @@
     /* Stop carries no icon, whatever other stylesheets add */
     html body #undo.online-stop::before,html body #undo.online-stop::after{content:none !important;display:none !important}
     html body #undo.online-stop>*{display:none !important}
-    
+    .score-actions.online-stacked{display:inline-grid;grid-auto-flow:row;grid-template-columns:max-content;gap:12px;width:max-content;max-width:100%}
+    .score-actions.online-stacked button{width:100%;min-width:0;height:40px;padding:0 20px 2px;font-weight:600;white-space:nowrap;border-radius:999px}
   </style>`);
   $('.help').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
   document.body.insertAdjacentHTML('beforeend',
@@ -117,9 +118,9 @@
   updateProgress = no => {
     if (!on) return local.updateProgress(no);
     const b = $('#scoresBtn');                    // online: no progress bar or messages
-    b.classList.add('wide');
+    b.classList.remove('wide');               // stay compact online
     b.style.setProperty('--p', '0%');
-    if (b.textContent !== 'Messages') b.textContent = 'Past scores';   // the chat renames it
+    if (!/^(Messages|New chats)$/.test(b.textContent)) b.textContent = 'Past scores';   // the chat renames it
   };
 
   play = m => {
