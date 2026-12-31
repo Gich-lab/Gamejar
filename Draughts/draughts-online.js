@@ -194,7 +194,10 @@
   };
 
   newGame = () => {
-    if (on) sessionStorage.removeItem(ACTIVE);
+    if (on) {
+      sessionStorage.removeItem(ACTIVE);
+      lvl = 'medium';                             // online play uses 'two'; don't carry it over
+    }
     if (on && !updateReady) {                     // leave, but keep the game so it can be resumed
       leaveRoom();
     } else local.newGame();
@@ -423,6 +426,12 @@
         ]);
       }
     }, e => console.warn('Stop notice not available:', e));
+  }
+
+  /* Medium is the default: an untouched Two players board goes back to it */
+  if (lvl === 'two' && !hist.length) {
+    lvl = 'medium';
+    local.newGame();
   }
 
   const invite = new URLSearchParams(location.search).get('join');
