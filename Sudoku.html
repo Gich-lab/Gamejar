@@ -1616,5 +1616,19 @@ sizeBoard();
   sync();
 })();
 </script>
+<script>
+/*reset the game after the fireworks*/
+document.getElementById('win').addEventListener('click',e=>{
+  document.getElementById('confetti')?.remove();
+  if(e.target.id==='win') newGame();
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !document.getElementById('win').hidden){
+    e.stopImmediatePropagation();
+    document.getElementById('confetti')?.remove();
+    newGame();
+  }
+},true);
+</script>
 </body>
 </html>
