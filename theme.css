@@ -1194,3 +1194,11 @@ html body .score-actions.online-stacked button{
   height:40px;
   padding:0 24px 2px;
 }
+
+/* Stop popup: Yes and No side by side */
+html body .score-actions.online-stacked.yes-no{
+  grid-auto-flow:column;
+  grid-template-columns:none;
+  grid-auto-columns:100px;
+  justify-content:center;
+}
