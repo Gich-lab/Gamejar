@@ -13,16 +13,15 @@
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
   const BTN = '#scoresBtn, #pastScores';
 
-  //let room = '', uid = '', db, list, off, bypass = false, messages = [];
   let room = '', uid = '', db, list, off, bypass = false, messages = [], unread = false;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
     html body .chat-new { animation: chatGlow 1.6s ease-in-out infinite !important; border-color: #22c55e !important }
     @keyframes chatGlow {
-      0%, 100% { box-shadow: 0 0 4px 1px #22c55e }
-      50% { box-shadow: 0 0 12px 5px #22c55e }
+      0%, 100% { box-shadow: inset 0 0 6px 1px #22c55e }
+      50% { box-shadow: inset 0 0 16px 6px #22c55e }
     }
-    @media (prefers-reduced-motion: reduce) { html body .chat-new { animation: none !important; box-shadow: 0 0 10px 4px #22c55e !important } }
+    @media (prefers-reduced-motion: reduce) { html body .chat-new { animation: none !important; box-shadow: inset 0 0 12px 4px #22c55e !important } }
     #chat { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 25; display: flex;
       align-items: center; justify-content: center; padding: 12px 28px; box-sizing: border-box; background: rgba(0,0,0,.45) }
     #chat[hidden] { display: none }
@@ -60,26 +59,18 @@
     b.title = on ? 'New message' : '';
   });
 
-  /* in Online mode the button reads "Messages", even if the game rewrites it */
+  /* online, the button reads "Messages", or "New chats" while something is unread */
   const relabel = () => document.querySelectorAll(BTN).forEach(b => {
     if (room) {
-      if (b.textContent !== 'Messages') { b.dataset.label = b.textContent; b.textContent = 'Messages'; }
+      const want = unread ? 'New chats' : 'Messages';
+      if (b.textContent === want) return;      // stops the observer looping
+      if (b.textContent !== 'Messages' && b.textContent !== 'New chats') b.dataset.label = b.textContent;
+      b.textContent = want;
     } else if (b.dataset.label) {
       b.textContent = b.dataset.label;
       delete b.dataset.label;
     }
   });
-
-  /* in Online mode the button reads "Messages", even if the game rewrites it */
-  /*const relabel = () => document.querySelectorAll(BTN).forEach(b => {
-   if (room) {
-     if (!b.dataset.label) b.dataset.label = b.textContent;
-     b.textContent = unread ? 'New chats' : 'Messages';
-   } else if (b.dataset.label) {
-     b.textContent = b.dataset.label;
-     delete b.dataset.label;
-   }
-  }); */
   const watcher = new MutationObserver(relabel);
   document.querySelectorAll(BTN).forEach(b => watcher.observe(b, { childList: true, characterData: true, subtree: true }));
 
@@ -97,7 +88,6 @@
       view.scrollTop = view.scrollHeight;
       try { localStorage.setItem(seenKey(), Math.max(seen(), newest)); } catch (e) {}
     }
-    //glow(box.hidden && newest > seen());
     unread = box.hidden && newest > seen();
     glow(unread);
     relabel();
@@ -191,6 +181,7 @@
   function stop() {
     if (off) off();
     off = list = null;
+    unread = false;
     room = '';
     relabel();
     messages = [];
