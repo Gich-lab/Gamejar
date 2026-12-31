@@ -712,5 +712,18 @@ body[data-theme=wallpapers] button:active:not(:disabled){
   queue();
 })();
 </script>
+<style>
+#win{z-index:10000!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script>
+/* Close, New game, Play again and tapping outside all give a fresh game */
+['win','fail'].forEach(id=>$(id).onclick=e=>{
+  document.getElementById('confetti')?.remove();
+  if(e.target.id!==id && !e.target.classList.contains('x')) return;
+  open();
+  if(waiting) $('new').click(); else newGame();
+});
+document.querySelector('#fail p').textContent='Take your time before each move, or turn on hints.';
+</script> 
 </body>
 </html>
