@@ -48,6 +48,9 @@
     /* Stop carries no icon, whatever other stylesheets add */
     html body #undo.online-stop::before,html body #undo.online-stop::after{content:none !important;display:none !important}
     html body #undo.online-stop>*{display:none !important}
+    /* Stop popups: compact card, long buttons */
+    body .score-actions.online-stacked{display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;margin:0}
+    body .score-actions.online-stacked button{width:100%;height:44px}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
@@ -404,7 +407,7 @@
   function ask(text, choices, canCancel) {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p style="margin:0 0 14px;font-weight:600;line-height:1.5"></p><div class="score-actions online-stacked"></div></div>';
+    wrap.innerHTML = '<div class="rules-card" role="alertdialog" aria-modal="true" style="width:min(290px,100%);padding:22px 24px 24px;text-align:center"><p style="margin:0 0 16px;font-size:1rem;font-weight:600;line-height:1.4"></p><div class="score-actions online-stacked"></div></div>';
     wrap.querySelector('p').textContent = text;
     for (const [label, fn] of choices) {
       const b = document.createElement('button');
