@@ -1202,3 +1202,15 @@ html body .score-actions.online-stacked.yes-no{
   grid-auto-columns:100px;
   justify-content:center;
 }
+
+/* Draughts: softer glow on the active piece */
+html body #board .p.must .disc{
+  animation:mustSoft .8s ease-in-out infinite alternate;
+}
+@keyframes mustSoft{
+  from{box-shadow:0 0 4px 2px #ffe600,0 0 9px 4px #ffb300;filter:brightness(1.08)}
+  to{box-shadow:0 0 7px 4px #fff36b,0 0 20px 9px #ffb300;filter:brightness(1.3)}
+}
+@media (prefers-reduced-motion:reduce){
+  html body #board .p.must .disc{animation:none;box-shadow:0 0 9px 5px #ffc400}
+}
