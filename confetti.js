@@ -54,7 +54,7 @@ function runFireworks({ duration, count, small }) {
   }
 
   function rocket() {
-    const x = rand(W * 0.15, W * 0.85), top = rand(H * 0.15, H * 0.5);
+    const x = rand(W * 0.15, W * 0.85), top = rand(H * 0.12, H * 0.72);
     rockets.push({ x, y: H, top, vx: rand(-0.6, 0.6), vy: -(H - top) / 38, trail: [] });
   }
 
@@ -118,7 +118,7 @@ function runFireworks({ duration, count, small }) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalAlpha = fade;
     if (!small) { // night sky, fading in
-      ctx.fillStyle = `rgba(4,6,18,${0.82 * Math.min(1, elapsed / 350)})`;
+      ctx.fillStyle = `rgba(4,6,18,${0.55 * Math.min(1, elapsed / 350)})`;
       ctx.fillRect(0, 0, W, H);
     }
     ctx.globalCompositeOperation = "lighter"; // overlapping light glows
