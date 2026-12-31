@@ -376,6 +376,7 @@
       b.onclick = () => { wrap.remove(); fn(); };
       wrap.querySelector('.online-stacked').append(b);
     }
+    if (canCancel) wrap.querySelector('.score-actions').classList.add('yes-no'); 
     if (canCancel) wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
     document.body.append(wrap);
   }
