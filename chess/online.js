@@ -8,6 +8,8 @@
     projectId: 'gich-chess-online',
     appId: '1:635563233147:web:43acfab558510e573ff7de'
   };
+  const ACTIVE = 'chess-online-active';   // set while in a game, so a refresh goes straight back
+  const leaveRoom = () => { sessionStorage.removeItem(ACTIVE); location.reload(); };
   const SAVED = 'chess-online-room';     // lets Online friend resume your last game
   const PENDING = 'chess-online-unsent'; // a move the server hasn't confirmed yet
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
@@ -40,7 +42,9 @@
     #confirmOnline[hidden]{display:none !important}
     #confirmOnline{z-index:1000 !important}
     #busy{z-index:1001 !important}
-   
+    /* Stop and "friend ended" buttons: separate rows, equal width */
+    .score-actions.online-stacked{display:inline-grid;grid-auto-flow:row;grid-template-columns:max-content;gap:12px;width:max-content;max-width:100%;margin:0 auto}
+    .score-actions.online-stacked button{width:100%;min-width:0;height:40px;padding:0 20px 2px;font-weight:600;white-space:nowrap;border-radius:999px !important}
     /* Stop carries no icon, whatever other stylesheets add */
     html body #undo.online-stop::before,html body #undo.online-stop::after{content:none !important;display:none !important}
     html body #undo.online-stop>*{display:none !important}
@@ -234,6 +238,7 @@
       $('lvlBtn').disabled = true;
       if (me === 'b') flipForBlack();
       localStorage.setItem(SAVED, code);
+      sessionStorage.setItem(ACTIVE, code);
       window.FirebaseChat?.start(code);
       draw();
 
@@ -294,13 +299,39 @@
     say('Reshare this link with your friend:', location.origin + location.pathname + '?join=' + code);
   };
 
+  /* offline games survive a refresh */
+  const LOCAL = 'chess-save-v1';
+  function saveLocal() {
+    if (room || replaying) return;
+    try {
+      if (!game.history().length || game.game_over()) localStorage.removeItem(LOCAL);
+      else localStorage.setItem(LOCAL, JSON.stringify({ moves: encode(), secs, mode: $('mode').value }));
+    } catch (e) {}
+  }
+  function restoreLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LOCAL));
+      if (!d || !d.moves) return;
+      game.reset();
+      for (const m of d.moves.match(/.{5}/g) || [])
+        game.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] === '-' ? undefined : m[4] });
+      secs = d.secs || 0;
+      $('mode').value = d.mode;
+      $('lvlBtn').textContent = d.mode === '0' ? '2 players' : levelName[d.mode];
+      maybeReply(600);                       // redraws, and lets the computer move if it is its turn
+    } catch (e) { console.warn('Could not restore the game:', e); }
+  }
+  addEventListener('pagehide', saveLocal);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });
+
   const localDraw = draw;
   draw = () => {
     localDraw();
-    if (!room) return;
+    if (!room) return saveLocal();
     $('replay').textContent = 'Reshare link';
     $('replay').disabled = !live;
     $('undo').textContent = 'Stop';
+    $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
@@ -333,8 +364,9 @@
 
   const localStart = startNewGame;
   startNewGame = () => {
+    if (!room) localStorage.removeItem(LOCAL);
     if (room && !updateReady) {          // leave, but keep the game so it can be resumed
-      location.reload();
+      leaveRoom();
     } else localStart();
   };
 
@@ -391,7 +423,7 @@
     if (!save) discard();
     const told = fb.set(fb.at('stop/' + me), save ? 'saved' : 'ended').catch(e => console.warn(e));
     await Promise.race([told, new Promise(done => setTimeout(done, 2000))]);
-    location.reload();
+    leaveRoom();
   }
 
   const localStopClick = $('undo').onclick;
@@ -414,11 +446,11 @@
       away = true;
       if (how === 'ended') discard();
       $('away').hidden = true;
-      const leave = () => { discard(); location.reload(); };
-      const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }];
+      const leave = () => { discard(); leaveRoom(); };
+      const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); leaveRoom(); }];
       if (how === 'saved') {
         ask('Your friend has saved the game to continue later. Keep it too, and play the computer for now?', [
-          ['Play later', () => location.reload()],     // keeps the room, so Resume online game appears
+          ['Play later', () => leaveRoom()],     // keeps the room, so Resume online game appears
           invite,
           ['Leave game', leave]
         ]);
@@ -436,6 +468,11 @@
   const invite = params.get('join');
   if (invite || params.has('room')) history.replaceState(null, '', location.pathname);   // also clears old links
   if (invite && /^[a-z0-9]{8}$/.test(invite)) start(invite, false);
+  const active = sessionStorage.getItem(ACTIVE);
+  const rejoin = !invite && !sessionStorage.getItem(NEXT) && active && active === localStorage.getItem(SAVED);
+  if (rejoin) start(active, false);          // the page was refreshed during an online game
+  else if (!invite && !sessionStorage.getItem(NEXT)) restoreLocal();
+
   if (sessionStorage.getItem(NEXT)) {       // "Invite a friend" after the other player stopped
     sessionStorage.removeItem(NEXT);
     start(newLink(), true);
