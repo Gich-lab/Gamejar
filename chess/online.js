@@ -90,9 +90,13 @@
   $('onClose').onclick = () => { resharing = false; box.hidden = true; };
 
   /* ---- Firebase loads only when online play is used, so offline play is unaffected ---- */
+  /* start downloading Firebase as soon as the level popup opens, before "Online friend" is tapped */
+  const loadSDK = () => Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
+  $('lvlBtn').addEventListener('click', () => { if (navigator.onLine) loadSDK().catch(() => {}); });
+
   async function connect() {
     if (fb) return fb;
-    const [app, auth, db] = await Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js')));
+    const [app, auth, db] = await loadSDK();
     const a = app.getApps().length ? app.getApp() : app.initializeApp(CONFIG);
     const user = (await auth.signInAnonymously(auth.getAuth(a))).user;
     const base = db.getDatabase(a);
@@ -211,7 +215,7 @@
     busy(creating ? 'Creating your game link…' : 'Joining the game…');
     try {
       const f = await connect();
-      let white = (await f.get(f.at('white'))).val();
+      let white = creating ? null : (await f.get(f.at('white'))).val();   // a new room has nothing to read
       if (!white) {
         if (!creating) throw new Error('missing');
         await f.set(f.at('white'), f.uid);
