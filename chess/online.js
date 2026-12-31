@@ -449,14 +449,17 @@
       const leave = () => { discard(); leaveRoom(); };
       const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); leaveRoom(); }];
       if (how === 'saved') {
-        ask('Your friend has saved the game to continue later. Keep it too, and play the computer for now?', [
-          ['Play later', () => leaveRoom()],     // keeps the room, so Resume online game appears
-          invite,
-          ['Leave game', leave]
+        ask('Your friend has saved the game to continue later.', [
+          ['Play later', () => leaveRoom()],        // keeps the game, so both can resume it
+          invite
         ]);
       } else {
-        ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
-          ['Play offline', leave],
+        ask('Your friend has ended the game.', [
+          ['Quit game', () => {                     // back to a new game against the computer on Medium
+            discard();
+            localStorage.removeItem(LOCAL);
+            leaveRoom();
+          }],
           invite
         ]);
       }
