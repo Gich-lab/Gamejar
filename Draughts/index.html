@@ -1305,6 +1305,19 @@ if('serviceWorker' in navigator){
   #board .p.warn .disc{animation:none;box-shadow:0 0 14px 10px #ff1f1f}
 }
 </style>
-  
+<script>
+/*reset the game after the wireworks*/
+document.getElementById('win').addEventListener('click',e=>{
+  document.getElementById('confetti')?.remove();
+  if(e.target.id==='win') newGame();
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !document.getElementById('win').hidden){
+    e.stopImmediatePropagation();
+    document.getElementById('confetti')?.remove();
+    newGame();
+  }
+},true);
+</script>  
 </body>
 </html>
