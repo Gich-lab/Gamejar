@@ -285,7 +285,7 @@
     if (!live) return localReplayClick.call($('replay'), e);
     const code = localStorage.getItem(SAVED);
     if (!code || !/^[a-z0-9]{8}$/.test(code)) return say('Saved room details are no longer available.');
-    resharing = true;
+    resharing = ready;                  // "friend is back" only if they had already joined
     say('Reshare this link with your friend:', location.origin + location.pathname + '?join=' + code);
   };
 
@@ -296,7 +296,6 @@
     $('replay').textContent = 'Reshare link';
     $('replay').disabled = !live;
     $('undo').textContent = 'Stop';
-    $('undo').classList.add('online-stop');
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
@@ -399,21 +398,31 @@
 
   function watchStop(f) {
     f.set(f.at('stop/' + me), null).catch(() => {});      // I'm back
-    let told = false;
+    let told = false, first = true;
     f.onValue(f.at('stop/' + (me === 'w' ? 'b' : 'w')), s => {
       const how = s.val();
-      if (!how || told || game.game_over()) return;
+      const earlier = first;            // saved before we opened the game: just wait, don't ask again
+      first = false;
+      if (!how || told || game.game_over() || (earlier && how === 'saved')) return;
       told = true;
       broken = true;
       away = true;
       if (how === 'ended') discard();
       $('away').hidden = true;
       const leave = () => { discard(); location.reload(); };
-      ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
-        ['Play offline', leave],
-        ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }],
-        ['Leave game', leave]
-      ]);
+      const invite = ['Invite a friend', () => { discard(); sessionStorage.setItem(NEXT, '1'); location.reload(); }];
+      if (how === 'saved') {
+        ask('Your friend has saved the game to continue later. Keep it too, and play the computer for now?', [
+          ['Play later', () => location.reload()],     // keeps the room, so Resume online game appears
+          invite,
+          ['Leave game', leave]
+        ]);
+      } else {
+        ask('Your friend has ended the game. Would you like to play offline against the computer for now or invite another friend?', [
+          ['Play offline', leave],
+          invite
+        ]);
+      }
     }, e => console.warn('Stop notice not available:', e));
   }
 
