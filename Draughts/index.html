@@ -1136,7 +1136,8 @@ function showWin(open,pug){
   }
   box.classList.remove('fade');
   const img=$('#pug');img.hidden=!pug;
-  const reveal=()=>{if(tok!==winToken||!box.hidden)return;box.hidden=false;$('#again').focus()};
+  /*const reveal=()=>{if(tok!==winToken||!box.hidden)return;box.hidden=false;$('#again').focus()};*/
+  const reveal=()=>{if(tok!==winToken||!box.hidden)return;box.hidden=false};
   if(!pug){reveal();return}
   img.onload=reveal;
   img.onerror=()=>{img.hidden=true;reveal()};   /* no broken-image box */
