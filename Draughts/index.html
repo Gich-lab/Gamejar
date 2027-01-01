@@ -521,7 +521,8 @@ body main #pad .who {
       <h2 id="winTitle">You win! 👌🏽</h2>
       <p id="wintxt"></p>
       <div class="score-actions">
-        <button id="again">Play again</button>
+        <button id="winClose" type="button">Close</button>
+        <button id="again" type="button">Play again</button>
       </div>
     </div>
   </div>
@@ -933,7 +934,8 @@ $('#confirm').addEventListener('click',e=>{if(e.target.id==='confirm')closeConfi
 $('#undo').onclick=undo;
 $('#erase').onclick=resetGame;
 $('#counts').onclick=()=>{showCounts=!showCounts;render()};
-$('#again').onclick=()=>newGame();
+/*$('#again').onclick=()=>newGame();*/
+$('#again').onclick=$('#winClose').onclick=()=>newGame();
 $('#win').addEventListener('click',e=>{if(e.target.id==='win')showWin(false)});
 $('#new').onclick=()=>{
   if(!started()){newGame();return}
@@ -1304,6 +1306,28 @@ if('serviceWorker' in navigator){
   #board .p.must .disc{animation:none;box-shadow:0 0 12px 8px #ffc400}
   #board .p.warn .disc{animation:none;box-shadow:0 0 14px 10px #ff1f1f}
 }
+
+/* Songesha-style result popup */
+body #win{align-items:center;padding:16px}
+body #win .rules-card{
+  width:min(280px,calc(100vw - 32px));  /* fixed: text grows downwards */
+  max-width:none;
+  max-height:calc(100dvh - 60px);
+  padding:18px 20px;
+  border-radius:32px;
+  text-align:center;
+}
+body #win h2{margin:0 0 10px;font-size:1.2rem}
+body #win p{margin:1em 0;line-height:normal;overflow-wrap:anywhere}
+body #win .score-actions{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  gap:8px;
+  margin-top:14px;
+}
+body #win .score-actions button{height:44px;padding:0 12px 3px;font-weight:600;white-space:nowrap} 
+body #win .pug{display:none!important}
 </style>
 <script>
 /*reset the game after the wireworks*/
