@@ -88,11 +88,34 @@
 	  height:48px;
 	  font-size:1.1rem;
 	}
+
+    /*online player alert on absence*/
+	#away .shimmer{
+	  background-image:linear-gradient(100deg,
+	    color-mix(in srgb, currentColor 45%, transparent) 42%,
+	    #fff 50%,
+	    color-mix(in srgb, currentColor 45%, transparent) 58%);
+	  background-size:300% 100%;
+	  -webkit-background-clip:text;
+	  background-clip:text;
+	  -webkit-text-fill-color:transparent;
+	  text-shadow:none;
+	  animation:awayShine 2s linear infinite;
+	}
+	body.wall #away .shimmer{ filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)) }
+	@keyframes awayShine{
+	  from{background-position:87% 0}
+	  to{background-position:13% 0}
+	}
+	@media (prefers-reduced-motion:reduce){
+	  #away .shimmer{animation:none;background:none;-webkit-text-fill-color:currentColor}
+	}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
 
-  $('tip').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
+  //$('tip').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden>Your friend has left for now.</p>');
+  $('tip').insertAdjacentHTML('afterend', '<p id="away" role="status" hidden><span class="shimmer">Your friend has left for now.</span></p>');
 
   let busyTimers = [];
   function busy(text) {
