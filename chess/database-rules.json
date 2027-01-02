@@ -33,6 +33,34 @@
               ".validate": false
             }
           }
+        },
+        "receipts": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (root.child('games').child($room).child('white').val() === auth.uid || root.child('games').child($room).child('black').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['got', 'seen'])",
+            "got": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "seen": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "here": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$side": {
+            ".write": "auth != null && ($side === 'w' || $side === 'b') && root.child('games/' + $room + '/' + ($side === 'w' ? 'white' : 'black')).val() === auth.uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "clock": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          ".write": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid) && newData.isNumber() && (!data.exists() || newData.val() >= data.val())"
+        },
+        "stop": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$side": {
+            ".write": "auth != null && ($side === 'w' || $side === 'b') && root.child('games/' + $room + '/' + ($side === 'w' ? 'white' : 'black')).val() === auth.uid",
+            ".validate": "newData.val() === 'saved' || newData.val() === 'ended'"
+          }
         }
       }
     },
@@ -49,7 +77,7 @@
         "moves": {
           ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
           ".write": "auth != null && newData.exists() && data.parent().child('black').exists() && ((!data.exists() && data.parent().child('white').val() === auth.uid && newData.val().length === 28) || (data.exists() && newData.val().length === data.val().length + 28 && newData.val().beginsWith(data.val()) && ((data.parent().child('white').val() === auth.uid && data.val().length % 56 === 0) || (data.parent().child('black').val() === auth.uid && data.val().length % 56 === 28))))",
-          ".validate": "newData.isString() && newData.val().length <= 28000 && newData.val().matches(/^[0-9x]*$/)"
+          ".validate": "newData.isString() && newData.val().length <= 28000 && newData.val().matches(/^[0-9xh]*$/)"
         },
         "chat": {
           ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
@@ -68,6 +96,34 @@
             "$other": {
               ".validate": false
             }
+          }
+        },
+        "receipts": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (root.child('draughts').child($room).child('white').val() === auth.uid || root.child('draughts').child($room).child('black').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['got', 'seen'])",
+            "got": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "seen": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "here": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$side": {
+            ".write": "auth != null && ($side === 'w' || $side === 'b') && root.child('draughts/' + $room + '/' + ($side === 'w' ? 'white' : 'black')).val() === auth.uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "clock": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          ".write": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid) && newData.isNumber() && (!data.exists() || newData.val() >= data.val())"
+        },
+        "stop": {
+          ".read": "auth != null && (data.parent().child('white').val() === auth.uid || data.parent().child('black').val() === auth.uid)",
+          "$side": {
+            ".write": "auth != null && ($side === 'w' || $side === 'b') && root.child('draughts/' + $room + '/' + ($side === 'w' ? 'white' : 'black')).val() === auth.uid",
+            ".validate": "newData.val() === 'saved' || newData.val() === 'ended'"
           }
         }
       }
