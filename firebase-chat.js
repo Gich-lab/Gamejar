@@ -37,34 +37,22 @@
       display: flex; flex-direction: column; gap: 6px }
     #chatList p { margin: 0; max-width: 80%; align-self: flex-start; padding: 7px 12px; border-radius: 16px;
       background: rgba(128,128,128,.22); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text }
-    #chatList p.mine { align-self: flex-end; background: #15803d; color: #fff }
-    #chatList .tick { display: inline-block; margin-left: 8px; vertical-align: -1px; color: rgba(255,255,255,.65) }
+    #chatList p.mine { align-self: flex-end; background: #47d147; color: #06230f }
+    #chatList .tick { display: inline-block; margin-left: 8px; vertical-align: -1px; color: rgba(0,0,0,.5) }
     #chatList .tick svg { display: block; height: 12px; width: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-    #chatList .tick.blue { color: #7dd3fc }
-    /* pointed corner, on the first bubble of each run */
+    #chatList .tick.blue { color: #0645ad }
+    /* curved tail at the bottom of the last bubble in each run */
     #chatList { padding: 0 9px }
-    #chatList p { position: relative; flex: none; cursor: pointer }
-    #chatList p.first { border-top-left-radius: 0 }
-    #chatList p.first::before { content: ""; position: absolute; top: 0; right: 100%; border-top: 10px solid rgba(128,128,128,.22); border-left: 9px solid transparent }
-    #chatList p.mine.first { border-top-left-radius: 16px; border-top-right-radius: 0 }
-    #chatList p.mine.first::before { right: auto; left: 100%; border-top-color: #15803d; border-left: 0; border-right: 9px solid transparent }
-    /* replies and emojis */
+    #chatList p { position: relative; flex: none; cursor: pointer; background: #e0e0e0; color: #111 }
+    #chatList p.last::before { content: ""; position: absolute; bottom: 0; left: -5px; width: 16px; height: 18px; background: inherit;
+      clip-path: path('M5 0 C5 9 4 14 0 17 Q8 19.5 16 16 L16 0 Z') }
+    #chatList p.mine.last::before { left: auto; right: -5px; transform: scaleX(-1) }
+    /* replies */
     #chatList .quote { display: block; margin-bottom: 4px; padding: 3px 8px; border-left: 3px solid #22c55e; border-radius: 6px; background: rgba(0,0,0,.18); font-size: .8rem; opacity: .85; max-height: 2.8em; overflow: hidden }
     #chatReply { display: flex; align-items: center; gap: 8px; font-size: .8rem; border-left: 3px solid #22c55e; padding-left: 8px }
-    #chatReply[hidden], #chatEmojis[hidden] { display: none }
+    #chatReply[hidden] { display: none }
     #chatReply span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
     #chat #chatReply button { padding: 2px 8px }
-    #chatEmojis { display: grid; grid-template-columns: repeat(8, 1fr) }
-    #chat #chatEmojis button { padding: 4px 0; font-size: 1.35rem; border: 0; background: none; box-shadow: none }
-    #chat #chatEmojiBtn { padding: 0 6px; font-size: 1.25rem; border: 0; background: none; box-shadow: none }
-    #chatNote { margin: 0; font-size: .8rem; text-align: center }
-    #chat .row { display: flex; gap: 8px }
-    #chatInput { flex: 1; min-width: 0; font: 16px system-ui, sans-serif; padding: 9px 14px; border-radius: 999px;
-      border: 1.5px solid #888; background: #fff; color: #111 }
-    #chat button { font: 600 .9rem system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer }
-    #chat .foot { justify-content: center }
-    #chat .foot button { min-width: 140px; height: 32px !important; margin: 0; padding: 0 12px !important; font-size: .8rem; white-space: nowrap }
-    #chat .card:has(#chatInput:focus) .foot { display: none }
   </style>`);
 
   document.body.insertAdjacentHTML('beforeend',
@@ -72,8 +60,7 @@
     '<h2>Chat with your friend</h2><button type="button" id="chatClose" aria-label="Close chat">✕</button>' +
     '<div id="chatList" aria-live="polite"></div><p id="chatNote" role="status"></p>' +
     '<div id="chatReply" hidden><span></span><button type="button" aria-label="Cancel reply">✕</button></div>' +
-    '<div id="chatEmojis" hidden></div>' +
-    '<div class="row"><button type="button" id="chatEmojiBtn" aria-label="Emojis">😊</button><input id="chatInput" maxlength="300" placeholder="Type a message" autocomplete="off" enterkeyhint="send" aria-label="Message">' +
+    '<div class="row"><input id="chatInput" maxlength="300" placeholder="Type a message" autocomplete="off" enterkeyhint="send" aria-label="Message">' +
     '<button type="button" id="chatSend">Send</button></div>' +
     '<div class="row foot"><button type="button" id="chatScores">Past scores</button></div></div></div>');
 
@@ -131,7 +118,7 @@
   function render() {
     view.replaceChildren(...messages.map((m, i) => {
       const p = document.createElement('p');
-      p.className = [m.u === uid && 'mine', (!i || messages[i - 1].u !== m.u) && 'first'].filter(Boolean).join(' ');
+      p.className = [m.u === uid && 'mine', messages[i + 1]?.u !== m.u && 'last'].filter(Boolean).join(' ');
       if (m.r) {
         const q = document.createElement('span');
         q.className = 'quote';
@@ -180,22 +167,6 @@
     $c('chatReply').querySelector('span').textContent = m ? m.t : '';
     if (m) input.focus();
   }
-  const keepKeyboard = el => el.addEventListener('mousedown', e => e.preventDefault());
-  $c('chatReply').querySelector('button').onclick = () => replyTo();
-  for (const emoji of ['😀', '😂', '😉', '😍', '😎', '🤔', '😅', '😭', '😡', '👍🏽', '👏🏽', '🙏🏽', '🔥', '🎉', '♟️', '❤️']) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = emoji;
-    b.onclick = () => {
-      if (input.value.length + emoji.length > input.maxLength) return;
-      input.setRangeText(emoji, input.selectionStart, input.selectionEnd, 'end');
-    };
-    keepKeyboard(b);
-    $c('chatEmojis').append(b);
-  }
-  keepKeyboard($c('chatEmojiBtn'));
-  $c('chatEmojiBtn').onclick = () => { $c('chatEmojis').hidden = !$c('chatEmojis').hidden; };
-
   /* nothing behind the popup may scroll */
   const lock = on => {
     document.documentElement.style.overflow = document.body.style.overflow = on ? 'hidden' : '';
@@ -214,7 +185,7 @@
     render();
     input.focus();               // must happen during the tap to raise the keyboard
   }
-  const close = () => { box.hidden = true; input.blur(); lock(false); $c('chatEmojis').hidden = true; replyTo(); };
+  const close = () => { box.hidden = true; input.blur(); lock(false); replyTo(); };
 
   async function send() {
     const text = input.value.trim();
@@ -228,7 +199,7 @@
     const value = { u: uid, t: text, at: db.serverTimestamp() };
     if (reply) value.r = reply;
     replyTo();
-    $c('chatEmojis').hidden = true;
+   
     try {
       await db.set(msg, value);
       pending.delete(msg.key);
