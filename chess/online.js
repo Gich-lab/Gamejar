@@ -23,8 +23,10 @@
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)';
-  box.innerHTML = '<div class="rules-card" style="width:fit-content;max-width:330px;padding:20px;text-align:center"><p id="onText" style="margin:0 0 14px;font-size:1rem;line-height:1.5;overflow-wrap:anywhere;user-select:text"></p>' +
-    '<div class="score-actions" style="gap:12px"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
+  
+  box.innerHTML = '<div class="rules-card" style="width:min(290px,100%);padding:22px 24px 24px;text-align:center">' +
+  '<p id="onText" style="margin:0 0 16px;font-size:1rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;user-select:text"></p>' +
+  '<div class="score-actions" style="gap:12px;margin:0"><button type="button" id="onShare">Share link</button><button type="button" id="onClose">Close</button></div></div>';
   document.body.append(box);
 
   /* ---- "working on it" signal ---- */
@@ -53,24 +55,39 @@
     body .score-actions.online-stacked button{width:100%;height:44px}
 
     /*text shimmer when waiting for online player*/
-		#status .shimmer {
-		  background-image: linear-gradient(100deg,
-		    rgba(127,127,127,.6) 42%, #fff 50%, rgba(127,127,127,.6) 58%);
-		  background-image: linear-gradient(100deg,
-		    color-mix(in srgb, currentColor 45%, transparent) 42%,
-		    #fff 50%,
-		    color-mix(in srgb, currentColor 45%, transparent) 58%);
-		  background-size: 300% 100%;
-		  -webkit-background-clip: text;
-		  background-clip: text;
-		  -webkit-text-fill-color: transparent;
-		  text-shadow: none;
-		  animation: friendShine 2s linear infinite;
-		}
-		@keyframes friendShine {
-		  from { background-position: 87% 0 }
-		  to   { background-position: 13% 0 }
-		}
+	#status .shimmer {
+	  background-image: linear-gradient(100deg,
+		rgba(127,127,127,.6) 42%, #fff 50%, rgba(127,127,127,.6) 58%);
+	  background-image: linear-gradient(100deg,
+		color-mix(in srgb, currentColor 45%, transparent) 42%,
+		#fff 50%,
+		color-mix(in srgb, currentColor 45%, transparent) 58%);
+	  background-size: 300% 100%;
+	  -webkit-background-clip: text;
+	  background-clip: text;
+	  -webkit-text-fill-color: transparent;
+	  text-shadow: none;
+	  animation: friendShine 2s linear infinite;
+	}
+	@keyframes friendShine {
+	  from { background-position: 87% 0 }
+	  to   { background-position: 13% 0 }
+	}
+
+	#confirmOnline .score-actions button{
+	  height:40px;
+	  min-height:0;
+	  margin:0;
+	  padding:0 12px 2px;
+	  font-weight:600;
+	  white-space:nowrap;
+	  border-radius:999px !important;
+	}
+	/* Close on its own (Game resumed): slightly bigger */
+	#confirmOnline #onShare[hidden] + #onClose{
+	  height:48px;
+	  font-size:1.1rem;
+	}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
