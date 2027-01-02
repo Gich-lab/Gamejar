@@ -51,6 +51,26 @@
     /* Stop popups: compact card, long buttons */
     body .score-actions.online-stacked{display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;margin:0}
     body .score-actions.online-stacked button{width:100%;height:44px}
+
+    /*text shimmer when waiting for online player*/
+		#status .shimmer {
+		  background-image: linear-gradient(100deg,
+		    rgba(127,127,127,.6) 42%, #fff 50%, rgba(127,127,127,.6) 58%);
+		  background-image: linear-gradient(100deg,
+		    color-mix(in srgb, currentColor 45%, transparent) 42%,
+		    #fff 50%,
+		    color-mix(in srgb, currentColor 45%, transparent) 58%);
+		  background-size: 300% 100%;
+		  -webkit-background-clip: text;
+		  background-clip: text;
+		  -webkit-text-fill-color: transparent;
+		  text-shadow: none;
+		  animation: friendShine 2s linear infinite;
+		}
+		@keyframes friendShine {
+		  from { background-position: 87% 0 }
+		  to   { background-position: 13% 0 }
+		}
   </style>`);
   document.body.insertAdjacentHTML('beforeend',
     '<div id="busy" role="dialog" aria-modal="true" aria-label="Connecting" hidden><p role="status"><i></i><span></span></p></div>');
@@ -338,9 +358,13 @@
     $('undo').disabled = !live || game.game_over();
     document.querySelector('#confirm .body p').textContent =
       'Your online game stays saved. Return to it with Resume online game.';
-    if (!game.game_over()) {
-      $('status').textContent = !ready ? 'Waiting for friend' : game.turn() === me ? 'Your move' : 'Friend’s move';
-    }
+		if (!game.game_over()) {
+		  if (!ready) {
+		    $('status').innerHTML = '<span class="shimmer">Waiting for your friend</span>';
+		  } else {
+		    $('status').textContent = game.turn() === me ? 'Your move' : 'Friend’s move';
+		  }
+		}
   };
 
   /* online results are recorded from this player's side */
