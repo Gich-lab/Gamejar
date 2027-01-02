@@ -38,9 +38,25 @@
     #chatList p { margin: 0; max-width: 80%; align-self: flex-start; padding: 7px 12px; border-radius: 16px;
       background: rgba(128,128,128,.22); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text }
     #chatList p.mine { align-self: flex-end; background: #15803d; color: #fff }
-    #chatList .tick { margin-left: 8px; font-size: .7rem; letter-spacing: -.35em; padding-right: .35em;
-      white-space: nowrap; color: rgba(255,255,255,.65) }
-    #chatList .tick.blue { color: #7dd3fc; font-weight: 700 }
+    #chatList .tick { display: inline-block; margin-left: 8px; vertical-align: -1px; color: rgba(255,255,255,.65) }
+    #chatList .tick svg { display: block; height: 12px; width: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    #chatList .tick.blue { color: #7dd3fc }
+    /* pointed corner, on the first bubble of each run */
+    #chatList { padding: 0 9px }
+    #chatList p { position: relative; flex: none; cursor: pointer }
+    #chatList p.first { border-top-left-radius: 0 }
+    #chatList p.first::before { content: ""; position: absolute; top: 0; right: 100%; border-top: 10px solid rgba(128,128,128,.22); border-left: 9px solid transparent }
+    #chatList p.mine.first { border-top-left-radius: 16px; border-top-right-radius: 0 }
+    #chatList p.mine.first::before { right: auto; left: 100%; border-top-color: #15803d; border-left: 0; border-right: 9px solid transparent }
+    /* replies and emojis */
+    #chatList .quote { display: block; margin-bottom: 4px; padding: 3px 8px; border-left: 3px solid #22c55e; border-radius: 6px; background: rgba(0,0,0,.18); font-size: .8rem; opacity: .85; max-height: 2.8em; overflow: hidden }
+    #chatReply { display: flex; align-items: center; gap: 8px; font-size: .8rem; border-left: 3px solid #22c55e; padding-left: 8px }
+    #chatReply[hidden], #chatEmojis[hidden] { display: none }
+    #chatReply span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    #chat #chatReply button { padding: 2px 8px }
+    #chatEmojis { display: grid; grid-template-columns: repeat(8, 1fr) }
+    #chat #chatEmojis button { padding: 4px 0; font-size: 1.35rem; border: 0; background: none; box-shadow: none }
+    #chat #chatEmojiBtn { padding: 0 6px; font-size: 1.25rem; border: 0; background: none; box-shadow: none }
     #chatNote { margin: 0; font-size: .8rem; text-align: center }
     #chat .row { display: flex; gap: 8px }
     #chatInput { flex: 1; min-width: 0; font: 16px system-ui, sans-serif; padding: 9px 14px; border-radius: 999px;
@@ -55,7 +71,9 @@
     '<div id="chat" role="dialog" aria-modal="true" aria-label="Chat" hidden><div class="card">' +
     '<h2>Chat with your friend</h2><button type="button" id="chatClose" aria-label="Close chat">✕</button>' +
     '<div id="chatList" aria-live="polite"></div><p id="chatNote" role="status"></p>' +
-    '<div class="row"><input id="chatInput" maxlength="300" placeholder="Type a message" autocomplete="off" enterkeyhint="send" aria-label="Message">' +
+    '<div id="chatReply" hidden><span></span><button type="button" aria-label="Cancel reply">✕</button></div>' +
+    '<div id="chatEmojis" hidden></div>' +
+    '<div class="row"><button type="button" id="chatEmojiBtn" aria-label="Emojis">😊</button><input id="chatInput" maxlength="300" placeholder="Type a message" autocomplete="off" enterkeyhint="send" aria-label="Message">' +
     '<button type="button" id="chatSend">Send</button></div>' +
     '<div class="row foot"><button type="button" id="chatScores">Past scores</button></div></div></div>');
 
@@ -89,7 +107,10 @@
     const state = pending.has(m.key) ? 'Sending' : m.at <= friend.seen ? 'Seen'
       : m.at <= friend.got ? 'Delivered' : 'Sent';
     s.className = 'tick' + (state === 'Seen' ? ' blue' : '');
-    s.textContent = state === 'Sending' ? '🕓' : state === 'Sent' ? '✓' : '✓✓';
+    if (state === 'Sending') s.textContent = '🕓';
+    else s.innerHTML = state === 'Sent'
+      ? '<svg viewBox="0 0 15 12"><path d="M1 6.5 5 10.5 14 1"/></svg>'
+      : '<svg viewBox="0 0 20 12"><path d="M1 6.5 5 10.5 14 1"/><path d="M7.5 8 10 10.5 19 1"/></svg>';
     s.setAttribute('role', 'img');
     s.setAttribute('aria-label', state);
     return s;
@@ -108,13 +129,18 @@
   }
 
   function render() {
-    view.replaceChildren(...messages.map(m => {
+    view.replaceChildren(...messages.map((m, i) => {
       const p = document.createElement('p');
-      p.textContent = m.t;
-      if (m.u === uid) {
-        p.className = 'mine';
-        p.append(tick(m));
+      p.className = [m.u === uid && 'mine', (!i || messages[i - 1].u !== m.u) && 'first'].filter(Boolean).join(' ');
+      if (m.r) {
+        const q = document.createElement('span');
+        q.className = 'quote';
+        q.textContent = messages.find(x => x.key === m.r)?.t || 'Earlier message';
+        p.append(q);
       }
+      p.append(m.t);
+      if (m.u === uid) p.append(tick(m));
+      p.onclick = () => { if (!String(getSelection())) replyTo(m); };
       return p;
     }));
     if (!messages.length) view.textContent = 'No messages yet. Say hello.';
@@ -146,13 +172,49 @@
     visualViewport.addEventListener('scroll', fit);
   }
 
+  /* tap a message to reply to it */
+  let reply = '';
+  function replyTo(m) {
+    reply = m ? m.key : '';
+    $c('chatReply').hidden = !m;
+    $c('chatReply').querySelector('span').textContent = m ? m.t : '';
+    if (m) input.focus();
+  }
+  const keepKeyboard = el => el.addEventListener('mousedown', e => e.preventDefault());
+  $c('chatReply').querySelector('button').onclick = () => replyTo();
+  for (const emoji of ['😀', '😂', '😉', '😍', '😎', '🤔', '😅', '😭', '😡', '👍🏽', '👏🏽', '🙏🏽', '🔥', '🎉', '♟️', '❤️']) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = emoji;
+    b.onclick = () => {
+      if (input.value.length + emoji.length > input.maxLength) return;
+      input.setRangeText(emoji, input.selectionStart, input.selectionEnd, 'end');
+    };
+    keepKeyboard(b);
+    $c('chatEmojis').append(b);
+  }
+  keepKeyboard($c('chatEmojiBtn'));
+  $c('chatEmojiBtn').onclick = () => { $c('chatEmojis').hidden = !$c('chatEmojis').hidden; };
+
+  /* nothing behind the popup may scroll */
+  const lock = on => {
+    document.documentElement.style.overflow = document.body.style.overflow = on ? 'hidden' : '';
+  };
+  const block = e => {
+    if (!view.contains(e.target) || view.scrollHeight <= view.clientHeight) e.preventDefault();
+    e.stopPropagation();
+  };
+  box.addEventListener('touchmove', block, { passive: false });
+  box.addEventListener('wheel', block, { passive: false });
+
   function open() {
+    lock(true);
     box.hidden = false;
     fit();
     render();
     input.focus();               // must happen during the tap to raise the keyboard
   }
-  const close = () => { box.hidden = true; input.blur(); };
+  const close = () => { box.hidden = true; input.blur(); lock(false); $c('chatEmojis').hidden = true; replyTo(); };
 
   async function send() {
     const text = input.value.trim();
@@ -163,8 +225,12 @@
     input.focus();
     const msg = db.push(list);
     pending.add(msg.key);
+    const value = { u: uid, t: text, at: db.serverTimestamp() };
+    if (reply) value.r = reply;
+    replyTo();
+    $c('chatEmojis').hidden = true;
     try {
-      await db.set(msg, { u: uid, t: text, at: db.serverTimestamp() });
+      await db.set(msg, value);
       pending.delete(msg.key);
       render();
     } catch (e) {
@@ -242,7 +308,7 @@
     room = '';
     relabel();
     messages = [];
-    close();
+    if (!box.hidden) close();
     glow(false);
   }
 
