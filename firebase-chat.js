@@ -222,7 +222,9 @@
     }
   }
 
-  $c('chatSend').addEventListener('pointerdown', e => e.preventDefault());   // keeps the keyboard up
+  /* send on the first tap, without letting the keyboard close */
+  $c('chatSend').addEventListener('mousedown', e => e.preventDefault());
+  $c('chatSend').addEventListener('touchend', e => { e.preventDefault(); send(); }, { passive: false });
   $c('chatSend').onclick = send;
   $c('chatClose').onclick = close;
   $c('chatScores').onclick = () => {
