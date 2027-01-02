@@ -30,6 +30,7 @@
               ".validate": "newData.val() === now"
             },
             "$other": {
+              "r": { ".validate": "newData.isString() && newData.val().length <= 40" },
               ".validate": false
             }
           }
@@ -94,6 +95,7 @@
               ".validate": "newData.val() === now"
             },
             "$other": {
+              "r": { ".validate": "newData.isString() && newData.val().length <= 40" },
               ".validate": false
             }
           }
